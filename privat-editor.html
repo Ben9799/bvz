@@ -614,6 +614,9 @@ const holesOf=s=>s==='dogtag' ? [{x:0, y:DOG.holeY, r:DOG.holeR}] : (COINS[s] ? 
 const holesPx=(s,cx=CFG_CX,cy=CFG_CY,MM=CFG_MM)=>holesOf(s).map(h=>({x:cx+h.x*MM, y:cy+h.y*MM, r:h.r*MM, keep:(h.r+(s==='dogtag'?DOG.margin:HOLE_MARGIN))*MM}));
 const arcBottom=s=>s==='dogtag' || !!(COINS[s] && COINS[s].arcBottom);
 const arcMaxOf=s=>s==='dogtag' ? 180-ARC_KEEP_DEG : (COINS[s] ? COINS[s].arcMax : 0);
+/* Herz-Armband: Kontur vom Produktfoto (gleiche 100 x 88-Einheiten wie UNIT_HEART), Bence 12-14 */
+const BRACELET_HEART='M 74.32 3.46 L 80.25 4.02 L 86.40 6.72 L 92.73 12.05 L 99.31 18.62 L 100.00 20.56 L 98.56 37.44 L 97.80 39.07 L 92.39 45.37 L 85.08 51.92 L 68.85 65.29 L 52.45 84.17 L 50.88 85.30 L 48.88 85.47 L 47.35 84.66 L 45.88 83.19 L 22.51 57.31 L 6.43 44.45 L 4.22 42.24 L 0.98 38.11 L 0.24 36.76 L -0.00 35.46 L 0.09 29.52 L 1.00 19.82 L 3.26 15.78 L 5.98 11.78 L 7.67 9.93 L 15.23 5.11 L 17.30 4.15 L 21.80 2.75 L 24.22 2.43 L 29.35 2.91 L 34.03 4.14 L 38.24 6.29 L 41.57 8.73 L 45.12 12.58 L 48.48 17.39 L 49.22 18.07 L 50.00 18.26 L 51.13 17.70 L 54.95 12.71 L 60.41 7.94 L 64.99 5.45 L 68.28 4.18 Z';
+const heartUnitD=()=>(state.bracelet && view.mode!=='wrist') ? BRACELET_HEART : UNIT_HEART;   // Handgelenk-Foto: eigenes, gedrehtes Herz -> Standardform
 const UNIT_HEART='M50 88 C 12 55 0 35 0 22 C 0 8 12 0 25 0 C 38 0 46 8 50 16 C 54 8 62 0 75 0 C 88 0 100 8 100 22 C 100 35 88 55 50 88 Z';
 const SVG_NS='http://www.w3.org/2000/svg';
 const CFG_MM=8, CFG_CX=168, CFG_CY=146;
@@ -749,7 +752,7 @@ function syncShapeRules(){
 
 function heartPathMarkup(cx,cy,MM,scaleX,scaleY,cls){
   const w=19.5*MM*scaleX, h=18*MM*scaleY, sx=w/100, sy=h/88, tx=cx-w/2, ty=cy-h/2;
-  return `<g class="${cls}" transform="translate(${tx} ${ty}) scale(${sx} ${sy})"><path d="${UNIT_HEART}"/></g>`;
+  return `<g class="${cls}" transform="translate(${tx} ${ty}) scale(${sx} ${sy})"><path d="${heartUnitD()}"/></g>`;
 }
 function overlayOutlines(shape,cx,cy,MM){
   if(isKey(shape)) return `<path class="shape-outline" d="${keyD(shape,cx,cy,MM)}"/>` + (KEYS[shape].area ? `<path class="area-outline" d="${keyAreaD(shape,cx,cy,MM)}"/>` : '') + (keepsOf(shape).length ? `<path class="keepout" d="${keyKeepD(shape,cx,cy,MM)}"/>` : '');
@@ -882,7 +885,7 @@ function pendantBody(shape,cx,cy,MM,photo){
   }
   const w=19.5*MM, h=18*MM, sx=w/100, sy=h/88, tx=cx-w/2, ty=cy-h/2;
   if(state.bracelet) return '';               // Herz, Oesen und Kette kommen aus dem Produktfoto
-  return `<g filter="url(#drop)"><g transform="translate(${tx} ${ty}) scale(${sx} ${sy})"><path d="${UNIT_HEART}" fill="url(#metal)" stroke="url(#rim)" stroke-width="1" vector-effect="non-scaling-stroke"/></g></g>`;
+  return `<g filter="url(#drop)"><g transform="translate(${tx} ${ty}) scale(${sx} ${sy})"><path d="${heartUnitD()}" fill="url(#metal)" stroke="url(#rim)" stroke-width="1" vector-effect="non-scaling-stroke"/></g></g>`;
 }
 
 /* Echte Produktfotos als Buehne. x/y = Mitte des Anhaengers im Foto (px), w = Breite des Anhaengers im Foto (px)
@@ -891,7 +894,7 @@ function pendantBody(shape,cx,cy,MM,photo){
    eng = Transform der Gravur-Ebene (nur Tragefoto: dort liegt das Herz gedreht am Handgelenk). */
 const SCENES={
   medaillon:{src:'images/shop/kette-medaillon-editor.jpg',size:1254,x:611.5,y:775,w:341,mm:25,sy:1,rot:0,stage:'#d9b596'},
-  bracelet: {src:'images/shop/herz-armband-editor.jpg',   size:1254,x:648.5,y:847,w:245,mm:19.5,sy:1.12,rot:5,stage:'#dcb793'},
+  bracelet: {src:'images/shop/herz-armband-editor.jpg?v=2', size:1254,x:652.3,y:838.1,w:252.0,mm:19.5,sy:1.12,rot:5,stage:'#dcb793'},
   /* Schluesselanhaenger: x/y = Mitte der Kontur (Katze: nach dem Geradedrehen um rot), w = Breite der Platte im Foto.
      Das Leder-Foto (1254 px) ist gespiegelt erweitert: links/rechts je 320 px, unten 250 px (size x h) – die Platte reicht fast bis
      zum Bildrand, sonst haetten Lineal + Ansicht-Schalter keinen Platz. ovc = Bildmitte der Gesamtansicht (px). */
@@ -1397,14 +1400,14 @@ function rectHitsHole(ext,cx,cy,angleDeg){
 const _heartPolyCache={};
 function heartPolygon(cx,cy,MM,scaleX=0.82,scaleY=scaleX){
   /* teuer (DOM-Pfad + 150 Messpunkte) und rein von den Argumenten abhaengig -> zwischenspeichern */
-  const key=cx+'|'+cy+'|'+MM+'|'+scaleX+'|'+scaleY;
+  const key=cx+'|'+cy+'|'+MM+'|'+scaleX+'|'+scaleY+'|'+heartUnitD().length;
   if(_heartPolyCache[key]) return _heartPolyCache[key];
   return (_heartPolyCache[key]=heartPolygonRaw(cx,cy,MM,scaleX,scaleY));
 }
 function heartPolygonRaw(cx,cy,MM,scaleX,scaleY){
   const w=19.5*MM*scaleX, h=18*MM*scaleY, sx=w/100, sy=h/88, tx=cx-w/2, ty=cy-h/2;
   const path=document.createElementNS(SVG_NS,'path');
-  path.setAttribute('d', UNIT_HEART);
+  path.setAttribute('d', heartUnitD());
   $('cfgSvg').appendChild(path);
   const total=path.getTotalLength(), pts=[];
   for(let i=0;i<150;i++){ const p=path.getPointAtLength(total*i/150); pts.push({x:tx + p.x*sx, y:ty + p.y*sy}); }
