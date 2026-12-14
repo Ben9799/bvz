@@ -2211,6 +2211,68 @@ function orderSVGBoth(){
     +'<desc>Wolf Lasermark · '+($('edTitle').textContent||state.shape)+' · Massstab 1:1 (mm). Links = Vorderseite, rechts = Rückseite (so wie der Kunde sie von hinten sieht). Rot = Kontur (nur Referenz), Schwarz = Gravur.</desc>'
     +nest(parts.front,0,'Vorderseite')+back+'</svg>';
 }
+/* Karte: LightBurn ignoriert clip-path auf Vektoren -> die Strassen werden hier GEOMETRISCH an der Kontur
+   (inkl. Loch) abgeschnitten. Ergebnis: nur noch Linien innerhalb der Gravurflaeche, ohne clip-path. */
+function clipTester(svg,cp){
+  const ctx=(clipTester.cv||(clipTester.cv=document.createElement('canvas'))).getContext('2d');
+  const parts=[...cp.children].map(n=>{
+    const t=n.tagName.toLowerCase(), a=k=>+n.getAttribute(k)||0; let d='';
+    if(t==='path') d=n.getAttribute('d')||'';
+    else if(t==='circle') d=ringPath(a('cx'),a('cy'),a('r'));
+    else if(t==='ellipse'){ const cx=a('cx'),cy=a('cy'),rx=a('rx'),ry=a('ry'); d=`M ${cx-rx} ${cy} a ${rx} ${ry} 0 1 0 ${2*rx} 0 a ${rx} ${ry} 0 1 0 ${-2*rx} 0 Z`; }
+    else if(t==='rect') d=`M ${a('x')} ${a('y')} h ${a('width')} v ${a('height')} h ${-a('width')} Z`;
+    return d ? {p:new Path2D(d), rule:n.getAttribute('clip-rule')==='evenodd'?'evenodd':'nonzero'} : null;
+  }).filter(Boolean);
+  const ref=(cp.getAttribute('clip-path')||'').match(/url\(#([^)]+)\)/), sub=ref && svg.querySelector('[id="'+ref[1]+'"]');
+  const inner=sub ? clipTester(svg,sub) : null;
+  return (x,y)=>parts.some(q=>ctx.isPointInPath(q.p,x,y,q.rule)) && (!inner || inner(x,y));
+}
+function clipPolyline(pts,inside,step){
+  const out=[]; let cur=null;
+  const cross=(a,b,ia)=>{ let lo=0,hi=1; for(let k=0;k<14;k++){ const m=(lo+hi)/2, ins=inside(a[0]+(b[0]-a[0])*m,a[1]+(b[1]-a[1])*m); if(ins===ia) lo=m; else hi=m; } const m=ia?lo:hi; return [a[0]+(b[0]-a[0])*m,a[1]+(b[1]-a[1])*m]; };
+  let prev=pts[0], pin=inside(prev[0],prev[1]); if(pin) cur=[prev];
+  for(let i=1;i<pts.length;i++){
+    const b=pts[i], L=Math.hypot(b[0]-prev[0],b[1]-prev[1]), n=Math.max(1,Math.ceil(L/step));
+    for(let j=1;j<=n;j++){
+      const q=j===n ? b : [prev[0]+(b[0]-prev[0])*j/n, prev[1]+(b[1]-prev[1])*j/n], qin=inside(q[0],q[1]);
+      const a=j===1 ? prev : [prev[0]+(b[0]-prev[0])*(j-1)/n, prev[1]+(b[1]-prev[1])*(j-1)/n];
+      if(qin!==pin){ const x=cross(a,q,pin); if(pin){ cur.push(x); out.push(cur); cur=null; } else cur=[x]; }
+      pin=qin;
+    }
+    if(pin) cur.push(b);
+    prev=b;
+  }
+  if(cur && cur.length>1) out.push(cur);
+  return out.filter(l=>l.length>1);
+}
+function bakeMapClip(svg){
+  svg.querySelectorAll('.mapLayer').forEach(layer=>{
+    const ref=(layer.getAttribute('clip-path')||'').match(/url\(#([^)]+)\)/), cp=ref && svg.querySelector('[id="'+ref[1]+'"]');
+    const g=layer.querySelector(':scope > g'); if(!cp || !g) return;
+    const tm=(g.getAttribute('transform')||'').match(/translate\(\s*([-\d.e]+)[ ,]+([-\d.e]+)\s*\)\s*scale\(\s*([-\d.e]+)/);
+    const tx=tm?+tm[1]:0, ty=tm?+tm[2]:0, sc=tm?+tm[3]:1, T=([x,y])=>[x*sc+tx,y*sc+ty];
+    const inside=clipTester(svg,cp), NS='http://www.w3.org/2000/svg', frag=[];
+    g.querySelectorAll('polyline,line').forEach(n=>{
+      const pts=n.tagName.toLowerCase()==='line'
+        ? [[+n.getAttribute('x1'),+n.getAttribute('y1')],[+n.getAttribute('x2'),+n.getAttribute('y2')]]
+        : (n.getAttribute('points')||'').trim().split(/\s+/).map(p=>p.split(',').map(Number)).filter(p=>p.length===2 && p.every(isFinite));
+      const sw=(+n.getAttribute('stroke-width')||1)*sc;
+      clipPolyline(pts.map(T),inside,0.4).forEach(seg=>{
+        const pl=document.createElementNS(NS,'polyline');
+        pl.setAttribute('points',seg.map(p=>p[0].toFixed(3)+','+p[1].toFixed(3)).join(' '));
+        pl.setAttribute('fill','none'); pl.setAttribute('stroke','#000000'); pl.setAttribute('stroke-width',sw.toFixed(3));
+        pl.setAttribute('stroke-linecap','round'); pl.setAttribute('stroke-linejoin','round');
+        frag.push(pl);
+      });
+      n.remove();
+    });
+    /* Ortsname: kein heller Rand (wird in LightBurn sonst eine eigene Ebene) */
+    g.querySelectorAll('text').forEach(t=>{ t.removeAttribute('stroke'); t.removeAttribute('stroke-width'); t.removeAttribute('style'); t.setAttribute('fill','#000000'); });
+    frag.forEach(pl=>layer.insertBefore(pl,g));
+    if(!g.children.length) g.remove();
+    layer.removeAttribute('clip-path'); layer.removeAttribute('opacity');
+  });
+}
 function orderSVGEl(){
   /* Bildschirm-SVG ohne alles, was nur zur Anzeige da ist: Foto-Hintergrund, Massstab, Auswahl,
      Hilfslinien, Klickflaechen, Filter. Kontur = rot (nur Referenz), Gravur = schwarz. */
@@ -2218,6 +2280,7 @@ function orderSVGEl(){
   ['cfgBg','cfgRuler','cfgSel','cfgGuides'].forEach(id=>{ const n=c.querySelector('#'+id); if(n) n.remove(); });
   c.querySelectorAll('.hit,.hit-outline,.photo-hit,.area-outline,.keepout,.deco,[fill^="url(#sheen"]').forEach(n=>n.remove());
   c.querySelectorAll('[filter]').forEach(n=>n.removeAttribute('filter'));
+  bakeMapClip(c);
   c.querySelectorAll('.engPath').forEach(n=>{ n.setAttribute('fill','none'); n.setAttribute('stroke','none'); });
   c.querySelectorAll('[fill^="url(#metal"],[stroke^="url(#metal"],[stroke^="url(#rim"]').forEach(n=>{
     n.setAttribute('fill','none'); n.setAttribute('stroke','#ff0000'); n.setAttribute('stroke-width','1.6'); n.removeAttribute('stroke-opacity'); n.removeAttribute('vector-effect'); });
