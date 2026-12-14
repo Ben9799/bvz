@@ -542,6 +542,7 @@ const KEYS={
      Fischgraet-Armband: Platte 21 x 5 mm mit je einem Schlitz an den Enden (Katalog: 21*13 mm – Foto zeigt ca. 21 x 5 mm) */
   dogtagkette:{w:20, h:35, d:DOGTAG_D, d0:{w:20,h:35.22}, inset:.6, textY:0, maxW:16, maxH:24,   // Kontur vom frontalen Foto (Bence 12-14)
          keeps:[{x:-0.1, y:-15.2, w:3.6, h:3.6, r:1.8}],
+         photoFull:{holes:[{x:-0.1, y:-15.2, r:.96}]},   // Foto/Karte: bis an den Rand, am Loch ohne Steg/Insel (Bence 12-14)
          title:'Dog-Tag-Kette gestalten', lines:[{text:'Leon', y:0, w:16, h:7}]},
   pfotenkette:{w:16.00, h:14.50, d:PFOTE_D, d0:{w:15.53,h:14.25}, hole:PFOTE_HOLE, bail:{x:-5.65, y:-5.5, r:1.25}, inset:.4, textY:2.8, maxW:8, maxH:4.2,
          keeps:[{x:1.43, y:-2.02, w:7.1, h:4.03, r:2.01},{x:-2.6, y:-0, w:4.03, h:3.62, r:1.81}],
@@ -727,7 +728,10 @@ function keyPolygon(shape){
   return keyPolyCache[shape]=pts;
 }
 /* Beschnitt fuer Foto/Karte: Gravurflaeche ohne Sperrzone (Schnittmenge zweier clipPaths) */
-function keyClip(id,shape,cx,cy,MM){
+function keyClip(id,shape,cx,cy,MM,motif){
+  const pf=motif && KEYS[shape].photoFull;
+  /* Foto/Karte (photoFull): ganze Kontur ohne Sicherheitsrand, nur das Loch selbst ausgespart – der Laser laesst keine Insel stehen */
+  if(pf) return `<clipPath id="${id}"><path clip-rule="evenodd" d="${keyD(shape,cx,cy,MM)}${pf.holes.map(h=>' '+ringPath(cx+h.x*MM,cy+h.y*MM,h.r*MM)).join('')}"/></clipPath>`;
   return `<clipPath id="${id}k"><path clip-rule="evenodd" d="M -4000 -4000 H 4000 V 4000 H -4000 Z ${keyKeepD(shape,cx,cy,MM)}${keyCutD(shape,cx,cy,MM)}"/></clipPath>`
        + `<clipPath id="${id}" clip-path="url(#${id}k)"><path d="${keyAreaD(shape,cx,cy,MM)}"/></clipPath>`;
 }
@@ -762,7 +766,8 @@ function overlayOutlines(shape,cx,cy,MM){
 function getPhotoDisplayMetrics(MM){
   if(!state.photo || !state.photoWidth || !state.photoHeight) return null;
   const k=KEYS[state.shape];
-  const frameR=(k ? k.w/2-k.inset : rf().safeR)*MM, frameH=(k ? k.h/2-k.inset : rf().safeR)*MM, diameter=frameR*2;
+  const ins=k ? (k.photoFull ? 0 : k.inset) : 0;
+  const frameR=(k ? k.w/2-ins : rf().safeR)*MM, frameH=(k ? k.h/2-ins : rf().safeR)*MM, diameter=frameR*2;
   const cover=Math.max(diameter/state.photoWidth, frameH*2/state.photoHeight);
   const scale=cover*(state.photoScale||1);
   return {frameR, frameH, diameter, width:state.photoWidth*scale, height:state.photoHeight*scale};
@@ -818,12 +823,12 @@ function keyBody(shape,cx,cy,MM,photo){
   let s = sceneKey() ? '' : (topView() ? topViewBody(shape,cx,cy,MM) : `<g filter="url(#drop)"><path d="${keyD(shape,cx,cy,MM)}" fill="url(#metal)" stroke="url(#rim)" stroke-width="1"/></g>`);
   if(state.mapPaths){
     const id='mc'+(clipSeq++), S=Math.max(k.w,k.h)*MM, scl=S/1000;
-    s+=keyClip(id,shape,cx,cy,MM)
+    s+=keyClip(id,shape,cx,cy,MM,true)
       +`<g class="mapLayer" opacity=".74" clip-path="url(#${id})"><g transform="translate(${cx-S/2} ${cy-S/2}) scale(${scl})">${state.mapPaths}</g></g>`;
   }else if(photo){
     const id='pc'+(clipSeq++), m=getPhotoDisplayMetrics(MM), cl=clampPhotoOffset(MM, state.photoOffX, state.photoOffY);
     const imgW=m ? m.width : k.w*MM, imgH=m ? m.height : k.h*MM;
-    s+=keyClip(id,shape,cx,cy,MM)
+    s+=keyClip(id,shape,cx,cy,MM,true)
       +`<g class="photoGroup" data-cx="${cx}" data-cy="${cy}">`
       +`<image class="photo-img" href="${photo}" x="${cx-imgW/2+cl.x*MM}" y="${cy-imgH/2+cl.y*MM}" width="${imgW}" height="${imgH}" preserveAspectRatio="none" clip-path="url(#${id})" filter="url(#photoeng)" opacity=".92"/>`
       +`<path class="photo-hit" d="${keyD(shape,cx,cy,MM)}"/>`
