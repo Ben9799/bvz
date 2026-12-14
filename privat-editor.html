@@ -537,7 +537,7 @@ const KEYS={
          title:'Stab-Armband gestalten', lines:[{text:'Emma', y:0, w:30, h:4.4}]},
   /* Neue Ketten + Fischgraet-Armband (2026-11-15; Katalog S. 4, 8, 11, 16) – am Produktfoto vermessen, Mitte = Mitte der Kontur.
      Militaer-Dog-Tag 35 x 20 mm (Ecken R 6,5, Loch Ø ca. 2,2 mm oben), Pfote 16 x 14,5 mm (Ausschnitt zwischen Zehen + Ballen = keeps),
-     Herz 10 x 9 mm (Kette laeuft seitlich durch – keine Sperrzone), Oval 12 x 16 mm (Loch oben), Doktorhut ca. 25 x 15 mm (zwei Schlitze = keeps),
+     Herz 10 x 9 mm (Kette laeuft seitlich durch – keine Sperrzone), Oval 12 x 16 mm (Loch oben), Doktorhut ca. 25 x 15 mm (zwei Schlitze = cuts),
      Fischgraet-Armband: Platte 21 x 5 mm mit je einem Schlitz an den Enden (Katalog: 21*13 mm – Foto zeigt ca. 21 x 5 mm) */
   dogtagkette:{w:20, h:35, rx:6.5, ry:6.5, inset:.6, textY:0, maxW:16, maxH:24,
          keeps:[{x:0, y:-15.7, w:3.8, h:3.8, r:1.9}],
@@ -551,10 +551,9 @@ const KEYS={
   ovalkette:{w:12, h:16, d:'M 6 0 C 6 4.42 3.31 8 0 8 C -3.31 8 -6 4.42 -6 0 C -6 -4.42 -3.31 -8 0 -8 C 3.31 -8 6 -4.42 6 0 Z', d0:{w:12,h:16},
          inset:.5, textY:1, maxW:9, maxH:9, keeps:[{x:0, y:-6.4, w:3.2, h:3.2, r:1.6}],
          title:'Oval-Kette gestalten', lines:[{text:'Emma', y:0, w:9, h:4.5}]},
-  /* Doktorhut: graviert wird NUR das mittlere Band zwischen den zwei Schlitzen (Bence 2026-11-15) -> area = erlaubte Flaeche (mm ab Mitte, Rand schon abgezogen) */
-  doktorhutkette:{w:25, h:13.68, d:HUT_D, d0:{w:25,h:13.68}, inset:.4, textY:1.75, maxW:11, maxH:2.4,
-         area:'M -5.52 1.10 L -4.57 0.84 L -2.84 0.54 L -1.11 0.41 L 0.28 0.32 L 1.92 0.28 L 3.65 0.32 L 4.95 0.45 L 5.90 0.54 L 5.90 3.46 L 4.95 3.29 L 3.65 3.16 L 1.92 3.07 L 0.28 3.12 L -1.11 3.20 L -2.84 3.38 L -4.57 3.72 L -5.52 4.02 Z',
-         keeps:[{x:-4.10, y:-0.25, w:5.91, h:3.22, r:1.61},{x:2.76, y:-0.68, w:9.41, h:2.62, r:1.31},{x:0.21, y:4.73, w:13.57, h:3.22, r:1.61}],
+  /* Doktorhut: ganze Hutflaeche gravierbar; in den zwei Schlitzen (cuts) wird die Gravur nur ausgeblendet (Bence 2026-12-14, frueher nur das Band dazwischen) */
+  doktorhutkette:{w:25, h:13.68, d:HUT_D, d0:{w:25,h:13.68}, inset:.4, textY:1.75, maxW:20, maxH:6,
+         cuts:'M -0.59 -1.57 L 1.62 -1.59 L 2.70 -1.47 L 3.91 -1.26 L 5.38 -0.84 L 6.34 -0.45 L 6.90 -0.07 L 7.00 0.05 L 7.01 0.13 L 6.94 0.21 L 6.72 0.23 L 4.30 -0.03 L 2.79 -0.08 L 2.48 -0.12 L -0.20 -0.08 L -1.98 0.05 L -3.27 0.22 L -4.62 0.47 L -6.43 0.94 L -6.52 0.94 L -6.58 0.87 L -6.54 0.75 L -5.96 0.16 L -5.22 -0.33 L -4.62 -0.63 L -3.58 -1.02 L -2.67 -1.26 L -1.85 -1.43 Z M -6.17 4.34 L -6.04 4.68 L -5.52 4.42 L -5.01 4.25 L -4.49 4.12 L -3.97 3.99 L -3.45 3.90 L -2.93 3.82 L -2.41 3.73 L -1.89 3.69 L -1.37 3.60 L -0.85 3.56 L -0.33 3.56 L 0.19 3.52 L 0.71 3.52 L 1.23 3.47 L 1.75 3.47 L 2.27 3.47 L 2.79 3.47 L 3.31 3.52 L 3.82 3.56 L 4.34 3.60 L 4.86 3.69 L 5.38 3.73 L 5.90 3.86 L 6.42 3.99 L 6.72 4.08 L 6.42 4.37 L 5.90 4.57 L 5.38 4.76 L 4.86 4.93 L 4.34 5.10 L 3.82 5.25 L 3.31 5.38 L 2.79 5.51 L 2.27 5.61 L 1.75 5.70 L 1.23 5.78 L 0.71 5.84 L 0.19 5.88 L -0.33 5.90 L -0.85 5.91 L -1.37 5.90 L -1.89 5.86 L -2.41 5.81 L -2.93 5.74 L -3.45 5.65 L -3.97 5.53 L -4.49 5.40 L -5.01 5.24 L -5.52 5.06 L -6.04 4.85 Z',   // die zwei Schlitze: Gravur ueberall auf dem Hut erlaubt, in den Schlitzen nur ausgeblendet (Bence 12-14)
          title:'Doktorhut-Kette gestalten', lines:[{text:'2026', y:0, w:7, h:2.2}]},
   fischgratarmband:{w:21, h:5, rx:1.2, ry:1.2, inset:.4, textY:0, maxW:14, maxH:3.4,
          keeps:[{x:-8.9, y:0, w:2.9, h:4.2, r:.9},{x:8.9, y:0, w:2.9, h:4.2, r:.9}],
@@ -696,6 +695,15 @@ function keyD(shape,cx,cy,MM,inset=0){
 /* erlaubte Gravurflaeche: area (falls definiert) sonst die nach innen versetzte Kontur */
 function keyAreaD(shape,cx,cy,MM){ const k=KEYS[shape]; return k.area ? scaleD(k.area,MM,MM,cx,cy) : keyD(shape,cx,cy,MM,k.inset); }
 function keyKeepD(shape,cx,cy,MM){ return keepsOf(shape).map(z=>rrD(cx+z.x*MM,cy+z.y*MM,z.w*MM,z.h*MM,z.r*MM,z.r*MM)).join(' '); }
+/* cuts = Ausschnitte im Anhaenger (mm ab Mitte): Gravur darf darueber, wird dort aber ausgeblendet (clipPath) */
+function keyCutD(shape,cx,cy,MM){ const k=KEYS[shape]; return k.cuts ? ' '+scaleD(k.cuts,MM,MM,cx,cy) : ''; }
+const cutPolyCache={};
+function inCut(shape,px,py){
+  const k=KEYS[shape]; if(!k.cuts) return false;
+  if(!cutPolyCache[shape]) cutPolyCache[shape]=k.cuts.split('Z').filter(s=>s.trim()).map(s=>{ const n=s.match(/-?[\d.]+/g).map(Number), pts=[];
+    for(let i=0;i<n.length;i+=2) pts.push({x:CFG_CX+n[i]*CFG_MM, y:CFG_CY+n[i+1]*CFG_MM}); return pts; });
+  return cutPolyCache[shape].some(poly=>pointInPolygon({x:px,y:py},poly));
+}
 function inKeep(shape,px,py){
   const MM=CFG_MM;
   return keepsOf(shape).some(z=>{
@@ -716,7 +724,7 @@ function keyPolygon(shape){
 }
 /* Beschnitt fuer Foto/Karte: Gravurflaeche ohne Sperrzone (Schnittmenge zweier clipPaths) */
 function keyClip(id,shape,cx,cy,MM){
-  return `<clipPath id="${id}k"><path clip-rule="evenodd" d="M -4000 -4000 H 4000 V 4000 H -4000 Z ${keyKeepD(shape,cx,cy,MM)}"/></clipPath>`
+  return `<clipPath id="${id}k"><path clip-rule="evenodd" d="M -4000 -4000 H 4000 V 4000 H -4000 Z ${keyKeepD(shape,cx,cy,MM)}${keyCutD(shape,cx,cy,MM)}"/></clipPath>`
        + `<clipPath id="${id}" clip-path="url(#${id}k)"><path d="${keyAreaD(shape,cx,cy,MM)}"/></clipPath>`;
 }
 const ringPath=(cx,cy,r)=>`M ${cx-r} ${cy} a ${r} ${r} 0 1 0 ${2*r} 0 a ${r} ${r} 0 1 0 ${-2*r} 0 Z`;
@@ -1444,7 +1452,7 @@ function isStraightLineInside(line, cx, cy){
     /* Raster ueber die Textbox: alles in der Gravurflaeche (auch zwischen den Katzenohren) und nichts in der Sperrzone */
     const poly=keyPolygon(state.shape);
     for(const p of boxGridPoints(ext, cx, cy, line.angle)){
-      if(inKeep(state.shape,p.x,p.y)) return false;
+      if(inKeep(state.shape,p.x,p.y) || inCut(state.shape,p.x,p.y)) return false;
       if(!pointInPolygon(p, poly)) return false;
     }
     return true;
