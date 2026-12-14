@@ -2077,6 +2077,21 @@ async function mapRoadPaths(center,R_m){
   try{ const p=await Promise.race([roadsFromTiles(center,R_m), new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),15000))]); if(p) return p; }catch(_){ }
   try{ return await roadsFromOverpass(center,R_m); }catch(_){ throw new Error('overpass'); }
 }
+/* Ortsname: im Band zwischen Unterstrich und Schrift keine Strassen – sonst laufen sie in der Gravur durch die Buchstaben
+   (Vorschau = Datei, weil die Strassen schon hier im 1000er-Raster ausgeschnitten werden). */
+function cutLabelBand(paths, rawLbl){
+  const up=rawLbl.toUpperCase(), fs=Math.max(22, Math.min(42, 650/rawLbl.length)), half=Math.min(300, fs*rawLbl.length*0.32);
+  const ctx=(cutLabelBand.cv||(cutLabelBand.cv=document.createElement('canvas'))).getContext('2d');
+  ctx.font=`600 ${fs}px 'Cormorant Garamond', Georgia, serif`;
+  const tw=ctx.measureText(up).width+2*up.length, hw=Math.max(half, tw/2)+14;
+  const x0=500-hw, x1=500+hw, y0=820-12, y1=886+fs*0.3+12;
+  const inside=(x,y)=>!(x>x0 && x<x1 && y>y0 && y<y1);
+  return paths.replace(/<polyline points="([^"]*)"([^>]*)\/>/g,(m,pts,rest)=>{
+    const P=pts.trim().split(/\s+/).map(q=>q.split(',').map(Number)).filter(q=>q.length===2 && q.every(isFinite));
+    if(P.length<2) return '';
+    return clipPolyline(P,inside,2).map(seg=>`<polyline points="${seg.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')}"${rest}/>`).join('');
+  });
+}
 async function mapRender(center){
   const R_m=+$('mapZoom').value;
   mapBusy(true); setMapMsg('','Karte wird erzeugt …');
@@ -2093,7 +2108,7 @@ async function mapRender(center){
         +`<text x="500" y="886" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="${fs.toFixed(0)}" font-weight="600" letter-spacing="2" fill="#1c1a17" stroke="#faf8f5" stroke-width="6" style="paint-order:stroke">${up}</text>`;
     }
     mark();
-    state.mapPaths=paths+labelSvg;
+    state.mapPaths=(rawLbl ? cutLabelBand(paths, rawLbl) : paths)+labelSvg;
     state.mapCenter=center;
     state.mapLabel=center.label||(center.lat.toFixed(4)+', '+center.lon.toFixed(4));
     clearPhoto();
