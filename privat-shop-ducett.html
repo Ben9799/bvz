@@ -364,7 +364,10 @@ const SHOP={
   medaillon:    {price:19.99, mat:null, schmuck:true},          // Material noch offen
   tafel:        {price:89.00, mat:'Edelstahl', schmuck:false},
 };
-const BACK_SURCHARGE=3.90;   // Rueckseitengravur (2026-11-23), gleiche Liste wie BACK_SHAPES in privat-editor.html
+/* Aufpreise ab 2026-12-14 (Bence): Grundpreis = eine Seite mit Text. Foto + 4 €, Karte + 3 € (je Seite), Rueckseite mit Text + 2 €.
+   Gleiche Tabelle wie EXTRA in privat-editor.html – zusammen aendern! */
+const EXTRA={foto:4, karte:3, backText:2};
+const sideExtra=(kind,back)=>kind==='foto'?EXTRA.foto:kind==='karte'?EXTRA.karte:(back&&kind==='text')?EXTRA.backText:0;
 const BACK_SURCHARGE_SHAPES=['kettenanhaenger','stabkette','herzstabkette','dogtagkette','muenzkette','ovalkette','herzkette','pfotenkette','doktorhutkette','lederanhaenger','katze'];
 const sellable=k=>{const o=SHOP[k];return !!(o&&o.price>0&&o.mat);};
 /* ---- Lager: oeffentlich nur die Liste ausverkaufter Varianten (stats/lager, keine Stueckzahlen).
@@ -562,8 +565,9 @@ function orderFromEditor(d){
   const k=$('edFrame').dataset.shape, cfg=SHOP[k];
   if(!sellable(k)) return;                                  // Preis/Material kommen nur aus dem Shop
   const prod=PRODUCTS.find(p=>p.ed===k)||{};
-  /* Rueckseite: Aufpreis kommt aus dem Shop (nicht aus dem Editor), nur fuer freigegebene Formen */
-  const back=!!d.rueckseite && BACK_SURCHARGE_SHAPES.includes(k), unit=+(cfg.price+(back?BACK_SURCHARGE:0)).toFixed(2);
+  /* Aufpreise rechnet der Shop (nicht der Editor) aus dem Inhalt der Seiten; Dog Tag: Kontakt-Rueckseite gehoert zum Produkt */
+  const s=d.seiten||{front:d.mitKarte?'karte':d.mitFoto?'foto':'text', back:d.rueckseite?'text':'leer'};
+  const back=s.back&&s.back!=='leer'&&k!=='dogtag', unit=+(cfg.price+sideExtra(s.front,false)+(back?sideExtra(s.back,true):0)).toFixed(2);
   checkout({key:k, produkt:prod.name||d.title, form:d.title, variante:k==='tafel'?'130 × 180 mm':(back?'mit Rückseitengravur':''), material:cfg.mat, schmuck:cfg.schmuck,
     unit, img:prod.img||'', gravurText:d.gravurText, details:d.details||{}, kettenlaenge:(d.details||{})['Kettenlänge']||'–',
     designDaten:d.designDaten, svg:d.svg, png:d.png, foto:d.foto||'', mitFoto:!!d.mitFoto, mitKarte:!!d.mitKarte, karteOrt:d.karteOrt||''});

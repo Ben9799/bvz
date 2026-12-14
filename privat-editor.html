@@ -309,7 +309,7 @@
     <p class="lead">Die Vorschau zeigt deine Gravur maßstabsgetreu – so wird sie gelasert.</p>
 
     <div class="field" id="backField" hidden>
-      <label class="back-toggle" id="backToggleCard"><input type="checkbox" id="backToggle"><span><strong>Rückseite gravieren</strong><small>Text, Foto oder Karte auch auf der Rückseite</small></span><em>+&nbsp;3,90&nbsp;€</em></label>
+      <label class="back-toggle" id="backToggleCard"><input type="checkbox" id="backToggle"><span><strong>Rückseite gravieren</strong><small>Text, Foto oder Karte auch auf der Rückseite</small></span><em>ab +&nbsp;2,00&nbsp;€</em></label>
     </div>
 
     <div class="field" id="sideField">
@@ -340,7 +340,7 @@
             <circle cx="60" cy="42" r="34" fill="url(#mcAlu)" stroke="#ffffff" stroke-opacity=".7"/>
             <g clip-path="url(#mcFoto)"><circle cx="60" cy="36" r="11" fill="#9aa1aa"/><path d="M40 80 C40 63 51 57 60 57 C69 57 80 63 80 80 Z" fill="#9aa1aa"/></g>
           </svg>
-          <span class="mc-title">Foto</span><span class="mc-sub">Dein Foto gravieren</span>
+          <span class="mc-title">Foto</span><span class="mc-sub">Dein Foto gravieren · +&nbsp;4&nbsp;€</span>
         </button>
         <button type="button" class="mode-card" data-mode="map" aria-label="Karte gravieren">
           <svg viewBox="0 0 120 84" role="img">
@@ -350,7 +350,7 @@
               <path d="M20 30 L52 36 L100 22" stroke-width="2.2"/><path d="M30 64 L58 44 L96 58" stroke-width="2.2"/><path d="M52 10 L58 44 L66 80" stroke-width="1.6"/><path d="M24 48 L44 52 M74 30 L90 40" stroke-width="1.1"/>
             </g>
           </svg>
-          <span class="mc-title">Karte</span><span class="mc-sub">Dein Lieblingsort</span>
+          <span class="mc-title">Karte</span><span class="mc-sub">Dein Lieblingsort · +&nbsp;3&nbsp;€</span>
         </button>
       </div>
     </div>
@@ -1306,10 +1306,10 @@ function renderPreviewOnly(){
   $('cfgPendant').innerHTML = pendant(state.shape, state.lines, CFG_CX, CFG_CY, CFG_MM, state.photo);
   const side = state.shape==='dogtag' ? dogTag.side : (sides.on ? sides.cur : '');
   $('dimCaption').textContent = (state.bracelet ? 'Herz-Armband · Edelstahl · Herz ca. 19,5 mm breit · Schlangenkette 17 + 5 cm' : SHAPES[state.shape].cap) + (side ? (side==='back' ? ' · Rückseite' : ' · Vorderseite') : '');
-  const extra=backPaid() ? BACK_PRICE : 0;
+  const ex=priceExtras(), extra=ex.reduce((a,x)=>a+x[1],0);
   if(SHOP_PRICE>0) $('price').innerHTML = (SHOP_PRICE+extra).toFixed(2).replace('.',',')+'&nbsp;€'; else
   $('price').innerHTML = state.bracelet ? '24,99&nbsp;€' : (SHAPES[state.shape].price ? 'ab '+SHAPES[state.shape].price+'&nbsp;€' : 'Preis folgt');
-  $('priceNote').hidden=!extra; if(extra) $('priceNote').textContent='inkl. Rückseitengravur + '+BACK_PRICE.toFixed(2).replace('.',',')+' €';
+  $('priceNote').hidden=!extra; if(extra) $('priceNote').textContent='inkl. '+ex.map(x=>x[0]+' + '+eurDe(x[1])).join(' · ');
   fitEngravings(document);
   keepAllLinesInside();
   $('clipNote').hidden=!linesOverflow();
@@ -1650,7 +1650,23 @@ const SIDE_KEYS=['lines','contentMode','photo','photoWidth','photoHeight','photo
 const sides={on:false, cur:'front', front:null, back:null};
 /* Rueckseite gegen Aufpreis (2026-11-23, Bence): alle Ketten + Schluesselanhaenger. Medaillon (beidseitig im Preis)
    und Dog Tag (feste Kontakt-Rueckseite) behalten ihre eigene Logik. */
-const BACK_PRICE=3.90;
+/* Preise ab 2026-12-14 (Bence): Grundpreis = EINE Seite mit Text. Foto + 4 €, Karte + 3 € (je Seite);
+   Rueckseite: Text + 2 €, Foto + 4 €, Karte + 3 €. Gleiche Tabelle in privat-shop-ducett.html (EXTRA) – zusammen aendern! */
+const EXTRA={foto:4, karte:3, backText:2};
+const kindOf=s=>{ const st=sideStatus(s); return st==='Karte' ? 'karte' : st==='Foto' ? 'foto' : st==='Text' ? 'text' : 'leer'; };
+function sideKinds(){
+  if(state.shape==='dogtag') return {front:kindOf(dogTag.side==='front' ? state : dogTag.front), back:'leer'};   // Kontakt-Rueckseite gehoert zum Produkt
+  if(!sides.on) return {front:kindOf(state), back:'leer'};
+  return {front:kindOf(sides.cur==='front' ? state : sides.front), back:kindOf(sides.cur==='back' ? state : sides.back)};
+}
+function priceExtras(){
+  const k=sideKinds(), out=[];
+  if(k.front==='foto') out.push(['Foto-Gravur',EXTRA.foto]); else if(k.front==='karte') out.push(['Karten-Gravur',EXTRA.karte]);
+  if(k.back==='foto') out.push(['Rückseite mit Foto',EXTRA.foto]); else if(k.back==='karte') out.push(['Rückseite mit Karte',EXTRA.karte]);
+  else if(k.back==='text') out.push(['Rückseite mit Text',EXTRA.backText]);
+  return out;
+}
+const eurDe=n=>n.toFixed(2).replace('.',',')+' €';
 const BACK_SHAPES=['kettenanhaenger','stabkette','herzstabkette','dogtagkette','muenzkette','ovalkette','herzkette','pfotenkette','doktorhutkette','lederanhaenger','katze'];
 const backOptional=()=>BACK_SHAPES.includes(state.shape) && !state.bracelet;
 const backPaid=()=>backOptional() && sides.on;
@@ -2235,10 +2251,10 @@ async function collectOrder(){
   if(state.mapPaths) details['Karte']=state.mapLabel||'ja';
   if(state.photo) details['Foto-Gravur']='ja';
   if(linesOverflow() || overflowSeen) details['Beschnitt']='Text ragt bewusst über den Rand – nur der Teil auf der Fläche wird graviert (clipPath in der SVG)';
-  if(backPaid()) details['Rückseitengravur']='ja (+ '+BACK_PRICE.toFixed(2).replace('.',',')+' €)';
+  priceExtras().forEach(x=>{ details[x[0]]='+ '+eurDe(x[1]); });
   return { shape:shapeParam, title:$('edTitle').textContent.replace(/\s*gestalten$/,''),
     gravurText:orderTexts(), details, designDaten:snapshot(), svg, png,
-    foto:state.photo||'', mitFoto:!!state.photo, mitKarte:!!state.mapPaths, karteOrt:state.mapLabel||'', rueckseite:backPaid() };
+    foto:state.photo||'', mitFoto:!!state.photo, mitKarte:!!state.mapPaths, karteOrt:state.mapLabel||'', rueckseite:backPaid(), seiten:sideKinds() };
 }
 (function(){
   const q=new URLSearchParams(location.search), off=document.querySelector('.btn-off');
