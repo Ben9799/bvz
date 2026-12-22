@@ -28,6 +28,9 @@
 - [Daten richtig anliefern](https://wolf-lasermark.de/daten-anliefern.html): Vektorformate (SVG, DXF, PDF), Schrift in Pfade, Maße in mm, kostenlose Checkliste.
 - [Kostenlose Probegravur](https://wolf-lasermark.de/kostenlose-probegravur.html): Bauteil einsenden, kostenlose Gravur, Lieferung in 48 h, ehrlicher Preisvergleich.
 
+## Interaktive Tools
+- [Typenschild-Generator](https://wolf-lasermark.de/typenschild.html): kostenloser Online-Konfigurator für Typenschilder und Maschinenschilder (schwarz eloxiertes Aluminium bis 85 × 55 mm) – Datenfelder (Firma/Logo, Typ, Serien-Nr., Artikel-Nr., Baujahr, Spannung, Leistung) per Drag & Drop sortieren, Vorlage und LightBurn-kompatible Schrift wählen, QR-/DataMatrix-Code sowie CE-/WEEE-Kennzeichen ergänzen, Rahmen und Befestigungslöcher aktivieren, maßgenaue Live-Vorschau, Anfrage direkt aus dem Tool senden.
+
 ## Angebot & Bestellung
 - [Startseite mit Online-Kalkulator](https://wolf-lasermark.de/): Sofortpreis berechnen und Anfrage stellen.
 - [Auftragsstatus](https://wolf-lasermark.de/auftrag-status.html): laufende Aufträge verfolgen.
