@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* Gravurschriften selbst gehostet: Vorschau und Gravurdatei (textOutline) nutzen exakt dieselben Dateien */
+@font-face{font-family:'WLIcons';font-weight:100 900;font-style:normal;font-display:block;src:url(fonts/gravur/icons.woff) format('woff');unicode-range:U+E900-E9FF}
 @font-face{font-family:'Cormorant Garamond';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/gravur/serif-latin-ext.woff) format('woff');unicode-range:U+0100-0130,U+0132-0151,U+0154-024F,U+0259,U+1E00-1EFF,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:'Cormorant Garamond';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/gravur/serif-latin.woff) format('woff');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
 @font-face{font-family:'Great Vibes';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/gravur/script-latin-ext.woff) format('woff');unicode-range:U+0100-0130,U+0132-0151,U+0154-024F,U+0259,U+1E00-1EFF,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF}
@@ -130,6 +131,21 @@
   .line-item.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
   .line-no{font:500 .68rem var(--head);letter-spacing:.08em;color:var(--caramel);min-width:14px;text-align:center}
   .line-input,.txt{width:100%;border:1px solid var(--line2);padding:11px 12px;background:#fff;font:inherit;font-size:1rem;border-radius:2px;color:var(--ink);transition:border-color .15s}
+  .line-input{font-family:'WLIcons',var(--body)}
+  .sym{border:1px solid var(--line2);background:#fff;margin-top:12px;border-radius:2px}
+  .sym[hidden]{display:none}
+  .sym-top{display:flex;gap:6px;padding:10px 10px 0}
+  .sym-top .chip{flex:1;padding:8px 6px;font-size:.76rem;text-align:center}
+  .sym-cats{display:flex;gap:14px;overflow-x:auto;padding:12px 10px 8px;scrollbar-width:none;border-bottom:1px solid var(--line2)}
+  .sym-cats::-webkit-scrollbar{display:none}
+  .sym-cats button{border:0;background:none;padding:0 0 3px;font:inherit;font-size:.78rem;color:var(--mut);white-space:nowrap;cursor:pointer;border-bottom:1px solid transparent}
+  .sym-cats button.on{color:var(--ink);border-color:var(--ink)}
+  .sym-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));max-height:252px;overflow-y:auto;overscroll-behavior:contain;padding:6px}
+  .sym-grid button{border:1px solid transparent;background:none;padding:8px 2px 6px;cursor:pointer;color:var(--ink);min-width:0}
+  .sym-grid button:hover,.sym-grid button:focus-visible{border-color:var(--ink)}
+  .sym-grid b{display:block;font:400 1.75rem/1.25 'WLIcons'}
+  .sym-grid span{display:block;font-size:.62rem;line-height:1.2;color:var(--mut);margin-top:3px;overflow-wrap:anywhere}
+  .sym-msg{padding:0 10px 10px;margin:0}
   .line-item .line-input{border:0;padding:10px 0;min-width:0;flex:1;background:transparent}
   .line-input:focus,.txt:focus{outline:none;border-color:var(--ink)}
   .line-input::placeholder,.txt::placeholder{color:#b3ada7}
@@ -409,7 +425,16 @@
       <div class="field" id="lineField">
         <label>Dein Text</label>
         <div id="lineEditor"></div>
-        <div class="line-actions"><button type="button" class="chip ghost" id="addLineBtn">+ Weitere Zeile</button></div>
+        <div class="line-actions"><button type="button" class="chip ghost" id="addLineBtn">+ Weitere Zeile</button><button type="button" class="chip ghost" id="symBtn" aria-expanded="false" aria-controls="symPanel">♥ Symbol hinzufügen</button></div>
+        <div class="sym" id="symPanel" hidden>
+          <div class="sym-top" role="group" aria-label="Wo soll das Symbol hin?">
+            <button type="button" class="chip on" data-symto="text" aria-pressed="true">Neben den Text</button>
+            <button type="button" class="chip" data-symto="free" aria-pressed="false">Frei platzieren</button>
+          </div>
+          <div class="sym-cats" id="symCats"></div>
+          <div class="sym-grid" id="symGrid"></div>
+          <p class="mini-help sym-msg" id="symMsg" role="status"></p>
+        </div>
       </div>
       <div class="tune" id="tunePanel">
         <div class="tune-head">
@@ -511,6 +536,7 @@
   </div>
 </div>
 
+<script src="privat-icons.js?v=1"></script>
 <script>
 /* ---- Schluesselanhaenger: Masse in mm. NUR HIER anpassen – Kontur, Lineal, Gravurflaeche und Foto-Massstab rechnen daraus. ---- */
 const KATZE_MM={w:29, h:28};                  // Katzenkopf: Breite x Hoehe bis zu den Ohrspitzen (ohne Oese)
@@ -656,11 +682,11 @@ const SHOP_PRICE=parseFloat(new URLSearchParams(location.search).get('price')||'
 
 /* Gravur-Schriften (Google Fonts). pad = Sicherheitszuschlag auf die Textbreite (Schwuenge von Schreibschriften) */
 const FONTS={
-  serif: {label:'Klassisch',     css:"'Cormorant Garamond', serif", w:600, pad:1},
-  script:{label:'Schreibschrift',css:"'Great Vibes', cursive",      w:400, pad:1.1},
-  hand:  {label:'Handschrift',   css:"'Dancing Script', cursive",   w:600, pad:1.06},
-  sans:  {label:'Modern',        css:"'Jost', sans-serif",          w:400, pad:1},
-  caps:  {label:'Antiqua',       css:"'Cinzel', serif",             w:500, pad:1}
+  serif: {label:'Klassisch',     css:"'Cormorant Garamond', 'WLIcons', serif", w:600, pad:1},
+  script:{label:'Schreibschrift',css:"'Great Vibes', 'WLIcons', cursive",      w:400, pad:1.1},
+  hand:  {label:'Handschrift',   css:"'Dancing Script', 'WLIcons', cursive",   w:600, pad:1.06},
+  sans:  {label:'Modern',        css:"'Jost', 'WLIcons', sans-serif",          w:400, pad:1},
+  caps:  {label:'Antiqua',       css:"'Cinzel', 'WLIcons', serif",             w:500, pad:1}
 };
 const fontOf=l=>FONTS[l&&l.font]||FONTS.serif;
 const ENG_FILL='#34373d';
@@ -1643,6 +1669,66 @@ $('addLineBtn').addEventListener('click',()=>{
   render();
   const inp=document.querySelector(`[data-line-input="${base.id}"]`); if(inp) inp.focus();
 });
+/* ---- Symbole (2026-12-24) ---- Jedes Symbol ist ein Zeichen der Schrift WLIcons: es laeuft durch dieselbe Einpassung, Drehung,
+   Bogenform und Umriss-Ausgabe wie ein Buchstabe. "Neben den Text" = an der Schreibmarke der gewaehlten Zeile, "Frei" = eigene Zeile. */
+const SYM_NAME={}; (window.WL_ICONS||[]).forEach(c=>c[1].forEach(([cp,n])=>SYM_NAME[String.fromCharCode(cp)]=n));
+const symText=t=>String(t||'').replace(/[\uE900-\uE9FF]/g,c=>' ['+(SYM_NAME[c]||'Symbol')+'] ').replace(/\s+/g,' ').trim();
+const MAX_LINES_SYM=6; let symTo='text', symCat=0;
+function renderSym(){
+  $('symCats').innerHTML=WL_ICONS.map((c,i)=>`<button type="button" data-symcat="${i}" class="${i===symCat?'on':''}" aria-pressed="${i===symCat}">${escapeHtml(c[0])}</button>`).join('');
+  $('symGrid').innerHTML=WL_ICONS[symCat][1].map(([cp,n])=>`<button type="button" data-sym="${cp}"><b aria-hidden="true">&#${cp};</b><span>${n}</span></button>`).join('');
+  $('symGrid').scrollTop=0;
+}
+$('symBtn').addEventListener('click',()=>{ const p=$('symPanel'); p.hidden=!p.hidden; $('symBtn').setAttribute('aria-expanded',!p.hidden); if(!p.hidden) renderSym(); });
+$('symPanel').addEventListener('mousedown',e=>{ if(e.target.closest('button')) e.preventDefault(); });   // Schreibmarke im Textfeld behalten
+$('symPanel').addEventListener('click',e=>{
+  const c=e.target.closest('[data-symcat]'), to=e.target.closest('[data-symto]'), b=e.target.closest('[data-sym]');
+  if(c){ symCat=+c.dataset.symcat; renderSym(); return; }
+  if(to){ symTo=to.dataset.symto; document.querySelectorAll('[data-symto]').forEach(x=>{ x.classList.toggle('on',x===to); x.setAttribute('aria-pressed',x===to); }); $('symMsg').textContent=''; return; }
+  if(b) addSymbol(String.fromCharCode(+b.dataset.sym));
+});
+/* Freien Platz suchen: Raster ueber das Stueck, ganz auf der Flaeche, ohne andere Zeilen zu beruehren, moeglichst nah an der Mitte (lieber darunter/rechts) */
+function placeFree(l){
+  const s=SHAPES[state.shape], a=textAnchor(state.shape,CFG_CX,CFG_CY,CFG_MM), box=n=>n.getBoundingClientRect();
+  for(const sc of [.45,.4]){
+    l.fontScale=sc; l.offX=l.offY=0; renderPreviewOnly(); l.offX=l.offY=0; updateSingleGroup(l.id);
+    const own=document.querySelector(`#cfgPendant .engGroup[data-line-id="${l.id}"]`), hit=own && own.querySelector('.hit'); if(!hit) return;
+    const k=cfgSvgEl.getScreenCTM().a*CFG_MM, b=box(hit), g=.25*k, fs=l.fontScale;
+    const rest=[...document.querySelectorAll('#cfgPendant .engGroup')].filter(n=>n!==own).map(n=>box(n.querySelector('.hit')||n.querySelector('text')));
+    const st=Math.max(.4,Math.min(s.w,s.h)/14), c=[];
+    for(let x=-s.w/2;x<=s.w/2;x+=st) for(let y=-s.h/2;y<=s.h/2;y+=st) c.push([x,y,Math.hypot(x,y)+(y<-.1?.6*st:0)+(x<-.1?.4*st:0)+Math.min(Math.abs(x),Math.abs(y))*.6]);
+    c.sort((p,q)=>p[2]-q[2]);
+    for(const [cx,cy] of c){
+      const x=cx-(a.x-CFG_CX)/CFG_MM, y=cy-(a.y-CFG_CY)/CFG_MM, L=b.left+x*k, T=b.top+y*k;
+      if(rest.some(r=>L<r.right+g && L+b.width>r.left-g && T<r.bottom+g && T+b.height>r.top-g)) continue;
+      l.offX=x; l.offY=y; if(!isStraightLineInside(l,a.x+x*CFG_MM,a.y+y*CFG_MM)) continue;
+      l.offX=+x.toFixed(2); l.offY=+y.toFixed(2); l.fontScale=fs; return;
+    }
+  }
+  l.offX=0; l.offY=0;   // kein Platz: mittig, der Kunde zieht es selbst
+}
+function addSymbol(ch){
+  const msg=$('symMsg'), sel=getSelectedLine(); msg.textContent='';
+  const only=state.lines.length===1 && !(state.lines[0].text||'').trim() ? state.lines[0] : null;
+  if(only){ mark(); only.text=ch; state.selectedLineId=only.id; }
+  else if(symTo==='text' && sel){
+    const t=sel.text||'', inp=document.querySelector(`[data-line-input="${sel.id}"]`);
+    if(t.length>=26){ msg.textContent='Diese Zeile ist voll. Wähle „Frei platzieren“ oder kürze den Text.'; return; }
+    const at=inp && document.activeElement===inp ? inp.selectionStart : t.length;
+    const a=t.slice(0,at), z=t.slice(at), ins=(a && !/\s$/.test(a) ? ' ' : '')+ch+(z && !/^\s/.test(z) ? ' ' : '');
+    mark(); sel.text=a+ins+z; sel._caret=at+ins.length;
+  } else {
+    if(state.lines.length>=MAX_LINES_SYM){ msg.textContent='Mehr als '+MAX_LINES_SYM+' Zeilen und Symbole passen nicht gut lesbar auf das Stück.'; return; }
+    mark();
+    const l=createLine(ch,{font:sel?sel.font:'serif', fontScale:.45, angle:sel && sel.textMode!=='arc' ? sel.angle : 0});
+    state.lines.push(l); state.selectedLineId=l.id;
+    placeFree(l);
+    msg.textContent='Symbol sitzt auf dem Stück: in der Vorschau verschieben, unter „Feinschliff“ Größe und Drehung einstellen.';
+  }
+  selVisible=true; render();
+  const cur=getSelectedLine(); if(cur && cur._caret!=null){ const inp=document.querySelector(`[data-line-input="${cur.id}"]`); if(inp && document.activeElement===inp) inp.setSelectionRange(cur._caret,cur._caret); delete cur._caret; }
+  if(document.fonts && document.fonts.load) document.fonts.load("40px 'WLIcons'",ch).then(()=>{ renderPreviewOnly(); syncSelectedControls(); }).catch(()=>{});
+}
 $('resetLineBtn').addEventListener('click',()=>{
   const line=getSelectedLine(); if(!line) return;
   mark();
@@ -2248,7 +2334,7 @@ document.addEventListener('focusout',e=>{
    PNG-Vorschau per postMessage an privat-shop-ducett.html, dort laeuft die Kasse (privat-checkout.js). */
 function orderTexts(){
   const out=[];
-  const push=(label,lines)=>{ const t=(lines||[]).map(l=>(l.text||'').trim()).filter(Boolean).join(' / '); if(t) out.push(label?label+': '+t:t); };
+  const push=(label,lines)=>{ const t=(lines||[]).map(l=>symText(l.text)).filter(Boolean).join(' / '); if(t) out.push(label?label+': '+t:t); };
   if(state.shape==='dogtag'){ push('Vorderseite',dogTag.front); push('Rückseite',dogTag.back); }
   else if(sides.on){
     const other=sides.cur==='front'?'back':'front', o=sides[other];
@@ -2353,6 +2439,7 @@ function loadGlyphFonts(){
     if(!window.polygonClipping) await lib('polygon-clipping-0.15.7.umd.min.js');
     await Promise.all(Object.keys(FONTS).map(async k=>{ GF.fonts[k]=(await Promise.all(['latin','latin-ext'].map(async sub=>{
       const q=await fetch('fonts/gravur/'+k+'-'+sub+'.woff'); if(!q.ok) throw new Error('Font '+k); return opentype.parse(await q.arrayBuffer()); }))); }));
+    const qi=await fetch('fonts/gravur/icons.woff'); if(!qi.ok) throw new Error('Symbole'); GF.icons=opentype.parse(await qi.arrayBuffer());
   })();
   GF.promise.catch(e=>{ console.error('Gravur-Schriften',e); GF.promise=null; });
   return GF.promise;
@@ -2388,17 +2475,19 @@ function textOutline(t){
     const x=(textOutline.cv||(textOutline.cv=document.createElement('canvas'))).getContext('2d'); x.font=FONTS[key].w+' 100px '+FONTS[key].css;
     const mt=x.measureText('Hg'); dy=(mt.fontBoundingBoxAscent-mt.fontBoundingBoxDescent)/200*size;
   }
-  const n=Math.min(str.length,t.getNumberOfChars()), glyphs=[];
+  const n=Math.min(str.length,t.getNumberOfChars()), glyphs=[], syms=[];
   for(let i=0;i<n;i++){
     const ch=str[i]; if(!ch.trim()) continue;
-    const font=fonts.find(f=>f.charToGlyphIndex(ch)>0); if(!font) return null;
+    const sym=ch>='\uE900' && ch<='\uE9FF', font=sym ? GF.icons : fonts.find(f=>f.charToGlyphIndex(ch)>0); if(!font || (sym && !font.charToGlyphIndex(ch))) return null;
     const p=t.getStartPositionOfChar(i), a=t.getRotationOfChar(i)*Math.PI/180, c=Math.cos(a), s=Math.sin(a);
     const pt=(x,y0)=>{ const y=y0+dy; return [p.x+x*c-y*s, p.y+x*s+y*c]; };
-    glyphs.push(font.charToGlyph(ch).getPath(0,0,size).commands.map(q=> q.type==='Z' ? ['Z']
+    (sym?syms:glyphs).push(font.charToGlyph(ch).getPath(0,0,size).commands.map(q=> q.type==='Z' ? ['Z']
       : q.type==='C' ? ['C',...pt(q.x1,q.y1),...pt(q.x2,q.y2),...pt(q.x,q.y)] : q.type==='Q' ? ['Q',...pt(q.x1,q.y1),...pt(q.x,q.y)] : [q.type,...pt(q.x,q.y)]));
   }
-  if(key==='script' || key==='hand'){ try{ return weldPath(glyphs); }catch(e){ console.error('Verschmelzen',e); } }
-  return glyphs.map(g=>g.map(([t2,...v])=>t2+v.map(k=>+k.toFixed(3)).join(' ')).join('')).join('');
+  const raw=gs=>gs.map(g=>g.map(([t2,...v])=>t2+v.map(k=>+k.toFixed(3)).join(' ')).join('')).join('');
+  /* Symbole nie verschmelzen: Inseln in Aussparungen (Augen, Baelle) gingen verloren */
+  if(glyphs.length && (key==='script' || key==='hand')){ try{ return weldPath(glyphs)+raw(syms); }catch(e){ console.error('Verschmelzen',e); } }
+  return raw(glyphs)+raw(syms);
 }
 /* Zeichenpositionen kommen aus der Vorschau: die Web-Schrift muss wirklich geladen sein, sonst staenden die Umrisse falsch */
 async function previewFontsReady(){
@@ -2419,7 +2508,7 @@ function outlineTexts(clone){
     let d=null; try{ d=textOutline(live[i]); }catch(e){ console.error(e); }
     if(!d){ GF.missing=true; return; }
     const p=document.createElementNS('http://www.w3.org/2000/svg','path');
-    p.setAttribute('d',d); p.setAttribute('fill','#000000'); p.setAttribute('data-text',str);
+    p.setAttribute('d',d); p.setAttribute('fill','#000000'); p.setAttribute('data-text',symText(str));
     n.replaceWith(p);
   });
 }

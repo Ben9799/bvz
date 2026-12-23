@@ -221,6 +221,7 @@
   .ms-pick > span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ms-caret{font-style:normal;color:var(--mut);font-size:.7rem;transition:transform .18s}
   .ms-row.open .ms-caret{transform:rotate(180deg)}
+  .ms-icons{max-height:232px;overflow-y:auto;overscroll-behavior:contain}
   .ms-icons[hidden]{display:none}
   .ms-icons{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:6px}
   /* Telefonon 5 oszlopban a nevek levagodnak ("Ki..." = Kinderwagen). Harom

@@ -1,0 +1,2 @@
+icons.woff is built from Phosphor Icons (MIT, Copyright (c) 2023 Phosphor Icons) and Tabler Icons (MIT, Copyright (c) 2020-2026 Pawel Kuna),
+plus own drawings. Permission is granted under the MIT License: https://opensource.org/license/mit
