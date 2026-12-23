@@ -101,7 +101,7 @@
   .empty{order:99;grid-column:1/-1;text-align:center;color:var(--soft);padding:40px 0;display:none}
 
 
-  /* PRODUKT-KONFIGURATOR (Armreif): Gravur nur im Medaillon */
+  /* PRODUKT-KONFIGURATOR: Gravur nur im Medaillon */
   .pd{position:fixed;inset:0;z-index:50;background:rgba(28,28,28,.45);display:none;align-items:center;justify-content:center;padding:24px}
   .pd.open{display:flex}
   .pd-box{background:#fff;width:min(1120px,100%);max-height:100%;overflow:auto;display:grid;grid-template-columns:1.1fr 1fr;position:relative}
@@ -268,7 +268,7 @@
     <button class="pd-x" id="pdClose" aria-label="Schließen">×</button>
     <div class="stage" id="stage">
       <div class="zoomer">
-        <img id="stageImg" src="images/shop/armreif-oval-edelstahl.jpg" alt="Armreif aus Edelstahl mit ovalem Medaillon">
+        <img id="stageImg" src="images/shop/herz-armband-edelstahl.jpg" alt="Armband aus Edelstahl mit Herz-Anhänger">
         <svg viewBox="0 0 1200 1200" aria-hidden="true" text-rendering="geometricPrecision">
           <defs>
             <!-- Gravurflaeche des Medaillons (Form je Produkt, siehe CFG.clip) -->
@@ -285,8 +285,8 @@
     </div>
     <div class="pd-info">
       <div class="crumb" id="pdCrumb">Geschenke / Schmuck</div>
-      <h2 id="pdTitle">Armreif mit Gravur</h2>
-      <div class="price"><b id="pdPrice" style="color:var(--ink,#222);font-size:1.25rem;font-weight:600">35,00 €</b><br><small>Gravur inklusive · kostenloser Versand innerhalb Deutschlands<br>Endpreis, gem. § 19 UStG wird keine Umsatzsteuer ausgewiesen.</small></div>
+      <h2 id="pdTitle">Herz-Armband mit Gravur</h2>
+      <div class="price"><b id="pdPrice" style="color:var(--ink,#222);font-size:1.25rem;font-weight:600">24,99 €</b><br><small>Gravur inklusive · kostenloser Versand innerhalb Deutschlands<br>Endpreis, gem. § 19 UStG wird keine Umsatzsteuer ausgewiesen.</small></div>
       <ul class="facts" id="pdFacts"></ul>
       <span class="fl">Farbe</span>
       <div class="colors" id="colors"></div>
@@ -332,7 +332,6 @@ const ICONS={
 const PRODUCTS=[
   {k:'dogtag',name:'Dog Tag mit Gravur',sub:'Ø 24 mm Aluminium – auch fürs Haustier',badge:'Neu',price:'ab 19,99 €',ed:'dogtag',who:['partner','mama','papa','freunde','kind','kollege','ich','haustier']},
   {k:'tafel',img:'images/shop/erinnerungstafel-edelstahl.jpg',name:'Erinnerungstafel',sub:'Edelstahl, 130 × 180 mm, mit Vorlagen und Porträt',badge:'Neu',price:'89,00 €',ed:'tafel',who:['partner','mama','papa','freunde','kollege']},
-  {k:'armreif',img:'images/shop/armreif-oval-edelstahl.jpg',img2:'images/shop/armreif-oval-handgelenk.jpg',name:'Armreif mit Gravur',sub:'Ovales Medaillon, Silber oder Gold',badge:'Neu',price:'35,00 € · Versandkostenfrei',cfg:'armreif',who:['partner','mama','freunde','kind','ich']},
   {k:'herz',img:'images/shop/herz-armband-beige.jpg',img2:'images/shop/herz-armband-handgelenk-beige.jpg',name:'Herz-Armband mit Gravur',sub:'Schlangenkette mit Herz, 17 + 5 cm',badge:'Neu',price:'24,99 € · Versandkostenfrei',ed:'herzarmband',who:['partner','mama','freunde','kind','ich']},
   {k:'kette',img:'images/shop/kette-medaillon-rund.jpg',img2:'images/shop/kette-medaillon-rund-2.jpg',name:'Kette mit rundem Medaillon',sub:'Ø 25 mm, drehbare Scheibe – beidseitig gravierbar',badge:'Neu',price:'ab 19,99 €',ed:'medaillon',who:['partner','mama','freunde','kind','ich']},
   {k:'anhaenger',img:'images/shop/schluesselanhaenger-leder.jpg',name:'Schlüsselanhänger mit Lederschlaufe',sub:'Edelstahl gebürstet, 50 × 28 mm – Platz für mehrere Zeilen',badge:'Neu',ed:'lederanhaenger',who:['partner','papa','freunde','kollege','ich']},
@@ -358,7 +357,6 @@ const PRODUCTS=[
 /* ---- Bestellbar ist nur, was Preis UND Material hat (GPSR + nur echte Angaben).
    Schluessel = data-cfg / data-ed. null = noch offen -> "Bald bestellbar". ---- */
 const SHOP={
-  armreif:      {price:35.00, mat:{silber:'Edelstahl 316L, silber',gold:'Edelstahl 316L, vergoldet'}, schmuck:true},
   herzarmband:  {price:24.99, mat:'Edelstahl', schmuck:true},
   dogtag:       {price:19.99, mat:'Aluminium', schmuck:true},
   medaillon:    {price:19.99, mat:null, schmuck:true},          // Material noch offen
@@ -430,17 +428,6 @@ loadStock().then(markStock);
    Je Produkt: Medaillon-Koordinaten (Mitte = 0,0), Fotos je Farbe, t legt sie aufs Foto (viewBox 1200). ---- */
 const SILBER_BG='linear-gradient(135deg,#f4f4f4,#b9bbbf)', GOLD_BG='linear-gradient(135deg,#f6dfa4,#c99a45)';
 const CFG={
-  armreif:{title:'Armreif mit Gravur',price:'35,00 €',value:'Anna & Ben',maxLen:18,
-    facts:['Hypoallergen, läuft nicht an','Medaillon 23 × 14 mm','Armreif ca. 65 mm'],
-    clip:'<ellipse cx="0" cy="0" rx="196" ry="117"/>',          // 23 x 14 mm = 414 x 252 px, ohne Fassungsrand
-    med:{cx:0,cy:0,rx:196*.84,ry:117*.80}, pxPerMm:414/23,
-    colors:{
-      silber:{name:'Silber',bg:SILBER_BG,mat:'Edelstahl 316L, silber',views:{
-        full:{img:'images/shop/armreif-oval-edelstahl.jpg',alt:'Armreif aus Edelstahl mit ovalem Medaillon',t:'translate(604 679)'},
-        hand:{img:'images/shop/armreif-oval-handgelenk.jpg',alt:'Silberner Armreif mit Gravur am Handgelenk',t:'translate(618.5 583) rotate(-55) scale(.325 .375)'}}},
-      gold:{name:'Gold',bg:GOLD_BG,mat:'Edelstahl 316L, vergoldet',views:{
-        full:{img:'images/shop/armreif-oval-gold.jpg',alt:'Goldener Armreif mit ovalem Medaillon',t:'translate(604 679)'},
-        hand:{img:'images/shop/armreif-oval-handgelenk-gold.jpg',alt:'Goldener Armreif mit Gravur am Handgelenk',t:'translate(605 578) rotate(61) scale(.375 .44)'}}}}},
   herz:{title:'Herz-Armband mit Gravur',price:'24,99 €',value:'Anna',maxLen:14,
     facts:['Hypoallergen, läuft nicht an','Herz-Anhänger, Schlangenkette','Länge 17 cm + 5 cm verstellbar'],
     clip:'<path transform="scale(.94)" d="M0.0 -47.1 L0.0 -47.5 L0.1 -48.5 L0.4 -50.2 L0.9 -52.5 L1.7 -55.3 L3.0 -58.6 L4.6 -62.2 L6.7 -66.0 L9.4 -69.9 L12.5 -73.8 L16.2 -77.5 L20.3 -80.9 L24.9 -83.9 L30.0 -86.5 L35.4 -88.4 L41.0 -89.7 L46.9 -90.4 L53.0 -90.2 L59.0 -89.4 L65.0 -87.8 L70.7 -85.4 L76.2 -82.4 L81.4 -78.7 L86.0 -74.5 L90.1 -69.7 L93.6 -64.5 L96.4 -58.9 L98.4 -53.1 L99.6 -47.1 L100.0 -40.9 L99.6 -34.6 L98.4 -28.4 L96.4 -22.2 L93.6 -16.0 L90.1 -10.0 L86.0 -4.0 L81.4 1.8 L76.2 7.5 L70.7 13.0 L65.0 18.5 L59.0 23.8 L53.0 29.0 L46.9 34.2 L41.0 39.2 L35.4 44.2 L30.0 49.0 L24.9 53.7 L20.3 58.3 L16.2 62.7 L12.5 67.0 L9.4 71.0 L6.7 74.7 L4.6 78.2 L3.0 81.3 L1.7 83.9 L0.9 86.2 L0.4 88.0 L0.1 89.3 L0.0 90.1 L0.0 90.4 L-0.0 90.1 L-0.1 89.3 L-0.4 88.0 L-0.9 86.2 L-1.7 83.9 L-3.0 81.3 L-4.6 78.2 L-6.7 74.7 L-9.4 71.0 L-12.5 67.0 L-16.2 62.7 L-20.3 58.3 L-24.9 53.7 L-30.0 49.0 L-35.4 44.2 L-41.0 39.2 L-46.9 34.2 L-53.0 29.0 L-59.0 23.8 L-65.0 18.5 L-70.7 13.0 L-76.2 7.5 L-81.4 1.8 L-86.0 -4.0 L-90.1 -10.0 L-93.6 -16.0 L-96.4 -22.2 L-98.4 -28.4 L-99.6 -34.6 L-100.0 -40.9 L-99.6 -47.1 L-98.4 -53.1 L-96.4 -58.9 L-93.6 -64.5 L-90.1 -69.7 L-86.0 -74.5 L-81.4 -78.7 L-76.2 -82.4 L-70.7 -85.4 L-65.0 -87.8 L-59.0 -89.4 L-53.0 -90.2 L-46.9 -90.4 L-41.0 -89.7 L-35.4 -88.4 L-30.0 -86.5 L-24.9 -83.9 L-20.3 -80.9 L-16.2 -77.5 L-12.5 -73.8 L-9.4 -69.9 L-6.7 -66.0 L-4.6 -62.2 L-3.0 -58.6 L-1.7 -55.3 L-0.9 -52.5 L-0.4 -50.2 L-0.1 -48.5 L-0.0 -47.5Z"/>',          // Herz 200 x 180 px
@@ -461,7 +448,7 @@ const CFG={
       silber:{name:'Edelstahl geschliffen',bg:SILBER_BG,mat:'Edelstahl',views:{
         full:{img:'images/shop/erinnerungstafel-edelstahl.jpg',alt:'Erinnerungstafel aus geschliffenem Edelstahl',t:'translate(600 600)'}}}}},
 };
-let cur=CFG.armreif, MED=cur.med, PX_PER_MM=cur.pxPerMm;
+let cur=CFG.herz, MED=cur.med, PX_PER_MM=cur.pxPerMm;
 const FONTS={
   serif:{fam:"'Cormorant Garamond',serif",w:600,lh:1.08,max:92},
   script:{fam:"'Great Vibes',cursive",w:400,lh:1.0,max:104},
@@ -553,7 +540,7 @@ window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data)ret
   if(e.data.wlEditor==='close')closeEd();
   if(e.data.wlEditor==='order'&&e.data.order)orderFromEditor(e.data.order);});
 
-/* ---- Bestellung: Editor (iframe) und Konfigurator (Armreif) uebergeben an privat-checkout.js ---- */
+/* ---- Bestellung: Editor (iframe) und Konfigurator uebergeben an privat-checkout.js ---- */
 async function checkout(o){
   if(!window.WLCheckout){alert('Die Kasse lädt noch – bitte einen Moment und erneut versuchen.');return;}
   await loadStock();                                         // frischer Stand direkt vor der Kasse

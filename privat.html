@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="images/privat-mosaik/armreif-oval-handgelenk.webp" fetchpriority="high">
+<link rel="preload" as="image" href="images/privat-mosaik/herz-armband-handgelenk-beige.webp" fetchpriority="high">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
@@ -322,9 +322,9 @@ footer{background:var(--bg);border-top:1px solid var(--line);padding:36px 0 40px
   <div class="wrap">
     <div class="sec-head rv"><div class="kicker">Lieblingsstücke</div><h2>Unsere Lieblingsstücke</h2><p>Jedes Stück wird einzeln für dich graviert.</p></div>
     <div class="prods">
-      <a class="prod rv" style="--i:0" href="privat-shop-ducett.html?p=armreif">
-        <div class="pimg"><span class="pbadge">Neu</span><img src="images/shop/armreif-oval-edelstahl.webp" alt="Armreif mit ovalem Medaillon" loading="lazy" decoding="async" width="1000" height="1000"><img class="alt" src="images/shop/armreif-oval-handgelenk.webp" alt="" loading="lazy" decoding="async"></div>
-        <div class="pinfo"><h3>Armreif mit Gravur</h3><p>Ovales Medaillon, Silber oder Gold</p><span class="pprice"><b>35,00 €</b> <small>· versandkostenfrei</small></span></div>
+      <a class="prod rv" style="--i:0" href="privat-shop-ducett.html?p=tafel">
+        <div class="pimg"><span class="pbadge">Neu</span><img src="images/shop/erinnerungstafel-edelstahl.webp" alt="Erinnerungstafel aus geschliffenem Edelstahl" loading="lazy" decoding="async" width="1000" height="1000"></div>
+        <div class="pinfo"><h3>Erinnerungstafel</h3><p>Edelstahl, 130 × 180 mm</p><span class="pprice"><b>89,00 €</b> <small>· versandkostenfrei</small></span></div>
         <span class="btn btn-fill">Personalisieren</span>
       </a>
       <a class="prod rv" style="--i:1" href="privat-shop-ducett.html?p=herz">
@@ -485,7 +485,7 @@ footer{background:var(--bg);border-top:1px solid var(--line);padding:36px 0 40px
 
 <script>
 /* ── Eigene Arbeiten: Fotos nach images/werke/ legen und in images/werke/manifest.json eintragen,
-      z. B. ["armreif-anna.jpg", {"src":"kette-luna.jpg","alt":"Kette mit Gravur Luna"}].
+      z. B. ["armband-anna.jpg", {"src":"kette-luna.jpg","alt":"Kette mit Gravur Luna"}].
       Empfehlung: lange Kante 1200 px, JPG/WebP, unter 250 KB. Leeres Manifest = Shop-Fotos als Hintergrund. ── */
 const $=id=>document.getElementById(id);
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -495,9 +495,9 @@ const toTop=()=>{if(location.hash){history.replaceState(null,'',location.pathnam
 toTop();addEventListener('pageshow',toTop);
 document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const id=a.getAttribute('href').slice(1),t=id==='top'?null:document.getElementById(id);
   e.preventDefault();t?t.scrollIntoView({behavior:RM?'auto':'smooth'}):scrollTo({top:0,behavior:RM?'auto':'smooth'});}));
-const FALLBACK=['armreif-oval-handgelenk','kette-medaillon-rund','herz-armband-handgelenk-beige','armreif-oval-gold','schluesselanhaenger-leder','kette-stab','herz-armband-beige','armreif-oval-handgelenk-gold','kette-rund-anhaenger','armband-stab-herz','kette-pfote','schluesselanhaenger-katze','kette-muenze-rund','armband-rund-plaettchen','kette-stab-herz','erinnerungstafel-edelstahl','kette-herz','armreif-oval-edelstahl']
+const FALLBACK=['herz-armband-handgelenk-beige','kette-medaillon-rund','schluesselanhaenger-leder','kette-stab','herz-armband-beige','kette-rund-anhaenger','armband-stab-herz','kette-pfote','schluesselanhaenger-katze','kette-muenze-rund','armband-rund-plaettchen','kette-stab-herz','erinnerungstafel-edelstahl','kette-herz','kette-doktorhut','armband-stab']
   .map(n=>({src:'images/privat-mosaik/'+n+'.webp',alt:''}));
-const WHO=[['Partner/in','partner','armreif-oval-handgelenk-gold'],['Mama','mama','herz-armband-handgelenk-beige'],['Papa','papa','schluesselanhaenger-leder'],['Freund/in','freunde','armband-stab'],
+const WHO=[['Partner/in','partner','kette-medaillon-rund'],['Mama','mama','herz-armband-handgelenk-beige'],['Papa','papa','schluesselanhaenger-leder'],['Freund/in','freunde','armband-stab'],
   ['Kind & Baby','kind','kette-herz'],['Kolleg/in','kollege','kette-doktorhut'],['Für mich','ich','kette-muenze-rund'],['Haustier','haustier','kette-pfote']];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
