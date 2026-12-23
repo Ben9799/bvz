@@ -7,7 +7,20 @@
 <title>Gravur-Editor | Wolf Lasermark</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500&family=Cormorant+Garamond:wght@500;600&family=Dancing+Script:wght@600&family=Great+Vibes&family=Instrument+Sans:wght@400;500;600&family=Jost:wght@400;500&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Gravurschriften selbst gehostet: Vorschau und Gravurdatei (textOutline) nutzen exakt dieselben Dateien */
+@font-face{font-family:'Cormorant Garamond';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/gravur/serif-latin-ext.woff) format('woff');unicode-range:U+0100-0130,U+0132-0151,U+0154-024F,U+0259,U+1E00-1EFF,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Cormorant Garamond';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/gravur/serif-latin.woff) format('woff');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:'Great Vibes';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/gravur/script-latin-ext.woff) format('woff');unicode-range:U+0100-0130,U+0132-0151,U+0154-024F,U+0259,U+1E00-1EFF,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Great Vibes';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/gravur/script-latin.woff) format('woff');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:'Dancing Script';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/gravur/hand-latin-ext.woff) format('woff');unicode-range:U+0100-0130,U+0132-0151,U+0154-024F,U+0259,U+1E00-1EFF,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Dancing Script';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/gravur/hand-latin.woff) format('woff');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:'Jost';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/gravur/sans-latin-ext.woff) format('woff');unicode-range:U+0100-0130,U+0132-0151,U+0154-024F,U+0259,U+1E00-1EFF,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Jost';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/gravur/sans-latin.woff) format('woff');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:'Cinzel';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/gravur/caps-latin-ext.woff) format('woff');unicode-range:U+0100-0130,U+0132-0151,U+0154-024F,U+0259,U+1E00-1EFF,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Cinzel';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/gravur/caps-latin.woff) format('woff');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+</style>
 <style>
   /* Gravur-Editor (Medaillon-Kette / Herz-Armband / Dog Tag) im hellen Ducett-Look.
      Laeuft standalone oder im iframe von privat-shop-ducett.html. */
@@ -32,6 +45,7 @@
   #cfgSvg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;transition:opacity .22s ease}
   #cfgSvg.fade{opacity:0}
   .stage-top{position:absolute;top:14px;left:16px;right:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none;z-index:2}
+  text.eng{font-variant-ligatures:none}   /* Vorschau = Gravurdatei (zeichenweise Umrisse) */
   .preview-tag{font:500 .6rem var(--head);letter-spacing:.2em;text-transform:uppercase;color:rgba(40,32,26,.62);background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:6px 11px;border-radius:99px}
   .stage-tools{display:flex;gap:6px;pointer-events:auto}
   .tool{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 1px 2px rgba(40,30,20,.12),0 4px 14px rgba(40,30,20,.08);display:grid;place-items:center;transition:transform .15s,opacity .15s,background .15s}
@@ -2322,10 +2336,81 @@ function orderSheet(){
   const fits=CFG_CX+s.w/2*CFG_MM<=300 && CFG_CX-s.w/2*CFG_MM>=0 && CFG_CY+s.h/2*CFG_MM<=300 && CFG_CY-s.h/2*CFG_MM>=0;
   return fits ? {x:0,y:0,W:300} : {x:CFG_CX-W/2, y:CFG_CY-W/2, W};
 }
+/* ---- Gravurdatei: Buchstaben als Vektor-Umrisse (2026-12-23) ----
+   LightBurn kennt unsere Web-Schriften nicht und nimmt sonst eine Ersatzschrift. Position + Drehung jedes Zeichens kommen aus der
+   Live-Vorschau (inkl. Kerning + Bogen), die Umrisse aus denselben Schriften in fonts/gravur/. Fehlt eine Schrift, bleibt <text>. */
+const GF={fonts:{}, promise:null, missing:false};
+function loadGlyphFonts(){
+  if(GF.promise) return GF.promise;
+  GF.promise=(async()=>{
+    const lib=src=>new Promise((ok,bad)=>{ const sc=document.createElement('script'); sc.src='fonts/gravur/'+src; sc.onload=ok; sc.onerror=()=>bad(new Error(src)); document.head.appendChild(sc); });
+    if(!window.opentype) await lib('opentype-1.3.4.min.js');
+    if(!window.polygonClipping) await lib('polygon-clipping-0.15.7.umd.min.js');
+    await Promise.all(Object.keys(FONTS).map(async k=>{ GF.fonts[k]=(await Promise.all(['latin','latin-ext'].map(async sub=>{
+      const q=await fetch('fonts/gravur/'+k+'-'+sub+'.woff'); if(!q.ok) throw new Error('Font '+k); return opentype.parse(await q.arrayBuffer()); }))); }));
+  })();
+  GF.promise.catch(e=>{ console.error('Gravur-Schriften',e); GF.promise=null; });
+  return GF.promise;
+}
+/* Schreibschriften: Buchstaben greifen ineinander. LightBurn laesst Ueberlappungen beim Fuellen frei -> Umrisse verschmelzen.
+   Kurven werden dafuer fein unterteilt (12 Schritte je Kurve, < 0,01 mm Abweichung). */
+function weldPath(glyphs){
+  const area=q=>q.reduce((a,p,i)=>{ const n=q[(i+1)%q.length]; return a+p[0]*n[1]-n[0]*p[1]; },0);
+  const parts=glyphs.map(cmds=>{
+    const rings=[]; let cur=null,x=0,y=0;
+    cmds.forEach(([t,...v])=>{
+      if(t==='M'){ cur=[[v[0],v[1]]]; rings.push(cur); }
+      else if(t==='L') cur.push([v[0],v[1]]);
+      else if(t==='Q'||t==='C') for(let i=1;i<=12;i++){ const k=i/12, m=1-k;
+        cur.push(t==='Q' ? [m*m*x+2*m*k*v[0]+k*k*v[2], m*m*y+2*m*k*v[1]+k*k*v[3]]
+                         : [m*m*m*x+3*m*m*k*v[0]+3*m*k*k*v[2]+k*k*k*v[4], m*m*m*y+3*m*m*k*v[1]+3*m*k*k*v[3]+k*k*k*v[5]]); }
+      if(t!=='Z'){ x=v[v.length-2]; y=v[v.length-1]; }
+    });
+    const ok=rings.filter(q=>q.length>2 && Math.abs(area(q))>1e-4); if(!ok.length) return null;
+    const sign=Math.sign(area(ok.reduce((a,b)=>Math.abs(area(b))>Math.abs(area(a))?b:a)));
+    const out=ok.filter(q=>Math.sign(area(q))===sign).map(q=>[q]), holes=ok.filter(q=>Math.sign(area(q))!==sign).map(q=>[q]);
+    const u=polygonClipping.union(...out); return holes.length ? polygonClipping.difference(u,...holes) : u;
+  }).filter(Boolean);
+  return polygonClipping.union(...parts).map(poly=>poly.map(q=>'M'+q.slice(0,-1).map(p=>+p[0].toFixed(3)+' '+ +p[1].toFixed(3)).join('L')+'Z').join('')).join('');
+}
+function textOutline(t){
+  const key=Object.keys(FONTS).find(k=>FONTS[k].css===t.getAttribute('font-family')), fonts=GF.fonts[key];
+  const str=t.textContent||'', size=parseFloat(t.getAttribute('font-size'))||0;
+  if(!fonts || !size) return null;
+  /* Bogentext: dominant-baseline central steckt nicht in der Zeichenposition -> aus den Schriftmassen des Browsers nachrechnen */
+  let dy=0;
+  if(t.getAttribute('dominant-baseline')==='central'){
+    const x=(textOutline.cv||(textOutline.cv=document.createElement('canvas'))).getContext('2d'); x.font=FONTS[key].w+' 100px '+FONTS[key].css;
+    const mt=x.measureText('Hg'); dy=(mt.fontBoundingBoxAscent-mt.fontBoundingBoxDescent)/200*size;
+  }
+  const n=Math.min(str.length,t.getNumberOfChars()), glyphs=[];
+  for(let i=0;i<n;i++){
+    const ch=str[i]; if(!ch.trim()) continue;
+    const font=fonts.find(f=>f.charToGlyphIndex(ch)>0); if(!font) return null;
+    const p=t.getStartPositionOfChar(i), a=t.getRotationOfChar(i)*Math.PI/180, c=Math.cos(a), s=Math.sin(a);
+    const pt=(x,y0)=>{ const y=y0+dy; return [p.x+x*c-y*s, p.y+x*s+y*c]; };
+    glyphs.push(font.charToGlyph(ch).getPath(0,0,size).commands.map(q=> q.type==='Z' ? ['Z']
+      : q.type==='C' ? ['C',...pt(q.x1,q.y1),...pt(q.x2,q.y2),...pt(q.x,q.y)] : q.type==='Q' ? ['Q',...pt(q.x1,q.y1),...pt(q.x,q.y)] : [q.type,...pt(q.x,q.y)]));
+  }
+  if(key==='script' || key==='hand'){ try{ return weldPath(glyphs); }catch(e){ console.error('Verschmelzen',e); } }
+  return glyphs.map(g=>g.map(([t2,...v])=>t2+v.map(k=>+k.toFixed(3)).join(' ')).join('')).join('');
+}
+function outlineTexts(clone){
+  const live=[...$('cfgSvg').querySelectorAll('text.eng')], cl=[...clone.querySelectorAll('text.eng')];
+  cl.forEach((n,i)=>{
+    const str=(live[i].textContent||'').trim(); if(!str){ n.remove(); return; }
+    let d=null; try{ d=textOutline(live[i]); }catch(e){ console.error(e); }
+    if(!d){ GF.missing=true; return; }
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+    p.setAttribute('d',d); p.setAttribute('fill','#000000'); p.setAttribute('data-text',str);
+    n.replaceWith(p);
+  });
+}
 function orderSVGEl(){
   /* Bildschirm-SVG ohne alles, was nur zur Anzeige da ist: Foto-Hintergrund, Massstab, Auswahl,
      Hilfslinien, Klickflaechen, Filter. Kontur = rot (nur Referenz), Gravur = schwarz. */
   const c=$('cfgSvg').cloneNode(true);
+  outlineTexts(c);
   ['cfgBg','cfgRuler','cfgSel','cfgGuides'].forEach(id=>{ const n=c.querySelector('#'+id); if(n) n.remove(); });
   c.querySelectorAll('.hit,.hit-outline,.photo-hit,.area-outline,.keepout,.deco,[fill^="url(#sheen"]').forEach(n=>n.remove());
   c.querySelectorAll('[filter]').forEach(n=>n.removeAttribute('filter'));
@@ -2357,12 +2442,14 @@ function orderPNG(svg,w=900,h=900){
   });
 }
 async function collectOrder(){
-  const both=sides.on; overflowSeen=false; const svg=both ? orderSVGBoth() : orderSVG(), png=await orderPNG(svg, both?1800:900, 900);
+  try{ await loadGlyphFonts(); }catch(e){}
+  const both=sides.on; overflowSeen=false; GF.missing=false; const svg=both ? orderSVGBoth() : orderSVG(), png=await orderPNG(svg, both?1800:900, 900);
   const shapeParam=new URLSearchParams(location.search).get('shape')||state.shape;
   const details={};
   if(SHAPES[state.shape] && !state.bracelet && !isKey(state.shape) && !isCoin(state.shape) && state.shape!=='dogtag') details['Kettenlänge']=state.len+' cm';
   if(state.mapPaths) details['Karte']=state.mapLabel||'ja';
   if(state.photo) details['Foto-Gravur']='ja';
+  if(GF.missing) details['Schrift']='Text ist in der SVG NICHT in Kurven umgewandelt – Schrift vor dem Lasern prüfen';
   if(linesOverflow() || overflowSeen) details['Beschnitt']='Text ragt bewusst über den Rand – nur der Teil auf der Fläche wird graviert (clipPath in der SVG)';
   priceExtras().forEach(x=>{ details[x[0]]='+ '+eurDe(x[1]); });
   return { shape:shapeParam, title:$('edTitle').textContent.replace(/\s*gestalten$/,''),
