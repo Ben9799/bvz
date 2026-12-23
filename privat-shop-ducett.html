@@ -336,6 +336,7 @@ const PRODUCTS=[
   {k:'kette',img:'images/shop/kette-medaillon-rund.jpg',img2:['images/shop/kette-medaillon-getragen-1.jpg','images/shop/kette-medaillon-getragen-2.jpg','images/shop/kette-medaillon-getragen-3.jpg','images/shop/kette-medaillon-getragen-4.jpg','images/shop/kette-medaillon-rund-2.jpg'],name:'Kette mit rundem Medaillon',sub:'Ø 25 mm, drehbare Scheibe – beidseitig gravierbar',badge:'Neu',price:'ab 19,99 €',ed:'medaillon',who:['partner','mama','freunde','kind','ich']},
   {k:'anhaenger',img:'images/shop/schluesselanhaenger-leder.jpg',name:'Schlüsselanhänger mit Lederschlaufe',sub:'Edelstahl gebürstet, 50 × 28 mm – Platz für mehrere Zeilen',badge:'Neu',ed:'lederanhaenger',who:['partner','papa','freunde','kollege','ich']},
   {k:'katze',img:'images/shop/schluesselanhaenger-katze.jpg',name:'Katzen-Schlüsselanhänger',sub:'Edelstahl poliert, 29 × 28 mm – für Katzenfans',badge:'Neu',ed:'katze',who:['partner','mama','freunde','kind','ich','haustier']},
+  {k:'knochen',img:'images/shop/hundemarke-knochen.jpg',img2:['images/shop/hundemarke-knochen-gravur-1.jpg','images/shop/hundemarke-knochen-gravur-2.jpg'],name:'Hundemarke Knochen',sub:'Edelstahl poliert, 40 × 21 mm – vorne der Name, hinten deine Kontaktdaten',badge:'Neu',ed:'knochen',who:['partner','mama','papa','freunde','kind','ich','haustier']},
   {k:'plaettchenkette',img:'images/shop/kette-rund-anhaenger.jpg',name:'Kette mit rundem Plättchen',sub:'Edelstahl poliert, Ø 20 mm, Ankerkette 45 + 5 cm',badge:'Neu',ed:'kettenanhaenger',who:['partner','mama','freunde','kind','ich']},
   {k:'plaettchenarmband',img:'images/shop/armband-rund-plaettchen.jpg',img2:['images/shop/armband-rund-getragen-1.jpg','images/shop/armband-rund-plaettchen-2.jpg'],name:'Armband mit rundem Plättchen',sub:'Edelstahl poliert, Ø 13 mm, 16 + 5 cm',badge:'Neu',ed:'plaettchenarmband',who:['partner','mama','freunde','kind','ich']},
   {k:'stabkette',img:'images/shop/kette-stab.jpg',img2:['images/shop/kette-stab-getragen-1.jpg','images/shop/kette-stab-getragen-2.jpg'],name:'Kette mit Stab-Anhänger',sub:'Edelstahl poliert, Stab 40 × 5 × 5 mm, Kette 45 + 5 cm',badge:'Neu',ed:'stabkette',who:['partner','mama','papa','freunde','ich']},
@@ -371,13 +372,14 @@ const SHOP={
   ovalkette:         {price:19.99, mat:'Edelstahl', schmuck:true},
   lederanhaenger:    {price:19.99, mat:'Edelstahl mit Lederschlaufe', schmuck:true},
   herzkette:         {price:18.99, mat:'Edelstahl', schmuck:true},
-  katze:             {price:16.99, mat:'Edelstahl', schmuck:true},
+  katze:             {price:9.99, mat:'Edelstahl', schmuck:true},    // Bence 2026-12-23
+  knochen:           {price:9.99, mat:'Edelstahl', schmuck:true},
 };
 /* Aufpreise ab 2026-12-14 (Bence): Grundpreis = eine Seite mit Text. Foto + 4 €, Karte + 3 € (je Seite), Rueckseite mit Text + 2 €.
    Gleiche Tabelle wie EXTRA in privat-editor.html – zusammen aendern! */
 const EXTRA={foto:4, karte:3, backText:2};
 const sideExtra=(kind,back)=>kind==='foto'?EXTRA.foto:kind==='karte'?EXTRA.karte:(back&&kind==='text')?EXTRA.backText:0;
-const BACK_SURCHARGE_SHAPES=['kettenanhaenger','stabkette','herzstabkette','dogtagkette','muenzkette','ovalkette','herzkette','pfotenkette','doktorhutkette','lederanhaenger','katze'];
+const BACK_SURCHARGE_SHAPES=['kettenanhaenger','stabkette','herzstabkette','dogtagkette','muenzkette','ovalkette','herzkette','pfotenkette','doktorhutkette','lederanhaenger','katze','knochen'];
 const priceLbl=k=>(SHOP[k].foto?'ab ':'')+eur(SHOP[k].price)+' · Versandkostenfrei';
 const sellable=k=>{const o=SHOP[k];return !!(o&&o.price>0&&o.mat);};
 /* ---- Lager: oeffentlich nur die Liste ausverkaufter Varianten (stats/lager, keine Stueckzahlen).
