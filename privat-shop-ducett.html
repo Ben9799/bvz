@@ -378,6 +378,7 @@ const SHOP={
 /* Aufpreise ab 2026-12-14 (Bence): Grundpreis = eine Seite mit Text. Foto + 4 €, Karte + 3 € (je Seite), Rueckseite mit Text + 2 €.
    Gleiche Tabelle wie EXTRA in privat-editor.html – zusammen aendern! */
 const EXTRA={foto:4, karte:3, backText:2};
+const FREE_BACK=['katze','knochen'];   // Tiermarken: Rueckseite mit Text im Preis (Bence 2026-12-23) – gleiche Liste im Editor
 const sideExtra=(kind,back)=>kind==='foto'?EXTRA.foto:kind==='karte'?EXTRA.karte:(back&&kind==='text')?EXTRA.backText:0;
 const BACK_SURCHARGE_SHAPES=['kettenanhaenger','stabkette','herzstabkette','dogtagkette','muenzkette','ovalkette','herzkette','pfotenkette','doktorhutkette','lederanhaenger','katze','knochen'];
 const priceLbl=k=>(SHOP[k].foto?'ab ':'')+eur(SHOP[k].price)+' · Versandkostenfrei';
@@ -589,7 +590,7 @@ function orderFromEditor(d){
   const prod=PRODUCTS.find(p=>p.ed===k)||{};
   /* Aufpreise rechnet der Shop (nicht der Editor) aus dem Inhalt der Seiten */
   const s=d.seiten||{front:d.mitKarte?'karte':d.mitFoto?'foto':'text', back:d.rueckseite?'text':'leer'};
-  const back=s.back&&s.back!=='leer', unit=+(cfg.price+(s.front==='foto'&&cfg.foto?cfg.foto:sideExtra(s.front,false))+(back?sideExtra(s.back,true):0)).toFixed(2);
+  const back=s.back&&s.back!=='leer', unit=+(cfg.price+(s.front==='foto'&&cfg.foto?cfg.foto:sideExtra(s.front,false))+(back&&!(s.back==='text'&&FREE_BACK.includes(k))?sideExtra(s.back,true):0)).toFixed(2);
   checkout({key:k, produkt:prod.name||d.title, form:d.title, variante:k==='tafel'?'130 × 180 mm':(back?'mit Rückseitengravur':''), material:cfg.mat, schmuck:cfg.schmuck,
     unit, img:prod.img||'', gravurText:d.gravurText, details:d.details||{}, kettenlaenge:(d.details||{})['Kettenlänge']||'–',
     designDaten:d.designDaten, svg:d.svg, png:d.png, foto:d.foto||'', mitFoto:!!d.mitFoto, mitKarte:!!d.mitKarte, karteOrt:d.karteOrt||''});

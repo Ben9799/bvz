@@ -1680,6 +1680,7 @@ const sides={on:false, cur:'front', front:null, back:null};
 /* Preise ab 2026-12-14 (Bence): Grundpreis = EINE Seite mit Text. Foto + 4 €, Karte + 3 € (je Seite);
    Rueckseite: Text + 2 €, Foto + 4 €, Karte + 3 €. Gleiche Tabelle in privat-shop-ducett.html (EXTRA) – zusammen aendern! */
 const EXTRA={foto:4, karte:3, backText:2};
+const FREE_BACK=['katze','knochen'];   // Tiermarken: Rueckseite mit Text im Preis (Bence 2026-12-23) – gleiche Liste im Shop
 const kindOf=s=>{ const st=sideStatus(s); return st==='Karte' ? 'karte' : st==='Foto' ? 'foto' : st==='Text' ? 'text' : 'leer'; };
 function sideKinds(){
   if(state.shape==='dogtag') return {front:kindOf(dogTag.side==='front' ? state : dogTag.front), back:'leer'};   // Kontakt-Rueckseite gehoert zum Produkt
@@ -1690,7 +1691,7 @@ function priceExtras(){
   const k=sideKinds(), out=[];
   if(k.front==='foto') out.push(['Foto-Gravur',EXTRA.foto]); else if(k.front==='karte') out.push(['Karten-Gravur',EXTRA.karte]);
   if(k.back==='foto') out.push(['Rückseite mit Foto',EXTRA.foto]); else if(k.back==='karte') out.push(['Rückseite mit Karte',EXTRA.karte]);
-  else if(k.back==='text') out.push(['Rückseite mit Text',EXTRA.backText]);
+  else if(k.back==='text' && !FREE_BACK.includes(state.shape)) out.push(['Rückseite mit Text',EXTRA.backText]);
   return out;
 }
 const eurDe=n=>n.toFixed(2).replace('.',',')+' €';
@@ -2409,7 +2410,7 @@ async function collectOrder(){
   }
   document.body.classList.toggle('nophoto',!photoAllowed());
   $('backKinds').textContent=(photoAllowed() ? 'Text oder Foto' : 'Text')+' auch auf der Rückseite';
-  if(!photoAllowed()) $('backFrom').textContent='+\u00a02,00\u00a0€';
+  if(!photoAllowed()) $('backFrom').textContent=FREE_BACK.includes(new URLSearchParams(location.search).get('shape')) ? 'inklusive' : '+\u00a02,00\u00a0€';
   if(backOptional()){
     $('backField').hidden=false; $('sideLabel').textContent='Seite';
     $('sideHelp').textContent='Wechsle zwischen Vorder- und Rückseite – auch oben in der Vorschau. Jede Seite hat eigene Zeilen, Schrift und Position.';
