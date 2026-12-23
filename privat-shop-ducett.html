@@ -625,6 +625,7 @@ Promise.all(Object.values(FONTS).map(f=>document.fonts.load(`${f.w} 40px ${f.fam
  if(w){const b=document.querySelector('#whoPick [data-who="'+CSS.escape(w)+'"]');if(b)b.click();}
  if(p){const i=PRODUCTS.findIndex(x=>x.k===p),a=i<0?null:document.querySelector('.card[data-i="'+i+'"] .btn');if(a)a.click();}}
 </script>
+<script src="privat-lightbox.js?v=1"></script>
 <script type="module" src="privat-checkout.js"></script>
 </body>
 </html>
