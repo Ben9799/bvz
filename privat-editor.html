@@ -102,8 +102,9 @@
   .tabs .chip:hover{background:rgba(255,255,255,.7)}
   .tabs .chip.on{background:var(--ink);color:#fff}
   .tabs .chip small{display:block;font-size:.64rem;opacity:.62;margin-top:1px;letter-spacing:.02em}
-  .mode-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .mode-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .mode-card{border:1px solid var(--line2);background:#fff;padding:8px 6px 9px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:2px;transition:border-color .15s,box-shadow .15s}
+  .mode-card[hidden]{display:none}
   .mode-card:hover{border-color:var(--ink)}
   .mode-card.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
   .mode-card svg{width:100%;height:auto;display:block;background:var(--img);margin-bottom:4px}
@@ -174,6 +175,7 @@
   .assure li{display:flex;gap:8px;align-items:baseline}
   .assure li::before{content:"";flex:none;width:9px;height:5px;border-left:1.5px solid var(--gold);border-bottom:1.5px solid var(--gold);transform:rotate(-45deg) translateY(-3px)}
   body.pet #shapeField,body.pet #lenField{display:none !important}
+  body.nophoto #modeField{display:none !important}
   body.dog #modeField,body.dog #lineField{display:none !important}
   #dogFields{display:none} body.dog #dogFields{display:block}
   #sideField{display:none} body.two #sideField{display:block}
@@ -309,7 +311,7 @@
     <p class="lead">Die Vorschau zeigt deine Gravur maßstabsgetreu – so wird sie gelasert.</p>
 
     <div class="field" id="backField" hidden>
-      <label class="back-toggle" id="backToggleCard"><input type="checkbox" id="backToggle"><span><strong>Rückseite gravieren</strong><small>Text, Foto oder Karte auch auf der Rückseite</small></span><em>ab +&nbsp;2,00&nbsp;€</em></label>
+      <label class="back-toggle" id="backToggleCard"><input type="checkbox" id="backToggle"><span><strong>Rückseite gravieren</strong><small id="backKinds">Text auch auf der Rückseite</small></span><em id="backFrom">ab +&nbsp;2,00&nbsp;€</em></label>
     </div>
 
     <div class="field" id="sideField">
@@ -342,7 +344,7 @@
           </svg>
           <span class="mc-title">Foto</span><span class="mc-sub">Dein Foto gravieren · +&nbsp;4&nbsp;€</span>
         </button>
-        <button type="button" class="mode-card" data-mode="map" aria-label="Karte gravieren">
+        <button type="button" class="mode-card" data-mode="map" hidden aria-label="Karte gravieren">
           <svg viewBox="0 0 120 84" role="img">
             <defs><clipPath id="mcMap"><circle cx="60" cy="42" r="34"/></clipPath></defs>
             <circle cx="60" cy="42" r="34" fill="url(#mcAlu)" stroke="#ffffff" stroke-opacity=".7"/>
@@ -1228,7 +1230,12 @@ function syncContentMode(){
   show('photoField', m==='photo');
   show('mapField', m==='map');
 }
+/* Bence 2026-12-23: Foto nur bei diesen vier Produkten, sonst nur Text. Karte vorerst ueberall aus
+   (MAPS_ON=true + hidden an der Karten-Kachel entfernen + 3 Spalten in .mode-cards = wieder da). */
+const PHOTO_SHAPES=['medaillon','lederanhaenger','muenzkette','dogtagkette'], MAPS_ON=false;
+const photoAllowed=()=>PHOTO_SHAPES.includes(new URLSearchParams(location.search).get('shape'));
 function setContentMode(m){
+  if((m==='photo' && !photoAllowed()) || (m==='map' && !MAPS_ON)) m='text';
   if(state.contentMode===m){ syncContentMode(); return; }
   mark();
   state.contentMode=m;
@@ -2342,7 +2349,7 @@ async function collectOrder(){
   b.addEventListener('click',async()=>{
     if(backPaid()){
       const other=sides.cur==='back' ? state : sides.back;
-      if(sideStatus(other)==='leer'){ setSide('back'); alert('Die Rückseite ist noch leer. Gib dort einen Text ein (oder ein Foto / eine Karte) – oder wähle „Rückseite gravieren“ wieder ab.'); return; }
+      if(sideStatus(other)==='leer'){ setSide('back'); alert(`Die Rückseite ist noch leer. Gib dort einen Text ein${photoAllowed()?' (oder ein Foto)':''} – oder wähle „Rückseite gravieren“ wieder ab.`); return; }
     }
     b.disabled=true;
     try{ const order=await collectOrder(); window.parent.postMessage({wlEditor:'order', order}, location.origin); }
@@ -2373,6 +2380,9 @@ async function collectOrder(){
     $('dogChip').hidden=false;
     $('edTitle').textContent='Anhänger gestalten';
   }
+  document.body.classList.toggle('nophoto',!photoAllowed());
+  $('backKinds').textContent=(photoAllowed() ? 'Text oder Foto' : 'Text')+' auch auf der Rückseite';
+  if(!photoAllowed()) $('backFrom').textContent='+\u00a02,00\u00a0€';
   if(backOptional()){
     $('backField').hidden=false; $('sideLabel').textContent='Seite';
     $('sideHelp').textContent='Wechsle zwischen Vorder- und Rückseite – auch oben in der Vorschau. Jede Seite hat eigene Zeilen, Schrift und Position.';
