@@ -1809,7 +1809,7 @@
         String(f('msg')||'').split('\n').filter(Boolean).join(' / '), stations, f('quote'), f('names')];
       return parts.filter(Boolean).join(' | ');
     },
-    hasPhoto:hasArtwork,
+    hasPhoto:()=>!!port()&&hasArtwork(),   // nur wenn die Vorlage das Foto auch graviert (Aufpreis!)
     fontsReady:ensureExportFonts,
     photo:()=>st.photo,
     sketch:()=>st.sketch,
@@ -1879,7 +1879,14 @@
 (function(){
   const q=new URLSearchParams(location.search), btn=document.getElementById('tafBestellBtn');
   const price=parseFloat(q.get('price')||'');
-  if(price>0) document.getElementById('tafPrice').innerHTML=price.toFixed(2).replace('.',',')+'&nbsp;€';
+  const fotoPlus=parseFloat(q.get('foto')||'')||0, fmt=n=>n.toFixed(2).replace('.',',')+'&nbsp;€';
+  /* Preis folgt der Vorschau: mit graviertem Foto + Aufpreis. Abgerechnet wird im Shop (orderFromEditor). */
+  let shown='';
+  const showPrice=()=>{ if(!(price>0)) return;
+    const f=fotoPlus>0&&window.TAF.hasPhoto(), h=fmt(price+(f?fotoPlus:0))+(fotoPlus>0?'<br><small>'+(f?'mit Foto':'nur Text · mit Foto '+fmt(price+fotoPlus))+'</small>':'');
+    if(h!==shown){ shown=h; document.getElementById('tafPrice').innerHTML=h; } };
+  showPrice();
+  if(fotoPlus>0) new MutationObserver(showPrice).observe(document.getElementById('tafSvg'),{childList:true,subtree:true,attributes:true});
   if(q.get('buy')!=='1' || !(price>0) || window.parent===window || !btn) return;
   btn.textContent='Weiter zur Bestellung'; btn.classList.add('ready'); btn.removeAttribute('aria-disabled'); btn.setAttribute('role','button'); btn.href='#';
   const png=svg=>new Promise(res=>{
@@ -1899,7 +1906,7 @@
       try{ await T.fontsReady(); }catch(_){}          // echte Buchstaben-Pfade in design.svg
       const svg='<?xml version="1.0" encoding="UTF-8"?>\n'+T.svg();
       const order={ shape:'tafel', title:'Erinnerungstafel', gravurText:T.summary(), designDaten:T.state(),
-        svg, png:await png(T.svgPreview()), foto:T.photo()||'', mitFoto:!!T.hasPhoto(), mitKarte:false,
+        svg, png:await png(T.svgPreview()), foto:T.hasPhoto()?(T.photo()||''):'', mitFoto:!!T.hasPhoto(), mitKarte:false,
         details:{ 'Größe':T.real.w+' × '+T.real.h+' mm', 'Porträt':T.hasPhoto()?'ja':'' } };
       window.parent.postMessage({wlEditor:'order', order}, location.origin);
     }catch(x){ console.error(x); }

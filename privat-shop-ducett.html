@@ -337,7 +337,7 @@ const ICONS={
 };
 const PRODUCTS=[
   {k:'dogtag',name:'Dog Tag mit Gravur',sub:'Ø 24 mm Aluminium – auch fürs Haustier',badge:'Neu',price:'ab 19,99 €',ed:'dogtag',who:['partner','mama','papa','freunde','kind','kollege','ich','haustier']},
-  {k:'tafel',img:'images/shop/erinnerungstafel-edelstahl.jpg',name:'Erinnerungstafel',sub:'Edelstahl, 130 × 180 mm, mit Vorlagen und Porträt',badge:'Neu',price:'89,00 €',ed:'tafel',who:['partner','mama','papa','freunde','kollege']},
+  {k:'tafel',img:'images/shop/erinnerungstafel-edelstahl.jpg',name:'Erinnerungstafel',sub:'Edelstahl, 130 × 180 mm, mit Vorlagen und Porträt',badge:'Neu',price:'ab 69,00 €',ed:'tafel',who:['partner','mama','papa','freunde','kollege']},
   {k:'herz',img:'images/shop/herz-armband-beige.jpg',img2:['images/shop/herz-armband-getragen-1.jpg','images/shop/herz-armband-getragen-2.jpg'],name:'Herz-Armband mit Gravur',sub:'Schlangenkette mit Herz, 17 + 5 cm',badge:'Neu',price:'24,99 € · Versandkostenfrei',ed:'herzarmband',who:['partner','mama','freunde','kind','ich']},
   {k:'kette',img:'images/shop/kette-medaillon-rund.jpg',img2:['images/shop/kette-medaillon-getragen-1.jpg','images/shop/kette-medaillon-getragen-2.jpg','images/shop/kette-medaillon-getragen-3.jpg','images/shop/kette-medaillon-getragen-4.jpg','images/shop/kette-medaillon-rund-2.jpg'],name:'Kette mit rundem Medaillon',sub:'Ø 25 mm, drehbare Scheibe – beidseitig gravierbar',badge:'Neu',price:'ab 19,99 €',ed:'medaillon',who:['partner','mama','freunde','kind','ich']},
   {k:'anhaenger',img:'images/shop/schluesselanhaenger-leder.jpg',name:'Schlüsselanhänger mit Lederschlaufe',sub:'Edelstahl gebürstet, 50 × 28 mm – Platz für mehrere Zeilen',badge:'Neu',ed:'lederanhaenger',who:['partner','papa','freunde','kollege','ich']},
@@ -366,13 +366,14 @@ const SHOP={
   herzarmband:  {price:24.99, mat:'Edelstahl', schmuck:true},
   dogtag:       {price:19.99, mat:'Aluminium', schmuck:true},
   medaillon:    {price:19.99, mat:null, schmuck:true},          // Material noch offen
-  tafel:        {price:89.00, mat:'Edelstahl', schmuck:false},
+  tafel:        {price:69.00, foto:30, mat:'Edelstahl', schmuck:false},   // nur Text 69 €, mit Foto 99 € (Bence 2026-12-23, wie Etsy)
 };
 /* Aufpreise ab 2026-12-14 (Bence): Grundpreis = eine Seite mit Text. Foto + 4 €, Karte + 3 € (je Seite), Rueckseite mit Text + 2 €.
    Gleiche Tabelle wie EXTRA in privat-editor.html – zusammen aendern! */
 const EXTRA={foto:4, karte:3, backText:2};
 const sideExtra=(kind,back)=>kind==='foto'?EXTRA.foto:kind==='karte'?EXTRA.karte:(back&&kind==='text')?EXTRA.backText:0;
 const BACK_SURCHARGE_SHAPES=['kettenanhaenger','stabkette','herzstabkette','dogtagkette','muenzkette','ovalkette','herzkette','pfotenkette','doktorhutkette','lederanhaenger','katze'];
+const priceLbl=k=>(SHOP[k].foto?'ab ':'')+eur(SHOP[k].price)+' · Versandkostenfrei';
 const sellable=k=>{const o=SHOP[k];return !!(o&&o.price>0&&o.mat);};
 /* ---- Lager: oeffentlich nur die Liste ausverkaufter Varianten (stats/lager, keine Stueckzahlen).
    Gepflegt im WL-Dashboard (Raktár), abgebucht von lager-sync. Fehler beim Laden = alles bestellbar. ---- */
@@ -404,7 +405,7 @@ const gallery=p=>{
 const card=(p,i)=>`
   <article class="card" data-i="${i}" style="order:${i*2}">
     <div class="pimg">${p.badge?`<span class="badge gold">${p.badge}</span>`:''}${p.img?gallery(p):ICONS[p.k]}</div>
-    <div class="pinfo"><h3>${p.name}</h3><p>${p.sub}</p><span class="price">${sellable(p.ed||p.cfg)?eur(SHOP[p.ed||p.cfg].price)+' · Versandkostenfrei':'Bald erhältlich'}</span></div>
+    <div class="pinfo"><h3>${p.name}</h3><p>${p.sub}</p><span class="price">${sellable(p.ed||p.cfg)?priceLbl(p.ed||p.cfg):'Bald erhältlich'}</span></div>
     <a href="#" class="btn"${p.cfg?` data-cfg="${p.cfg}"`:''}${p.ed?` data-ed="${p.ed}"`:''}>Personalisieren</a>
   </article>`;
 $('grid').innerHTML=PRODUCTS.slice(0,3).map(card).join('')+USP+PRODUCTS.slice(3).map((p,i)=>card(p,i+3)).join('')
@@ -443,7 +444,7 @@ function markStock(){
   document.querySelectorAll('.card').forEach(el=>{const p=PRODUCTS[el.dataset.i],k=p.ed||p.cfg;
     if(!sellable(k)) return;
     const out=allOut(k), pr=el.querySelector('.price'), b=el.querySelector('.btn');
-    pr.textContent=out?'Vorübergehend ausverkauft':eur(SHOP[k].price)+' · Versandkostenfrei';
+    pr.textContent=out?'Vorübergehend ausverkauft':priceLbl(k);
     pr.classList.toggle('soldout',out); b.classList.toggle('soldout',out);
     b.textContent=out?'Ausverkauft':'Personalisieren'; b.setAttribute('aria-disabled',out?'true':'false');});
   if($('pd').classList.contains('open')) buyState();
@@ -465,7 +466,7 @@ const CFG={
         hand:{img:'images/shop/herz-armband-handgelenk.jpg',alt:'Herz-Armband mit Gravur am Handgelenk',t:'translate(521 532) rotate(48) scale(1 .82)'}}}}},
   /* Kontur = Kunden-DXF: 130 x 180 mm, oben R20, unten R6. Gravurfeld 106 x 150 mm (12 mm Rand, oben 18 mm).
      Produktbild: WL_projekt/scripts/shop-render/tafel-render.py (gleicher Massstab 5,2 px/mm, Mitte 600/600). */
-  tafel:{title:'Erinnerungstafel',price:'89,00 €',value:'Anna & Ben',maxLen:28,lines:4,box:true,fontK:3.2,
+  tafel:{title:'Erinnerungstafel',price:'ab 69,00 €',value:'Anna & Ben',maxLen:28,lines:4,box:true,fontK:3.2,
     crumb:'Geschenke / Erinnerung',area:'Gravurfeld',noun:'die Tafel',
     vals:['seit dem','14. Juni 2019',''],
     facts:['130 × 180 mm, 2 mm stark','Kaltgewalzt, Oberfläche 2G, einseitig geschliffen (Korn 240)','Läuft nicht an, für drinnen und draußen'],
@@ -555,7 +556,7 @@ const openPd=k=>{setProduct(k);$('pd').classList.add('open');
 const closePd=()=>{$('pd').classList.remove('open');document.body.style.overflow='';};
 $('grid').addEventListener('click',e=>{const b=e.target.closest('[data-cfg]');if(!b)return;e.preventDefault();if(b.classList.contains('soldout'))return;openPd(b.dataset.cfg);});
 const ED_V=Date.now().toString(36);   // Editor nie aus dem Browser-Cache (GitHub Pages: max-age 600)
-const openEd=shape=>{const f=$('edFrame'),buy=sellable(shape)?'&buy=1&price='+SHOP[shape].price.toFixed(2):'',
+const openEd=shape=>{const f=$('edFrame'),buy=sellable(shape)?'&buy=1&price='+SHOP[shape].price.toFixed(2)+(SHOP[shape].foto?'&foto='+SHOP[shape].foto:''):'',
   u=(shape==='tafel'?'privat-tafel-editor.html?x=1':'privat-editor.html?shape='+encodeURIComponent(shape))+buy+'&v='+ED_V;
   if(f.dataset.shape!==shape){f.src=u;f.dataset.shape=shape;}
   $('ed').classList.add('open');document.body.style.overflow='hidden';};
@@ -581,7 +582,7 @@ function orderFromEditor(d){
   const prod=PRODUCTS.find(p=>p.ed===k)||{};
   /* Aufpreise rechnet der Shop (nicht der Editor) aus dem Inhalt der Seiten; Dog Tag: Kontakt-Rueckseite gehoert zum Produkt */
   const s=d.seiten||{front:d.mitKarte?'karte':d.mitFoto?'foto':'text', back:d.rueckseite?'text':'leer'};
-  const back=s.back&&s.back!=='leer'&&k!=='dogtag', unit=+(cfg.price+sideExtra(s.front,false)+(back?sideExtra(s.back,true):0)).toFixed(2);
+  const back=s.back&&s.back!=='leer'&&k!=='dogtag', unit=+(cfg.price+(s.front==='foto'&&cfg.foto?cfg.foto:sideExtra(s.front,false))+(back?sideExtra(s.back,true):0)).toFixed(2);
   checkout({key:k, produkt:prod.name||d.title, form:d.title, variante:k==='tafel'?'130 × 180 mm':(back?'mit Rückseitengravur':''), material:cfg.mat, schmuck:cfg.schmuck,
     unit, img:prod.img||'', gravurText:d.gravurText, details:d.details||{}, kettenlaenge:(d.details||{})['Kettenlänge']||'–',
     designDaten:d.designDaten, svg:d.svg, png:d.png, foto:d.foto||'', mitFoto:!!d.mitFoto, mitKarte:!!d.mitKarte, karteOrt:d.karteOrt||''});
