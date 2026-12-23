@@ -59,7 +59,10 @@
      ms:[{year:'1986',l1:'Der erste Arbeitstag',l2:'',icon:'kaffee'},
          {year:'1994',l1:'Die eigene Abteilung',l2:'',icon:'haus'},
          {year:'2010',l1:'Hundert Azubis',l2:'',icon:'familie'},
-         {year:'2026',l1:'Der letzte Arbeitstag',l2:'',icon:'stern'}]}
+         {year:'2026',l1:'Der letzte Arbeitstag',l2:'',icon:'stern'}]},
+    /* Eigene Idee (Bence 2026-12-23): Kunde laedt einen fertigen Entwurf im Tafelformat hoch,
+       wir bereiten die Gravur danach auf. Preis wie "mit Foto". */
+    {key:'eigen', name:'Eigene Idee', hint:'Dein Entwurf als Bild', layout:'own'}
   ];
 
   const st={
@@ -71,7 +74,7 @@
     /* Nur einzelne Anlaesse brauchen diese Felder — welche, sagt LAYOUTS[].fields.
        Sie leben trotzdem immer im State, damit ein Wechsel hin und zurueck die
        Eingaben nicht verliert. */
-    bigNum:'', bigLabel:'', dateA:'', dateB:'', sub:'', msg:'',
+    bigNum:'', bigLabel:'', dateA:'', dateB:'', sub:'', msg:'', wish:'',
     line:64,
     detail:55,         // 0 = nur Hauptzuege, 100 = jedes Detail
     smooth:45,         // Douglas-Peucker-Toleranz: links treu, rechts glatt
@@ -367,8 +370,22 @@
           + txt(st.quote,127,{serif:true,italic:true,size:6})
           + txt(up(st.names),136,{size:3.4,track:1.1,weight:500});
       }
+    },
+    /* Bildfeld = ganze Tafel (130 x 180 mm), keine eigenen Texte */
+    own:{
+      port:{x:RX0,y:RY0,w:REAL.w/K,h:REAL.h/K,rx:0},
+      fields:['photo','wish'],
+      draw(){
+        if(hasArtwork()) return '';
+        const m=9;
+        return `<g data-ph="1"><rect x="${X(RX0+m)}" y="${Y(RY0+m)}" width="${P(REAL.w/K-2*m)}" height="${P(REAL.h/K-2*m)}" rx="${P(9)}" fill="none" `
+          + `stroke="${ENG}" stroke-opacity=".35" stroke-width=".8" stroke-dasharray="${P(2)} ${P(1.6)}"/>`
+          + txt('Deine Idee',68,{serif:true,italic:true,size:9})
+          + txt('Bild im Format 13 × 18 hochladen',78,{size:3.6,op:'.7'})+`</g>`;
+      }
     }
   };
+  const isOwn=()=>st.layout==='own';
 
   const LAY=()=>LAYOUTS[st.layout]||LAYOUTS.timeline;
   /* Steht in der Bestellung ganz vorne: die Werkstatt sieht sofort, welche
@@ -941,8 +958,15 @@
      kepfajl szeleit. Egy fenykepen a szemely gyakran nem kozepen all, es sok
      ures hely veszi korul -- sima cover-illesztessel az ures resz foglalna el
      a keret felet. Innen indul a vasarlo, es onnan huzassal finomit. */
+  const ownFormatOK=()=>{ const q=(st.sketchW/st.sketchH)/(REAL.w/REAL.h); return q>.96&&q<1.04; };
   function autoFitPhoto(){
     const b=st.sketchBox, p=port();
+    if(isOwn() && p){
+      /* Entwurf nie automatisch beschneiden: passt das Format, fuellt er die Tafel, sonst ganz einpassen */
+      const q=(st.sketchW/st.sketchH)/(p.w/p.h);
+      st.px=50; st.crop=50; st.pz=ownFormatOK()?1:Math.max(.3,Math.min(q,1/q));
+      syncPhotoUI(); return;
+    }
     if(!b || !p){ st.px=50; st.crop=32; st.pz=1; return; }
     const rw=P(p.w), rh=P(p.h);
     const a=(st.sketchW&&st.sketchH)?st.sketchW/st.sketchH:rw/rh;
@@ -975,7 +999,12 @@
     if(isNew) autoFitPhoto();
     const small=Math.min(r.w,r.h)<900;
     const blurry=r.sharp<7;
-    if(small&&blurry) msg('warn','Das Foto ist klein und wirkt unscharf — bitte ein größeres, schärferes Bild wählen.');
+    if(isOwn()){
+      if(!ownFormatOK()) msg('warn','Dein Bild hat nicht das Format der Tafel (13 × 18 hochkant). Wir haben es ganz eingepasst, der Rest bleibt frei. Du kannst es verschieben und vergrößern oder ein passendes Bild hochladen.');
+      else if(small) msg('warn',`Das Format passt, aber das Bild ist recht klein (${r.w}×${r.h} px). Ein größeres Bild hilft uns bei feinen Details.`);
+      else msg('ok','Das Format passt. Auf dieser Grundlage bereiten wir deine Gravur auf.');
+    }
+    else if(small&&blurry) msg('warn','Das Foto ist klein und wirkt unscharf — bitte ein größeres, schärferes Bild wählen.');
     else if(small) msg('warn',`Das Foto ist recht klein (${r.w}×${r.h} px). Für eine scharfe Gravur sind mindestens 900 px auf der kurzen Seite besser.`);
     else if(blurry) msg('warn','Das Foto wirkt unscharf. Ein schärferes Bild wird deutlich detailreicher graviert.');
     else if(r.cut) msg('ok','Freigestelltes Foto erkannt — graviert wird nur die Person, der Hintergrund bleibt blanker Stahl.');
@@ -1488,7 +1517,7 @@
   function clearPhoto(){
     photoImg=null; st.photo=null; st.sketch=null; st.art=null;
     $('tafPhotoInput').value='';
-    $('tafUploadText').textContent='Foto auswählen';
+    $('tafUploadText').textContent=isOwn()?'Bild auswählen':'Foto auswählen';
     $('tafPhotoActions').style.display='none';
     $('tafPhotoTools').style.display='none';
     msg('','');
@@ -1524,6 +1553,10 @@
       if(labels[f] && lab && lab.tagName==='LABEL') lab.textContent=labels[f];
     });
     $('tafMsLabel').textContent=labels.ms;
+    const own=isOwn();
+    $('tafPhotoLabel').textContent=own?'Dein Entwurf als Bild':'Porträt aus eurem Foto';
+    if(!photoImg) $('tafUploadText').textContent=own?'Bild auswählen':'Foto auswählen';
+    document.querySelectorAll('#paneTafel [data-own]').forEach(el=>{ el.style.display=(el.dataset.own==='1')===own?'':'none'; });
     /* Bleibt von einem Zweier-Paar nur ein Feld uebrig (Auszeichnung: Zahl ohne
        Wort), soll es die ganze Breite nehmen statt eine leere Spalte zu lassen. */
     document.querySelectorAll('#paneTafel .taf-pair').forEach(p=>{
@@ -1536,6 +1569,7 @@
 
   function applyPreset(key){
     const p=PRESETS.find(x=>x.key===key); if(!p) return;
+    const wasOwn=isOwn();
     st.preset=key; st.layout=p.layout||'timeline';
     ['title','quote','names','sub','msg','bigNum','bigLabel','dateA','dateB'].forEach(f=>{
       st[f]=p[f]||'';
@@ -1543,6 +1577,7 @@
     });
     if(p.ms) st.ms=JSON.parse(JSON.stringify(p.ms));
     renderPresets(); renderMs(); syncFields(); render();
+    if(photoImg && wasOwn!==isOwn()) applyPhoto(true);   // anderes Feld: neu einpassen
   }
 
   const shortLabel=k=>ICONS[k].label.split('·')[0].trim();
@@ -1707,6 +1742,7 @@
       if(st.ms.length>=(LAY().msMax||5)) return;
       st.ms.push({year:'',l1:'',l2:'',icon:'herz'}); renderMs(); render();
     });
+    $('tafWish').addEventListener('input',e=>{ st.wish=e.target.value; });
     bindProductSwitch();
 
   }
@@ -1758,6 +1794,7 @@
         const x=c.getContext('2d'); x.imageSmoothingQuality='high';
         if(p.rx){ x.beginPath(); const rr=Math.min(W,H)/2*Math.min(1,p.rx/(Math.min(p.w,p.h)/2));
           x.roundRect?x.roundRect(0,0,W,H,rr):x.rect(0,0,W,H); x.clip(); }
+        if(isOwn()){ x.scale(W/REAL.w,H/REAL.h); x.clip(new Path2D(realPlatePath())); x.setTransform(1,0,0,1,0,0); }
         if(photoCanv) x.drawImage(photoCanv,g.x,g.y,g.w,g.h);
       } else { const oc=originalCrop(); c=oc&&oc.canvas; }
       if(c){
@@ -1806,20 +1843,23 @@
       const num=[f('bigNum'),f('bigLabel')].filter(Boolean).join(' ');
       const span=[f('dateA'),f('dateB')].filter(Boolean).join(' — ');
       const parts=[LAY_NAME(), f('title'), num, span, f('sub'),
-        String(f('msg')||'').split('\n').filter(Boolean).join(' / '), stations, f('quote'), f('names')];
+        String(f('msg')||'').split('\n').filter(Boolean).join(' / '), stations, f('quote'), f('names'),
+        isOwn()?'Gravur nach hochgeladenem Entwurf':'', f('wish')?'Hinweis: '+String(f('wish')).replace(/\s*\n\s*/g,' / '):''];
       return parts.filter(Boolean).join(' | ');
     },
+    isOwn,
     hasPhoto:()=>!!port()&&hasArtwork(),   // nur wenn die Vorlage das Foto auch graviert (Aufpreis!)
     fontsReady:ensureExportFonts,
     photo:()=>st.photo,
     sketch:()=>st.sketch,
     state:()=>JSON.parse(JSON.stringify({preset:st.preset,layout:st.layout,title:st.title,
       quote:st.quote,names:st.names,sub:st.sub,msg:st.msg,bigNum:st.bigNum,bigLabel:st.bigLabel,
-      dateA:st.dateA,dateB:st.dateB,ms:st.ms,
+      dateA:st.dateA,dateB:st.dateB,ms:st.ms,wish:isOwn()?st.wish:'',
       portrait:(photoImg&&port())?originalCrop().info:null})),
     svg:()=>exportSVG(false),
     svgPreview:()=>exportSVG(true),
     validate:()=>{
+      if(isOwn()) return hasArtwork()?'':'Bitte lade zuerst dein Bild hoch.';
       /* Leer ist nur, was der Anlass ueberhaupt anbietet — eine Auszeichnung
          ohne "quote" ist vollstaendig, eine Tafel ganz ohne Text nicht. */
       const filled=LAY().fields.some(f=>f!=='photo'&&f!=='ms'&&String(st[f]||'').trim())
@@ -1883,7 +1923,7 @@
   /* Preis folgt der Vorschau: mit graviertem Foto + Aufpreis. Abgerechnet wird im Shop (orderFromEditor). */
   let shown='';
   const showPrice=()=>{ if(!(price>0)) return;
-    const f=fotoPlus>0&&window.TAF.hasPhoto(), h=fmt(price+(f?fotoPlus:0))+(fotoPlus>0?'<br><small>'+(f?'mit Foto':'nur Text · mit Foto '+fmt(price+fotoPlus))+'</small>':'');
+    const own=window.TAF.isOwn(), f=fotoPlus>0&&(own||window.TAF.hasPhoto()), h=fmt(price+(f?fotoPlus:0))+(fotoPlus>0?'<br><small>'+(own?'nach deinem Entwurf':f?'mit Foto':'nur Text · mit Foto '+fmt(price+fotoPlus))+'</small>':'');
     if(h!==shown){ shown=h; document.getElementById('tafPrice').innerHTML=h; } };
   showPrice();
   if(fotoPlus>0) new MutationObserver(showPrice).observe(document.getElementById('tafSvg'),{childList:true,subtree:true,attributes:true});
@@ -1907,7 +1947,7 @@
       const svg='<?xml version="1.0" encoding="UTF-8"?>\n'+T.svg();
       const order={ shape:'tafel', title:'Erinnerungstafel', gravurText:T.summary(), designDaten:T.state(),
         svg, png:await png(T.svgPreview()), foto:T.hasPhoto()?(T.photo()||''):'', mitFoto:!!T.hasPhoto(), mitKarte:false,
-        details:{ 'Größe':T.real.w+' × '+T.real.h+' mm', 'Porträt':T.hasPhoto()?'ja':'' } };
+        details:{ 'Größe':T.real.w+' × '+T.real.h+' mm', 'Porträt':T.hasPhoto()&&!T.isOwn()?'ja':'', 'Vorlage':T.isOwn()?'Eigene Idee (Bild des Kunden)':'' } };
       window.parent.postMessage({wlEditor:'order', order}, location.origin);
     }catch(x){ console.error(x); }
     finally{ busy=false; btn.textContent=label; }
