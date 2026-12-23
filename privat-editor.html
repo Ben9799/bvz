@@ -2376,7 +2376,7 @@ function weldPath(glyphs){
 function textOutline(t){
   const key=Object.keys(FONTS).find(k=>FONTS[k].css===t.getAttribute('font-family')), fonts=GF.fonts[key];
   const str=t.textContent||'', size=parseFloat(t.getAttribute('font-size'))||0;
-  if(!fonts || !size) return null;
+  if(!fonts || !size || (GF.unready && GF.unready.has(key))) return null;
   /* Bogentext: dominant-baseline central steckt nicht in der Zeichenposition -> aus den Schriftmassen des Browsers nachrechnen */
   let dy=0;
   if(t.getAttribute('dominant-baseline')==='central'){
@@ -2394,6 +2394,18 @@ function textOutline(t){
   }
   if(key==='script' || key==='hand'){ try{ return weldPath(glyphs); }catch(e){ console.error('Verschmelzen',e); } }
   return glyphs.map(g=>g.map(([t2,...v])=>t2+v.map(k=>+k.toFixed(3)).join(' ')).join('')).join('');
+}
+/* Zeichenpositionen kommen aus der Vorschau: die Web-Schrift muss wirklich geladen sein, sonst staenden die Umrisse falsch */
+async function previewFontsReady(){
+  const all=[...state.lines,...((sides.front||{}).lines||[]),...((sides.back||{}).lines||[]),...(dogTag.front||[]),...(dogTag.back||[])];
+  GF.unready=new Set();
+  await Promise.all([...new Set(all.map(l=>l.font||'serif'))].map(async k=>{
+    const f=FONTS[k]||FONTS.serif, spec=`${f.w} 40px ${f.css}`, txt=all.filter(l=>(l.font||'serif')===k).map(l=>l.text||'').join('')+'Aa';
+    let ok=false;
+    for(let i=0;i<3 && !ok;i++){ try{ ok=(await document.fonts.load(spec,txt)).length>0; }catch(e){ await new Promise(q=>setTimeout(q,500)); } }
+    if(!ok) GF.unready.add(k);
+  }));
+  renderPreviewOnly();
 }
 function outlineTexts(clone){
   const live=[...$('cfgSvg').querySelectorAll('text.eng')], cl=[...clone.querySelectorAll('text.eng')];
@@ -2442,7 +2454,8 @@ function orderPNG(svg,w=900,h=900){
   });
 }
 async function collectOrder(){
-  try{ await loadGlyphFonts(); }catch(e){}
+  for(let i=0;i<3;i++){ try{ await loadGlyphFonts(); break; }catch(e){ await new Promise(ok=>setTimeout(ok,600)); } }
+  await previewFontsReady();
   const both=sides.on; overflowSeen=false; GF.missing=false; const svg=both ? orderSVGBoth() : orderSVG(), png=await orderPNG(svg, both?1800:900, 900);
   const shapeParam=new URLSearchParams(location.search).get('shape')||state.shape;
   const details={};
