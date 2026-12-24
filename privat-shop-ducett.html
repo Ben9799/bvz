@@ -589,9 +589,10 @@ const openPd=k=>{setProduct(k);$('pd').classList.add('open');
 const closePd=()=>{$('pd').classList.remove('open');document.body.style.overflow='';};
 $('grid').addEventListener('click',e=>{const b=e.target.closest('[data-cfg]');if(!b)return;e.preventDefault();if(b.classList.contains('soldout'))return;openPd(b.dataset.cfg);});
 const ED_V=Date.now().toString(36);   // Editor nie aus dem Browser-Cache (GitHub Pages: max-age 600)
-const openEd=shape=>{const f=$('edFrame'),buy=sellable(shape)?'&buy=1&price='+SHOP[shape].price.toFixed(2)+(SHOP[shape].foto?'&foto='+SHOP[shape].foto:''):'',
-  u=(shape==='tafel'?'privat-tafel-editor.html?x=1':'privat-editor.html?shape='+encodeURIComponent(shape))+buy+'&v='+ED_V;
-  if(f.dataset.shape!==shape){f.src=u;f.dataset.shape=shape;}
+const ED_HERREN=['medaillon','doktorhutkette'];   // im Editor gibt es dazu ein Tragefoto am Mann (<shape>_m in privat-getragen.js)
+const openEd=shape=>{const f=$('edFrame'),her=fuer==='herren'&&ED_HERREN.includes(shape)?'&fuer=herren':'',buy=sellable(shape)?'&buy=1&price='+SHOP[shape].price.toFixed(2)+(SHOP[shape].foto?'&foto='+SHOP[shape].foto:''):'',
+  u=(shape==='tafel'?'privat-tafel-editor.html?x=1':'privat-editor.html?shape='+encodeURIComponent(shape))+buy+her+'&v='+ED_V;
+  if(f.dataset.shape!==shape||f.dataset.her!==her){f.src=u;f.dataset.shape=shape;f.dataset.her=her;}
   $('ed').classList.add('open');document.body.style.overflow='hidden';};
 const closeEd=()=>{$('ed').classList.remove('open');document.body.style.overflow='';};
 $('grid').addEventListener('click',e=>{const b=e.target.closest('[data-ed]');if(!b)return;e.preventDefault();if(b.classList.contains('soldout'))return;openEd(b.dataset.ed);});
