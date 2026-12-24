@@ -455,7 +455,7 @@
         </div>
         <div class="row">
           <label for="fontSizeRange">Größe <output id="fontSizeValue">100%</output></label>
-          <input type="range" id="fontSizeRange" min="40" max="120" step="1" value="100">
+          <input type="range" id="fontSizeRange" min="30" max="300" step="1" value="100">
         </div>
         <div class="row">
           <label for="angleRange"><span id="angleLabel">Drehung</span> <output id="angleValue">0°</output></label>
@@ -537,6 +537,7 @@
 </div>
 
 <script src="privat-icons.js?v=2"></script>
+<script src="privat-konturen.js?v=1"></script>
 <script>
 /* ---- Schluesselanhaenger: Masse in mm. NUR HIER anpassen – Kontur, Lineal, Gravurflaeche und Foto-Massstab rechnen daraus. ---- */
 const KATZE_MM={w:29, h:28};                  // Katzenkopf: Breite x Hoehe bis zu den Ohrspitzen (ohne Oese)
@@ -610,7 +611,16 @@ const KEYS={
          keeps:[{x:-8.9, y:0, w:2.9, h:4.2, r:.9},{x:8.9, y:0, w:2.9, h:4.2, r:.9}],
          title:'Fischgrät-Armband gestalten', lines:[{text:'Emma', y:0, w:14, h:3.4}]}
 };
-const keepsOf=s=>{ const k=KEYS[s]; return k.keeps || (k.keep ? [k.keep] : []); };
+/* Exakte Vorderflaeche + Ausschnitte vom Foto (privat-konturen.js, 2026-12-24): die Gravur verschwindet genau an der Metallkante und in den Loechern.
+   keeps/inset dienen nur noch der automatischen Startgroesse (Abstand zu Loch und Rand), sie schneiden nichts mehr ab. */
+const CLIP_INSET=.1;
+Object.entries(window.WL_KONTUREN||{}).forEach(([k,v])=>{ const o=KEYS[k]; if(!o) return;
+  if(v.face){ o.d=v.face; o.d0={w:o.w,h:o.h}; }
+  if(v.cuts) o.cuts=v.cuts; });
+/* Rueckseite: asymmetrische Stuecke sind von hinten gespiegelt (Foto, Kontur, Ausschnitte) */
+const MIRROR_SHAPES=['pfotenkette','herzstabkette','doktorhutkette','knochen'];
+const mirrorX=()=>sides.on && sides.cur==='back' && MIRROR_SHAPES.includes(state.shape) ? -1 : 1;
+const keepsOf=s=>{ const k=KEYS[s], m=mirrorX(), z=k.keeps || (k.keep ? [k.keep] : []); return m<0 ? z.map(q=>Object.assign({},q,{x:-q.x})) : z; };
 const isKey=s=>!!KEYS[s];
 /* ---- Runde Plaettchen mit Loch/Oesen (Kette, Armband): Masse in mm, am Produktfoto vermessen (Lieferanten-Katalog: Ø 20 / Ø 13 mm).
    holes = Bohrungen (Mitte x/y ab Plaettchen-Mitte, Radius r) – Sperrzone fuer die Gravur = Loch + HOLE_MARGIN.
@@ -624,8 +634,8 @@ const COINS={
   plaettchenarmband:{d:13, holes:[{x:-5.24, y:-.16, r:.55},{x:5.24, y:-.16, r:.55}], arcBottom:false, arcMax:64, textY:0, maxW:7.2, maxH:4.4,
                    title:'Armband mit Plättchen gestalten', text:'Mia',
                    help:'Im Bogen bleibt der Text zwischen den beiden Ösen.'},
-  /* Muenz-Kette (Katalog S. 1: Ø 30 mm, Venezianerkette 60 cm) – Loch fuer die Oese oben, am Foto unter der Oese geschaetzt */
-  muenzkette:{d:30, holes:[{x:0, y:-12.9, r:1.1}], arcBottom:true, arcMax:156, textY:1, maxW:22, maxH:13,
+  /* Muenz-Kette (Katalog S. 1: Ø 30 mm, Venezianerkette 60 cm) – die Oese sitzt ausserhalb der Scheibe, die Flaeche ist frei */
+  muenzkette:{d:30, holes:[], arcBottom:true, arcMax:156, textY:1, maxW:22, maxH:13,
                    title:'Münz-Kette gestalten', text:'Emma',
                    help:'Im Bogen läuft der Text am unteren Rand – oben bleibt das Loch frei.'}
 };
@@ -664,7 +674,7 @@ const holesPx=(s,cx=CFG_CX,cy=CFG_CY,MM=CFG_MM)=>holesOf(s).map(h=>({x:cx+h.x*MM
 const arcBottom=s=>s==='dogtag' || !!(COINS[s] && COINS[s].arcBottom);
 const arcMaxOf=s=>s==='dogtag' ? 180-ARC_KEEP_DEG : (COINS[s] ? COINS[s].arcMax : 0);
 /* Herz-Armband: Kontur vom Produktfoto (gleiche 100 x 88-Einheiten wie UNIT_HEART), Bence 12-14 */
-const BRACELET_HEART='M 74.32 3.46 L 80.25 4.02 L 86.40 6.72 L 92.73 12.05 L 99.31 18.62 L 100.00 20.56 L 98.56 37.44 L 97.80 39.07 L 92.39 45.37 L 85.08 51.92 L 68.85 65.29 L 52.45 84.17 L 50.88 85.30 L 48.88 85.47 L 47.35 84.66 L 45.88 83.19 L 22.51 57.31 L 6.43 44.45 L 4.22 42.24 L 0.98 38.11 L 0.24 36.76 L -0.00 35.46 L 0.09 29.52 L 1.00 19.82 L 3.26 15.78 L 5.98 11.78 L 7.67 9.93 L 15.23 5.11 L 17.30 4.15 L 21.80 2.75 L 24.22 2.43 L 29.35 2.91 L 34.03 4.14 L 38.24 6.29 L 41.57 8.73 L 45.12 12.58 L 48.48 17.39 L 49.22 18.07 L 50.00 18.26 L 51.13 17.70 L 54.95 12.71 L 60.41 7.94 L 64.99 5.45 L 68.28 4.18 Z';
+const BRACELET_HEART=window.WL_KONTUREN.herzarmband.face;
 const heartUnitD=()=>(state.bracelet && view.mode!=='wrist') ? BRACELET_HEART : UNIT_HEART;   // Handgelenk-Foto: eigenes, gedrehtes Herz -> Standardform
 const UNIT_HEART='M50 88 C 12 55 0 35 0 22 C 0 8 12 0 25 0 C 38 0 46 8 50 16 C 54 8 62 0 75 0 C 88 0 100 8 100 22 C 100 35 88 55 50 88 Z';
 const SVG_NS='http://www.w3.org/2000/svg';
@@ -744,21 +754,20 @@ function rrD(cx,cy,w,h,rx,ry){
 /* Kontur; inset (mm) = nach innen versetzt (Sicherheitsrand der Gravur) */
 function keyD(shape,cx,cy,MM,inset=0){
   const k=KEYS[shape];
-  if(k.d){ const f=1-2*inset/k.w; return scaleD(k.d, k.w/k.d0.w*f*MM, k.h/k.d0.h*f*MM, cx, cy); }
+  if(k.d){ const f=1-2*inset/k.w; return scaleD(k.d, mirrorX()*k.w/k.d0.w*f*MM, k.h/k.d0.h*f*MM, cx, cy); }
   return rrD(cx,cy,(k.w-2*inset)*MM,(k.h-2*inset)*MM,Math.max(.5,k.rx-inset)*MM,Math.max(.5,k.ry-inset)*MM);
 }
 /* erlaubte Gravurflaeche: area (falls definiert) sonst die nach innen versetzte Kontur */
-function keyAreaD(shape,cx,cy,MM){ const k=KEYS[shape]; return k.area ? scaleD(k.area,MM,MM,cx,cy) : keyD(shape,cx,cy,MM,k.inset); }
-function keyKeepD(shape,cx,cy,MM){ return keepsOf(shape).map(z=>rrD(cx+z.x*MM,cy+z.y*MM,z.w*MM,z.h*MM,z.r*MM,z.r*MM)).join(' '); }
+function keyAreaD(shape,cx,cy,MM,inset=CLIP_INSET){ return keyD(shape,cx,cy,MM,inset); }
 /* cuts = Ausschnitte im Anhaenger (mm ab Mitte): Gravur darf darueber, wird dort aber ausgeblendet (clipPath) */
 /* noGo = Bereich, der weder graviert noch als Ziel fuer eine Zeile erlaubt ist (z. B. zu schmaler Rand) */
-function keyCutD(shape,cx,cy,MM){ const k=KEYS[shape]; return ['cuts','noGo'].map(f=>k[f] ? ' '+scaleD(k[f],MM,MM,cx,cy) : '').join(''); }
+function keyCutD(shape,cx,cy,MM){ const k=KEYS[shape]||{cuts:((window.WL_KONTUREN||{})[shape]||{}).cuts}; return ['cuts','noGo'].map(f=>k[f] ? ' '+scaleD(k[f],mirrorX()*MM,MM,cx,cy) : '').join(''); }
 const cutPolyCache={};
 const inNoGo=(shape,px,py)=>inCut(shape,px,py,'noGo');
 function inCut(shape,px,py,f='cuts'){
-  const k=KEYS[shape], ck=shape+f; if(!k[f]) return false;
+  const k=KEYS[shape]||{cuts:((window.WL_KONTUREN||{})[shape]||{}).cuts}, mx=mirrorX(), ck=shape+f+mx; if(!k[f]) return false;
   if(!cutPolyCache[ck]) cutPolyCache[ck]=k[f].split('Z').filter(s=>s.trim()).map(s=>{ const n=s.match(/-?[\d.]+/g).map(Number), pts=[];
-    for(let i=0;i<n.length;i+=2) pts.push({x:CFG_CX+n[i]*CFG_MM, y:CFG_CY+n[i+1]*CFG_MM}); return pts; });
+    for(let i=0;i<n.length;i+=2) pts.push({x:CFG_CX+mx*n[i]*CFG_MM, y:CFG_CY+n[i+1]*CFG_MM}); return pts; });
   return cutPolyCache[ck].some(poly=>pointInPolygon({x:px,y:py},poly));
 }
 function inKeep(shape,px,py){
@@ -769,22 +778,23 @@ function inKeep(shape,px,py){
   });
 }
 const keyPolyCache={};
-function keyPolygon(shape){
-  if(keyPolyCache[shape]) return keyPolyCache[shape];
+function keyPolygon(shape,inset=CLIP_INSET){
+  const ck=shape+'|'+inset+'|'+mirrorX();
+  if(keyPolyCache[ck]) return keyPolyCache[ck];
   const path=document.createElementNS(SVG_NS,'path');
-  path.setAttribute('d', keyAreaD(shape,CFG_CX,CFG_CY,CFG_MM));
+  path.setAttribute('d', keyAreaD(shape,CFG_CX,CFG_CY,CFG_MM,inset));
   $('cfgSvg').appendChild(path);
   const total=path.getTotalLength(), pts=[];
-  for(let i=0;i<220;i++){ const p=path.getPointAtLength(total*i/220); pts.push({x:p.x,y:p.y}); }
+  for(let i=0;i<400;i++){ const p=path.getPointAtLength(total*i/400); pts.push({x:p.x,y:p.y}); }
   path.remove();
-  return keyPolyCache[shape]=pts;
+  return keyPolyCache[ck]=pts;
 }
 /* Beschnitt fuer Foto/Karte: Gravurflaeche ohne Sperrzone (Schnittmenge zweier clipPaths) */
 function keyClip(id,shape,cx,cy,MM,motif){
   const pf=motif && KEYS[shape].photoFull;
   /* Foto/Karte (photoFull): ganze Kontur ohne Sicherheitsrand, nur das Loch selbst ausgespart – der Laser laesst keine Insel stehen */
   if(pf) return `<clipPath id="${id}"><path clip-rule="evenodd" d="${keyD(shape,cx,cy,MM)}${pf.holes.map(h=>' '+ringPath(cx+h.x*MM,cy+h.y*MM,h.r*MM)).join('')}"/></clipPath>`;
-  return `<clipPath id="${id}k"><path clip-rule="evenodd" d="M -4000 -4000 H 4000 V 4000 H -4000 Z ${keyKeepD(shape,cx,cy,MM)}${keyCutD(shape,cx,cy,MM)}"/></clipPath>`
+  return `<clipPath id="${id}k"><path clip-rule="evenodd" d="M -4000 -4000 H 4000 V 4000 H -4000 Z ${keyCutD(shape,cx,cy,MM)}"/></clipPath>`
        + `<clipPath id="${id}" clip-path="url(#${id}k)"><path d="${keyAreaD(shape,cx,cy,MM)}"/></clipPath>`;
 }
 const ringPath=(cx,cy,r)=>`M ${cx-r} ${cy} a ${r} ${r} 0 1 0 ${2*r} 0 a ${r} ${r} 0 1 0 ${-2*r} 0 Z`;
@@ -804,11 +814,11 @@ function heartPathMarkup(cx,cy,MM,scaleX,scaleY,cls){
   return `<g class="${cls}" transform="translate(${tx} ${ty}) scale(${sx} ${sy})"><path d="${heartUnitD()}"/></g>`;
 }
 function overlayOutlines(shape,cx,cy,MM){
-  if(isKey(shape)) return `<path class="shape-outline" d="${keyD(shape,cx,cy,MM)}"/>` + (KEYS[shape].area ? `<path class="area-outline" d="${keyAreaD(shape,cx,cy,MM)}"/>` : '') + (keepsOf(shape).length ? `<path class="keepout" d="${keyKeepD(shape,cx,cy,MM)}"/>` : '');
+  if(isKey(shape)) return `<path class="shape-outline" d="${keyD(shape,cx,cy,MM)}"/>`;
   const f=frameOf(shape), c=frameCenter(shape,cx,cy,MM);
   if(isRound(shape)){
     let s=`<circle class="shape-outline" cx="${c.x}" cy="${c.y}" r="${f.outerR*MM}"/>`;
-    holesPx(shape,cx,cy,MM).forEach(h=>{ s+=`<circle class="keepout" cx="${h.x}" cy="${h.y}" r="${h.keep}"/>`; });
+    if(shape==='dogtag') holesPx(shape,cx,cy,MM).forEach(h=>{ s+=`<circle class="keepout" cx="${h.x}" cy="${h.y}" r="${h.keep}"/>`; });
     return s;
   }
   return heartPathMarkup(c.x,c.y,MM,f.outerScaleX,f.outerScaleY,'shape-outline');
@@ -841,8 +851,14 @@ function photoGuideCircle(cx,cy,MM){
 }
 
 /* Beschnitt fuer Foto/Karte: Kreis, beim Dog Tag mit ausgeschnittener Sperrzone um das Loch (evenodd) */
+/* Plaettchen: Scheibe minus Loch/Oese; Ausschnitte duerfen ueber den Rand ragen -> zwei verkettete clipPaths */
+function coinClip(id,shape,cx,cy,R,MM){
+  return `<clipPath id="${id}k"><path clip-rule="evenodd" d="M -4000 -4000 H 4000 V 4000 H -4000 Z ${keyCutD(shape,cx,cy,MM)}"/></clipPath>`
+       + `<clipPath id="${id}" clip-path="url(#${id}k)"><path d="${ringPath(cx,cy,R)}"/></clipPath>`;
+}
 function clipMarkup(id,cx,cy,R,MM,shape){
   const hs=holesPx(shape,cx,cy,MM);
+  if(isCoin(shape)) return coinClip(id,shape,cx,cy,R,MM);
   if(hs.length) return `<clipPath id="${id}"><path clip-rule="evenodd" d="${ringPath(cx,cy,R)}${hs.map(h=>' '+ringPath(h.x,h.y,h.keep)).join('')}"/></clipPath>`;
   return `<clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath>`;
 }
@@ -973,10 +989,11 @@ const SCENES={
   ovalkette:        {src:'images/shop/kette-oval-editor.jpg',     size:1200,x:613.5,y:699,w:108.5,mm:12,sy:1.08,rot:0,stage:'#e2d3bf'},
   doktorhutkette:   {src:'images/shop/kette-doktorhut-editor.jpg?v=2',size:1100,h:900,x:562.82,y:503.39,w:288.79,mm:25,sy:1,rot:0,stage:'#fdfdfc',light:true},  // frontales Foto (weiss), 2x hochskaliert, links/rechts/unten +200 px (Bence 12-14)
   fischgratarmband: {src:'images/shop/armband-fischgrat-editor.jpg',size:1200,x:529.4,y:749.2,w:200,mm:21,sy:1.092,rot:-14.16,stage:'#d6ad7f'},
-  muenzkette:       {src:'images/shop/kette-muenze-rund-editor.jpg',size:1200,x:529,y:801,w:161,mm:30,sy:1,rot:-22,sq:.944,stage:'#e3c6a3'},
+  muenzkette:       {src:'images/shop/kette-muenze-rund-editor.jpg',size:1200,x:529.12,y:803.47,w:164.58,mm:30,sy:.9885,rot:-22.83,sq:1.1119,stage:'#e3c6a3'},
   wrist:    {src:'images/shop/herz-armband-handgelenk-beige.jpg',size:1000,x:497,y:540,w:140,mm:19.5,sy:1,rot:0,stage:'#d8b79c',
              eng:`rotate(24 ${CFG_CX} ${CFG_CY})`, maxW:470}
 };
+['pfotenkette','herzstabkette','doktorhutkette'].forEach(k=>{ SCENES[k+'_back']=Object.assign({},SCENES[k],{flip:true}); });
 const PHOTO_BG=SCENES;
 const view={mode:'detail', vb:null, raf:0, bgKey:'', fitKey:''};
 const photoBgKey=()=>state.bracelet ? 'bracelet' : ((state.shape==='medaillon' || isKey(state.shape) || isCoin(state.shape)) ? state.shape : null);
@@ -985,16 +1002,16 @@ const sceneScale=b=>b.mm*CFG_MM/b.w;
 function sceneImage(k){
   const b=SCENES[k], sc=sceneScale(b);
   return `<image href="${b.src}" width="${b.size}" height="${b.h||b.size}" preserveAspectRatio="none" `
-       + `transform="translate(${CFG_CX} ${CFG_CY}) scale(${sc} ${sc*b.sy}) rotate(${b.rot})${b.sq ? ` scale(1 ${b.sq})` : ''} translate(${-b.x} ${-b.y})"/>`;
+       + `transform="translate(${CFG_CX} ${CFG_CY}) scale(${b.flip?-sc:sc} ${sc*b.sy}) rotate(${b.rot})${b.sq ? ` scale(1 ${b.sq})` : ''} translate(${-b.x} ${-b.y})"/>`;
 }
 /* Editor-Einheiten <-> Foto-Pixel (fuer "deckt das Foto den sichtbaren Ausschnitt?") */
 function unitsToPx(b,ux,uy){
-  const sc=sceneScale(b), x=(ux-CFG_CX)/sc, y=(uy-CFG_CY)/(sc*b.sy), a=-b.rot*Math.PI/180;
+  const sc=sceneScale(b), x=(ux-CFG_CX)/(b.flip?-sc:sc), y=(uy-CFG_CY)/(sc*b.sy), a=-b.rot*Math.PI/180;
   return {x:x*Math.cos(a)-y*Math.sin(a)+b.x, y:(x*Math.sin(a)+y*Math.cos(a))/(b.sq||1)+b.y};
 }
 function pxToUnits(b,px,py){
   const sc=sceneScale(b), a=b.rot*Math.PI/180, x=px-b.x, y=(py-b.y)*(b.sq||1);
-  return {x:CFG_CX+(x*Math.cos(a)-y*Math.sin(a))*sc, y:CFG_CY+(x*Math.sin(a)+y*Math.cos(a))*sc*b.sy};
+  return {x:CFG_CX+(x*Math.cos(a)-y*Math.sin(a))*(b.flip?-sc:sc), y:CFG_CY+(x*Math.sin(a)+y*Math.cos(a))*sc*b.sy};
 }
 function vbCovered(b,v){
   return [[v.x,v.y],[v.x+v.w,v.y],[v.x+v.w,v.y+v.h],[v.x,v.y+v.h]].every(([x,y])=>{
@@ -1182,6 +1199,21 @@ function inkBox(el, fs){
   if(!(r-l>0 && b-t>0)) return null;
   return {w:r-l, h:b-t, cx:(l+r)/2, cy:(t+b)/2};
 }
+const MAX_SCALE=3;
+const maxScaleOf=l=>overflowOK() && !(isRound(state.shape) && l.textMode==='arc') ? MAX_SCALE : 1.2;
+/* Startlage einer Zeile (mm ab Anker); auf gespiegelten Rueckseiten auch gespiegelt */
+const homeOf=l=>{ const d=((KEYS[state.shape]||{}).lines||[])[0]||{}; return {x:(l.x0!=null ? l.x0 : (d.x||0))*mirrorX(), y:l.y0||0, angle:d.angle||0}; };
+const homeFitCache={};
+/* Faktor, mit dem die Zeile in 100 % an ihrer Startstelle ganz auf die Flaeche passt. Haengt nicht von der aktuellen Lage ab -> beim Ziehen aendert sich die Groesse nie */
+function homeFit(el,w,h){
+  const l=state.lines.find(q=>q.id===+el.dataset.lineId); if(!l || !(isKey(state.shape) || isCoin(state.shape))) return 1;
+  const o=homeOf(l), key=[state.shape,mirrorX(),o.x,o.y,l.angle,w.toFixed(2),h.toFixed(2)].join('|');
+  if(homeFitCache[key]) return homeFitCache[key];
+  const a=textAnchor(state.shape,CFG_CX,CFG_CY,CFG_MM), x=a.x+o.x*CFG_MM, y=a.y+o.y*CFG_MM;
+  const ok=k=>boxInside({hw:w*k/2,hh:h*k/2},x,y,l.angle,true);
+  let lo=.15, hi=1; if(ok(1)) lo=1; else for(let i=0;i<9;i++){ const m=(lo+hi)/2; if(ok(m)) lo=m; else hi=m; }
+  return homeFitCache[key]=lo;
+}
 function fittedFontSizeForStraight(el){
   const FS0=40;
   el.setAttribute('font-size', FS0);
@@ -1199,6 +1231,8 @@ function fittedFontSizeForStraight(el){
   const fitR=+el.dataset.fitR;
   if(fitR) maxFs=Math.min(maxFs, 2*fitR/Math.hypot(wPerFs,hPerFs));
   const userScale=(+el.dataset.fontScale||1);
+  /* Ueberstand erlaubt: 100 % = passt an der Startstelle ganz auf die Flaeche; darueber waechst die Schrift frei (max. MAX_SCALE), der Rest wird abgeschnitten */
+  if(overflowOK()) return Math.max(3, maxFs*.82*homeFit(el,wPerFs*maxFs*.82,hPerFs*maxFs*.82)*userScale);
   /* Mindestgroesse nie ueber das geometrische Maximum heben - sonst ragt der Text aus dem Schmuck */
   return Math.min(maxFs, Math.max(4, maxFs*0.82*userScale));
 }
@@ -1331,8 +1365,8 @@ function syncSelectedControls(){
   help.textContent = dog ? 'Im Bogen läuft der Text am unteren Rand – oben bleibt das Loch frei.' : (isCoin(state.shape) ? COINS[state.shape].help : '');
   help.style.display = help.textContent ? '' : 'none';
   const fs=$('fontSizeRange'), ar=$('angleRange'), vr=$('verticalRange');
-  const pct=Math.round(Math.min(1.2,line.fontScale)*100);
-  fs.value=pct; $('fontSizeValue').textContent=pct+'%';
+  const pct=Math.round(Math.min(maxScaleOf(line),line.fontScale)*100);
+  fs.max=maxScaleOf(line)*100; fs.value=pct; $('fontSizeValue').textContent=pct+'%';
   if(arcMaxOf(state.shape) && arc){ const lim=arcLimit(line); ar.min=-lim; ar.max=lim; } else { ar.min=-180; ar.max=180; }
   ar.value=normAngle(line.angle); $('angleValue').textContent=normAngle(line.angle)+'°';
   $('angleLabel').textContent = arc ? 'Position am Rand' : 'Drehung';
@@ -1403,13 +1437,16 @@ function drawSelection(){
   const ext=rectExtentsFromText(line.id), hw=ext.hw+1, hh=ext.hh+1;
   const a=textAnchor(state.shape,CFG_CX,CFG_CY,CFG_MM), ax=a.x+line.offX*CFG_MM, ay=a.y+line.offY*CFG_MM;
   const hr=Math.max(2.2,4.6*upp), hit=Math.max(7,15*upp), stem=Math.max(9,20*upp);
+  /* sehr grosse Schrift: Griffe bleiben im sichtbaren Ausschnitt, damit man sie wieder kleiner ziehen kann */
+  const reach=(x,y,m)=>{ const v=view.vb; if(!v) return 1; const c=Math.cos(line.angle*Math.PI/180), q=Math.sin(line.angle*Math.PI/180), dx=x*c-y*q, dy=x*q+y*c;
+    let t=1; if(dx>0) t=Math.min(t,(v.x+v.w-m-ax)/dx); if(dx<0) t=Math.min(t,(v.x+m-ax)/dx); if(dy>0) t=Math.min(t,(v.y+v.h-m-ay)/dy); if(dy<0) t=Math.min(t,(v.y+m-ay)/dy); return clampNumber(t,.12,1); };
   let s=`<g transform="translate(${ax} ${ay}) rotate(${line.angle})">`
        +`<rect class="selbox" x="${-hw}" y="${-hh}" width="${2*hw}" height="${2*hh}"/><rect class="selbox2" x="${-hw}" y="${-hh}" width="${2*hw}" height="${2*hh}"/>`
        +`<line class="stem" x1="0" y1="${-hh}" x2="0" y2="${-hh-stem}"/>`;
-  [[-hw,-hh,''],[hw,-hh,' ne'],[hw,hh,''],[-hw,hh,' ne']].forEach(([x,y,c])=>{
+  [[-hw,-hh,''],[hw,-hh,' ne'],[hw,hh,''],[-hw,hh,' ne']].forEach(([x,y,c])=>{ const t=reach(x,y,hr*2); x*=t; y*=t;
     s+=`<circle class="hdl" cx="${x}" cy="${y}" r="${hr}"/><circle class="hdl-hit${c}" data-h="scale" cx="${x}" cy="${y}" r="${hit}"/>`;
   });
-  const ry=-hh-stem, q=hr*1.25;
+  const ry=(-hh-stem)*reach(0,-hh-stem,hr*2.5), q=hr*1.25;
   s+=`<circle class="hdl" cx="0" cy="${ry}" r="${q}"/>`
     +`<path class="rot-ico" d="M ${-q*.5} ${ry+q*.1} A ${q*.5} ${q*.5} 0 1 1 ${q*.2} ${ry+q*.46}"/>`
     +`<circle class="hdl-hit" data-h="rot" cx="0" cy="${ry}" r="${hit}"/></g>`;
@@ -1466,7 +1503,7 @@ function heartPolygonRaw(cx,cy,MM,scaleX,scaleY){
   path.setAttribute('d', heartUnitD());
   $('cfgSvg').appendChild(path);
   const total=path.getTotalLength(), pts=[];
-  for(let i=0;i<150;i++){ const p=path.getPointAtLength(total*i/150); pts.push({x:tx + p.x*sx, y:ty + p.y*sy}); }
+  for(let i=0;i<300;i++){ const p=path.getPointAtLength(total*i/300); pts.push({x:tx + p.x*sx, y:ty + p.y*sy}); }
   path.remove();
   return pts;
 }
@@ -1493,6 +1530,7 @@ function engClipMarkup(id,shape,cx,cy,MM){
   if(isKey(shape)) return keyClip(id,shape,cx,cy,MM);
   if(isRound(shape)){
     const c=frameCenter(roundKey(shape),cx,cy,MM), R=frameOf(roundKey(shape)).outerR*MM, hs=holesPx(shape,cx,cy,MM);
+    if(isCoin(shape)) return coinClip(id,shape,c.x,c.y,R,MM);
     return `<clipPath id="${id}"><path clip-rule="evenodd" d="${ringPath(c.x,c.y,R)}${hs.map(h=>' '+ringPath(h.x,h.y,h.keep)).join('')}"/></clipPath>`;
   }
   const f=frameOf('heart'), c=frameCenter('heart',cx,cy,MM), pts=heartPolygon(c.x,c.y,MM,f.outerScaleX,f.outerScaleY);
@@ -1501,7 +1539,7 @@ function engClipMarkup(id,shape,cx,cy,MM){
 /* Lockere Regel beim Ziehen: nur die Mitte der Zeile muss auf der Gravurflaeche liegen (bleibt greifbar) */
 function isLineCenterInside(cx,cy){
   const p={x:cx,y:cy};
-  if(isKey(state.shape)) return pointInPolygon(p, keyPolygon(state.shape)) && !inKeep(state.shape,cx,cy) && !inNoGo(state.shape,cx,cy);
+  if(isKey(state.shape)) return pointInPolygon(p, keyPolygon(state.shape)) && !inNoGo(state.shape,cx,cy);
   if(isRound(state.shape)){ const c=frameCenter(roundKey(state.shape),CFG_CX,CFG_CY,CFG_MM), R=rf().outerR*CFG_MM; return (cx-c.x)**2+(cy-c.y)**2<=R*R; }
   const f=frameOf('heart'), c=frameCenter('heart',CFG_CX,CFG_CY,CFG_MM);
   return pointInPolygon(p, heartPolygon(c.x,c.y,CFG_MM,f.outerScaleX,f.outerScaleY));
@@ -1513,14 +1551,15 @@ function linesOverflow(){
   const a=textAnchor(state.shape,CFG_CX,CFG_CY,CFG_MM);
   return state.lines.some(l=>l.textMode!=='arc' && (l.text||'').trim() && getPreviewText(l.id) && !isStraightLineInside(l, a.x+l.offX*CFG_MM, a.y+l.offY*CFG_MM));
 }
-function isStraightLineInside(line, cx, cy){
-  const ext=rectExtentsFromText(line.id);
-  const corners=rotatedCorners(ext, cx, cy, line.angle);
+/* margin=true: mit Sicherheitsabstand zu Rand und Loechern (Startgroesse, freier Platz); sonst exakt (wird etwas abgeschnitten?) */
+const isStraightLineInside=(line,cx,cy,margin)=>boxInside(rectExtentsFromText(line.id),cx,cy,line.angle,margin);
+function boxInside(ext, cx, cy, angle, margin){
+  const corners=rotatedCorners(ext, cx, cy, angle);
   if(isKey(state.shape)){
     /* Raster ueber die Textbox: alles in der Gravurflaeche (auch zwischen den Katzenohren) und nichts in der Sperrzone */
-    const poly=keyPolygon(state.shape);
-    for(const p of boxGridPoints(ext, cx, cy, line.angle)){
-      if(inKeep(state.shape,p.x,p.y) || inCut(state.shape,p.x,p.y) || inNoGo(state.shape,p.x,p.y)) return false;
+    const poly=keyPolygon(state.shape, margin ? KEYS[state.shape].inset : CLIP_INSET);
+    for(const p of boxGridPoints(ext, cx, cy, angle)){
+      if((margin && inKeep(state.shape,p.x,p.y)) || inCut(state.shape,p.x,p.y) || inNoGo(state.shape,p.x,p.y)) return false;
       if(!pointInPolygon(p, poly)) return false;
     }
     return true;
@@ -1528,13 +1567,13 @@ function isStraightLineInside(line, cx, cy){
   if(isRound(state.shape)){
     const f=rf(), c=frameCenter(roundKey(state.shape),CFG_CX,CFG_CY,CFG_MM), R=f.outerR*CFG_MM;
     if(!corners.every(p => ((p.x-c.x)**2 + (p.y-c.y)**2) <= R*R)) return false;
-    if(rectHitsHole(ext,cx,cy,line.angle)) return false;
-    return true;
+    if(margin || !isCoin(state.shape)) return !rectHitsHole(ext,cx,cy,angle);
+    return !boxGridPoints(ext,cx,cy,angle).some(p=>inCut(state.shape,p.x,p.y));
   }
   const f=frameOf('heart'), c=frameCenter('heart',CFG_CX,CFG_CY,CFG_MM);
   const poly=heartPolygon(c.x, c.y, CFG_MM, f.outerScaleX, f.outerScaleY);
   /* Herz ist konkav (Kerbe oben): die vier Ecken allein lassen gedrehte Boxen durchrutschen */
-  return boxGridPoints(ext, cx, cy, line.angle).every(p => pointInPolygon(p, poly));
+  return boxGridPoints(ext, cx, cy, angle).every(p => pointInPolygon(p, poly));
 }
 function clampLineOffsetToShape(line, desiredOx, desiredOy, fallbackOx, fallbackOy){
   if(line.textMode!=='arc'){
@@ -1559,8 +1598,7 @@ function clampLineOffsetToShape(line, desiredOx, desiredOy, fallbackOx, fallback
 function shrinkToFit(line){
   const t=getPreviewText(line.id); if(!t) return false;
   const a=textAnchor(state.shape,CFG_CX,CFG_CY,CFG_MM);
-  /* bei erlaubtem Ueberstand: Groesse nur am Anker pruefen — ueber den Rand Gezogenes wird beschnitten, nicht verkleinert */
-  const cx=a.x+(overflowOK()?0:line.offX*CFG_MM), cy=a.y+(overflowOK()?0:line.offY*CFG_MM);
+  const cx=a.x+line.offX*CFG_MM, cy=a.y+line.offY*CFG_MM;
   let sc=line.fontScale, n=0;
   while(!isStraightLineInside(line,cx,cy) && n<18 && sc>.15){
     sc*=.9; t.dataset.fontScale=sc;
@@ -1586,7 +1624,7 @@ function keepLineInside(line){
   if(line.textMode==='arc') return false;
   if(line.key && !(line.text||'').trim()) return false;
   let changed=false;
-  const shrinkable=state.shape==='dogtag' || isKey(state.shape) || isCoin(state.shape);
+  const shrinkable=!overflowOK();   // nur Dog Tag (Kontaktdaten muessen ganz bleiben); sonst regelt homeFit die Startgroesse
   /* Passt die Zeile in voller Groesse nirgends (auch nicht am Anker), zeigt die Vorschau sie verkleinert —
      und mit dieser Groesse hat der Kunde sie platziert. Erst verkleinern, dann pruefen; sonst wuerde jedes
      Neuzeichnen (z. B. "+ Weitere Zeile") sie auf den Anker zuruecksetzen. */
@@ -1701,7 +1739,7 @@ function placeFree(l){
     for(const [cx,cy] of c){
       const x=cx-(a.x-CFG_CX)/CFG_MM, y=cy-(a.y-CFG_CY)/CFG_MM, L=b.left+x*k, T=b.top+y*k;
       if(rest.some(r=>L<r.right+g && L+b.width>r.left-g && T<r.bottom+g && T+b.height>r.top-g)) continue;
-      l.offX=x; l.offY=y; if(!isStraightLineInside(l,a.x+x*CFG_MM,a.y+y*CFG_MM)) continue;
+      l.offX=x; l.offY=y; if(!isStraightLineInside(l,a.x+x*CFG_MM,a.y+y*CFG_MM,true)) continue;
       l.offX=+x.toFixed(2); l.offY=+y.toFixed(2); l.fontScale=fs; return;
     }
   }
@@ -1732,7 +1770,7 @@ function addSymbol(ch){
 $('resetLineBtn').addEventListener('click',()=>{
   const line=getSelectedLine(); if(!line) return;
   mark();
-  line.offX=0; line.offY=line.y0||0; line.angle=0; line.fontScale=1; selVisible=true;
+  const h=homeOf(line); line.offX=h.x; line.offY=h.y; line.angle=h.angle; line.fontScale=1; selVisible=true;
   render();
 });
 renderFontChips();
@@ -1749,7 +1787,7 @@ document.querySelectorAll('#textModeChips .chip').forEach(btn=>btn.addEventListe
   if(btn.disabled) return;
   const line=getSelectedLine(); if(!line || line.textMode===btn.dataset.mode) return;
   mark();
-  line.textMode=btn.dataset.mode; selVisible=true;
+  line.textMode=btn.dataset.mode; line.fontScale=Math.min(line.fontScale,maxScaleOf(line)); selVisible=true;
   line.offX=0; line.offY=(line.textMode==='arc') ? 0 : (line.y0||0); line.angle=0;
   render();
 }));
@@ -1800,7 +1838,7 @@ const backOptional=()=>BACK_SHAPES.includes(state.shape) && !state.bracelet;
 const backPaid=()=>backOptional() && sides.on;
 const SIDE_BTNS='#sideChips .chip, #stageSides button';
 const snapSide=()=>{ const o={}; SIDE_KEYS.forEach(k=>o[k]=state[k]); return o; };
-function emptySide(){ const l=createLine(''); return {lines:[l],contentMode:'text',photo:null,photoWidth:0,photoHeight:0,photoScale:1,photoOffX:0,photoOffY:0,mapPaths:null,mapLabel:'',mapCenter:null,selectedLineId:l.id}; }
+function emptySide(){ const d=((KEYS[state.shape]||{}).lines||[])[0]||{}, l=createLine('',{offX:(d.x||0)*(MIRROR_SHAPES.includes(state.shape)?-1:1), angle:d.angle||0}); return {lines:[l],contentMode:'text',photo:null,photoWidth:0,photoHeight:0,photoScale:1,photoOffX:0,photoOffY:0,mapPaths:null,mapLabel:'',mapCenter:null,selectedLineId:l.id}; }
 function sideStatus(s){
   if(!s) return 'leer';
   if(s.mapPaths) return 'Karte';
@@ -1946,7 +1984,7 @@ cfgSvgEl.addEventListener('pointerdown',e=>{
   if(handle){
     const line=getSelectedLine(); if(!line) return;
     const a=textAnchor(state.shape,CFG_CX,CFG_CY,CFG_MM), cx=a.x+line.offX*CFG_MM, cy=a.y+line.offY*CFG_MM;
-    if(handle.dataset.h==='scale') beginDrag(e,{mode:'scale', lineId:line.id, cx, cy, d0:Math.max(4,Math.hypot(p.x-cx,p.y-cy)), s0:clampNumber(line.fontScale,.4,1.2)},'dragging');
+    if(handle.dataset.h==='scale') beginDrag(e,{mode:'scale', lineId:line.id, cx, cy, d0:Math.max(4,Math.hypot(p.x-cx,p.y-cy)), s0:clampNumber(line.fontScale,.3,maxScaleOf(line))},'dragging');
     else beginDrag(e,{mode:'rot', lineId:line.id, cx, cy},'dragging');
     return;
   }
@@ -1980,7 +2018,7 @@ cfgSvgEl.addEventListener('pointermove',e=>{
   }
   const line=state.lines.find(l=>l.id===drag.lineId); if(!line) return;
   if(drag.mode==='scale'){
-    line.fontScale=clampNumber(drag.s0*Math.hypot(p.x-drag.cx,p.y-drag.cy)/drag.d0, .4, 1.2);
+    line.fontScale=clampNumber(drag.s0*Math.hypot(p.x-drag.cx,p.y-drag.cy)/drag.d0, .3, maxScaleOf(line));
     renderPreviewOnly(); syncSelectedControls();
     return;
   }
@@ -2001,7 +2039,7 @@ cfgSvgEl.addEventListener('pointermove',e=>{
     return;
   }
   let desiredOx=drag.ox+(p.x-drag.px), desiredOy=drag.oy+(p.y-drag.py);
-  const SNAP=4.5; let gV=false,gH=false;
+  const SNAP=Math.min(4.5, 7*(view.vb ? view.vb.w : 300)/(stageEl.clientWidth||600)); let gV=false,gH=false;
   if(Math.abs(desiredOx)<SNAP){ desiredOx=0; gV=true; }
   if(Math.abs(desiredOy)<SNAP){ desiredOy=0; gH=true; }
   const clamped=clampLineOffsetToShape(line, desiredOx, desiredOy, line.offX*CFG_MM, line.offY*CFG_MM);
@@ -2501,12 +2539,48 @@ async function previewFontsReady(){
   }));
   renderPreviewOnly();
 }
+/* LightBurn ignoriert clip-path: was ueber die Kante oder in ein Loch ragt, wird aus den Umrissen herausgerechnet -> Datei = Vorschau */
+function clipRegion(){
+  const sh=state.shape, ring=a=>a.map(p=>[p.x,p.y]);
+  let face, cut='';
+  if(isKey(sh)){ face=ring(keyPolygon(sh)); cut=keyCutD(sh,CFG_CX,CFG_CY,CFG_MM); }
+  else if(isRound(sh)){ const c=frameCenter(roundKey(sh),CFG_CX,CFG_CY,CFG_MM), R=rf().outerR*CFG_MM;
+    face=Array.from({length:240},(_,i)=>[c.x+R*Math.cos(i*Math.PI/120),c.y+R*Math.sin(i*Math.PI/120)]); if(isCoin(sh)) cut=keyCutD(sh,CFG_CX,CFG_CY,CFG_MM); }
+  else { const f=frameOf('heart'), c=frameCenter('heart',CFG_CX,CFG_CY,CFG_MM); face=ring(heartPolygon(c.x,c.y,CFG_MM,f.outerScaleX,f.outerScaleY)); }
+  const holes=cut.split('Z').filter(q=>q.trim()).map(q=>{ const n=q.match(/-?[\d.]+/g).map(Number), o=[]; for(let i=0;i<n.length;i+=2) o.push([n[i],n[i+1]]); return [o]; });
+  return holes.length ? polygonClipping.difference([face],...holes) : [[face]];
+}
+function pathRings(d){
+  const rings=[]; let cur=null,x=0,y=0;
+  (d.match(/[MLQCZ][^MLQCZ]*/g)||[]).forEach(q=>{
+    const t=q[0], v=(q.slice(1).match(/-?[\d.]+/g)||[]).map(Number);
+    if(t==='M'){ cur=[[v[0],v[1]]]; rings.push(cur); }
+    else if(t==='L') cur.push([v[0],v[1]]);
+    else if(t==='Q'||t==='C') for(let i=1;i<=12;i++){ const k=i/12, m=1-k;
+      cur.push(t==='Q' ? [m*m*x+2*m*k*v[0]+k*k*v[2], m*m*y+2*m*k*v[1]+k*k*v[3]]
+                       : [m*m*m*x+3*m*m*k*v[0]+3*m*k*k*v[2]+k*k*k*v[4], m*m*m*y+3*m*m*k*v[1]+3*m*k*k*v[3]+k*k*k*v[5]]); }
+    if(t!=='Z'){ x=v[v.length-2]; y=v[v.length-1]; }
+  });
+  return rings.filter(q=>q.length>2);
+}
+const ringsArea=mp=>mp.reduce((a,poly)=>a+poly.reduce((b,q,i)=>b+(i?-1:1)*Math.abs(q.reduce((c,p,j)=>{ const n=q[(j+1)%q.length]; return c+p[0]*n[1]-n[0]*p[1]; },0)/2),0),0);
+function clipOutline(d,node){
+  if(!overflowOK()) return d;
+  const m=node.closest('.engGroup').transform.baseVal.consolidate().matrix, inv=m.inverse();
+  const region=clipRegion().map(poly=>poly.map(q=>q.map(([x,y])=>[inv.a*x+inv.c*y+inv.e, inv.b*x+inv.d*y+inv.f])));
+  const rings=pathRings(d); if(!rings.length) return d;
+  const ink=polygonClipping.xor(...rings.map(q=>[q])), cut=polygonClipping.intersection(ink,region);
+  if(ringsArea(ink)-ringsArea(cut)<.02) return d;                       // nichts abgeschnitten: Originalkurven behalten
+  return cut.map(poly=>poly.map(q=>'M'+q.slice(0,-1).map(p=>+p[0].toFixed(3)+' '+ +p[1].toFixed(3)).join('L')+'Z').join('')).join('');
+}
 function outlineTexts(clone){
   const live=[...$('cfgSvg').querySelectorAll('text.eng')], cl=[...clone.querySelectorAll('text.eng')];
   cl.forEach((n,i)=>{
     const str=(live[i].textContent||'').trim(); if(!str){ n.remove(); return; }
     let d=null; try{ d=textOutline(live[i]); }catch(e){ console.error(e); }
     if(!d){ GF.missing=true; return; }
+    try{ d=clipOutline(d,live[i]); }catch(e){ console.error('Beschnitt',e); GF.clipFail=true; }
+    if(!d){ n.remove(); return; }   // liegt komplett neben der Flaeche
     const p=document.createElementNS('http://www.w3.org/2000/svg','path');
     p.setAttribute('d',d); p.setAttribute('fill','#000000'); p.setAttribute('data-text',symText(str));
     n.replaceWith(p);
@@ -2550,14 +2624,14 @@ function orderPNG(svg,w=900,h=900){
 async function collectOrder(){
   for(let i=0;i<3;i++){ try{ await loadGlyphFonts(); break; }catch(e){ await new Promise(ok=>setTimeout(ok,600)); } }
   await previewFontsReady();
-  const both=sides.on; overflowSeen=false; GF.missing=false; const svg=both ? orderSVGBoth() : orderSVG(), png=await orderPNG(svg, both?1800:900, 900);
+  const both=sides.on; overflowSeen=false; GF.missing=GF.clipFail=false; const svg=both ? orderSVGBoth() : orderSVG(), png=await orderPNG(svg, both?1800:900, 900);
   const shapeParam=new URLSearchParams(location.search).get('shape')||state.shape;
   const details={};
   if(SHAPES[state.shape] && !state.bracelet && !isKey(state.shape) && !isCoin(state.shape) && state.shape!=='dogtag') details['Kettenlänge']=state.len+' cm';
   if(state.mapPaths) details['Karte']=state.mapLabel||'ja';
   if(state.photo) details['Foto-Gravur']='ja';
   if(GF.missing) details['Schrift']='Text ist in der SVG NICHT in Kurven umgewandelt – Schrift vor dem Lasern prüfen';
-  if(linesOverflow() || overflowSeen) details['Beschnitt']='Text ragt bewusst über den Rand – nur der Teil auf der Fläche wird graviert (clipPath in der SVG)';
+  if(linesOverflow() || overflowSeen) details['Beschnitt']='Text ragt bewusst über den Rand – nur der Teil auf der Fläche wird graviert '+(GF.clipFail ? '(ACHTUNG: nur als clipPath in der SVG – vor dem Lasern prüfen)' : '(in der SVG bereits abgeschnitten)');
   priceExtras().forEach(x=>{ details[x[0]]='+ '+eurDe(x[1]); });
   return { shape:shapeParam, title:$('edTitle').textContent.replace(/\s*gestalten$/,''),
     gravurText:orderTexts(), details, designDaten:snapshot(), svg, png,
@@ -2588,7 +2662,7 @@ async function collectOrder(){
     document.body.classList.add('fixshape','bracelet'); $('edTitle').textContent='Herz-Armband gestalten';
   }else if(p && KEYS[p]){
     state.shape=p; document.body.classList.add('fixshape','keyring'); $('edTitle').textContent=KEYS[p].title;
-    state.lines=KEYS[p].lines.map(l=>createLine(l.text, Object.assign({offY:l.y}, l.w ? {maxW:l.w, maxH:l.h} : {}, l.x ? {offX:l.x} : {}, l.angle ? {angle:l.angle} : {})));
+    state.lines=KEYS[p].lines.map(l=>createLine(l.text, Object.assign({offY:l.y, y0:l.y, x0:l.x||0}, l.w ? {maxW:l.w, maxH:l.h} : {}, l.x ? {offX:l.x} : {}, l.angle ? {angle:l.angle} : {})));
     state.selectedLineId=state.lines[0].id;
   }else if(p && COINS[p]){
     state.shape=p; document.body.classList.add('fixshape','coin'); $('edTitle').textContent=COINS[p].title;
