@@ -156,8 +156,8 @@
 
   /* GESCHICHTE */
   .story{display:grid;grid-template-columns:1fr 1fr;background:var(--cream)}
-  .story .vis{background:var(--caramel);display:flex;align-items:center;justify-content:center;min-height:440px}
-  .story .vis svg{width:34%;stroke:#fff}
+  .story .vis{position:relative;overflow:hidden;background:#dcb08d;min-height:440px}
+  .story .vis img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:49% 62%}
   .story .txt{padding:70px 8%;display:flex;flex-direction:column;justify-content:center}
   .story .kick{font:500 .72rem var(--head);letter-spacing:.18em;text-transform:uppercase;color:var(--caramel)}
   .story h2{font-size:clamp(1.7rem,3vw,2.4rem);margin:12px 0 16px}
@@ -235,7 +235,7 @@
   </div>
 
   <section class="story" id="geschichte">
-    <div class="vis" aria-hidden="true" id="storyVis"></div>
+    <div class="vis"><picture><source srcset="images/shop/werkstatt-medaillon-gravur.webp" type="image/webp"><img src="images/shop/werkstatt-medaillon-gravur.jpg" width="1254" height="940" loading="lazy" alt="Kette mit rundem Medaillon aus Edelstahl, Gravurbeispiel „Für Emma“"></picture></div>
     <div class="txt">
       <span class="kick">Unsere Werkstatt</span>
       <h2>Graviert in Bayern, gemacht für einen Menschen.</h2>
@@ -434,7 +434,6 @@ document.querySelectorAll('.gal').forEach(g=>{
     g.addEventListener('scrollend',()=>{pos=cur();});
   }
 });
-$('storyVis').innerHTML=ICONS.kette.replace(/#6f6a63/g,'#ffffff');
 let who=null;
 function apply(){
   let n=0;
