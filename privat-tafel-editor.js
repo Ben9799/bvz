@@ -1964,18 +1964,42 @@
 
   /* ---------- Ansicht "Auf dem Foto": dieselbe Gravur perspektivisch auf dem echten Tafel-Foto ----------
      Ecken der sichtbaren Platte im Foto (px von 1000, gerade Kanten verlaengert); unten stecken ca. 6 mm im Standfuss. */
-  const FOTO={src:'images/shop/erinnerungstafel-ansicht.jpg?v=1',q:[[211,82],[830,80],[772,798],[264,830]],hmm:174,cx:518,cy:462};
+  const FOTO={src:'images/shop/erinnerungstafel-ansicht.jpg?v=2',q:[[212.5,82],[829,80.5],[771.5,797.5],[265,829.5]],hmm:174,cx:518,cy:462};
   const fotoOn=()=>!$('tafPhotoView').hidden;
-  /* Einheitsquadrat (Tafel 130 x hmm) -> Foto-Pixel, echte Perspektive */
-  const hom=(()=>{
+  /* Foto-Pixel -> Einheitsquadrat (Tafel 130 x hmm), echte Perspektive */
+  const homInv=(()=>{
     const [[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=FOTO.q, dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3, dy1=y1-y2,dy2=y3-y2,dy3=y0-y1+y2-y3, D=dx1*dy2-dx2*dy1;
-    const g=(dx3*dy2-dx2*dy3)/D, k=(dx1*dy3-dx3*dy1)/D;
-    return (u,v)=>{ const w=g*u+k*v+1; return [((x1-x0+g*x1)*u+(x3-x0+k*x3)*v+x0)/w, ((y1-y0+g*y1)*u+(y3-y0+k*y3)*v+y0)/w]; };
+    const g=(dx3*dy2-dx2*dy3)/D, k=(dx1*dy3-dx3*dy1)/D, a=x1-x0+g*x1,b=x3-x0+k*x3,d=y1-y0+g*y1,e=y3-y0+k*y3;
+    return [e-y0*k, x0*k-b, b*y0-x0*e,  y0*g-d, a-x0*g, x0*d-a*y0,  d*k-e*g, b*g-a*k, a*e-b*d];
   })();
   let fotoImg=null, fotoSeq=0;
   const loadImg=u=>new Promise((ok,bad)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>bad(new Error('Bild')); i.src=u; });
-  /* Alles auf EINE Zeichenflaeche: Foto, darauf die Gravur (gleiche Umrisse wie in der Bestell-Vorschau) in schmalen Streifen
-     perspektivisch gelegt. Kein CSS-3D: das sieht in jedem Browser gleich aus. */
+  /* Gravur Pixel fuer Pixel perspektivisch auf das Foto rechnen (je 4 Abtastpunkte, bilinear). Keine Streifen und kein CSS-3D:
+     beides ergab in Safari/iPhone zackige Schrift. sc/tx/ty = Foto (1000er Raster) -> Canvas-Pixel. */
+  function warpGravur(ctx,src,sc,tx,ty,alpha){
+    const xs=FOTO.q.map(p=>p[0]*sc+tx), ys=FOTO.q.map(p=>p[1]*sc+ty), cw=ctx.canvas.width, ch=ctx.canvas.height;
+    const X0=Math.max(0,Math.floor(Math.min(...xs))), X1=Math.min(cw,Math.ceil(Math.max(...xs))), Y0=Math.max(0,Math.floor(Math.min(...ys))), Y1=Math.min(ch,Math.ceil(Math.max(...ys)));
+    if(X1<=X0||Y1<=Y0) return;
+    const sw=src.width, sh=src.height, S=src.getContext('2d').getImageData(0,0,sw,sh).data, out=ctx.getImageData(X0,Y0,X1-X0,Y1-Y0), O=out.data, w=X1-X0;
+    const [a,b,c,d,e,f,g,h,i]=homInv, vh=sh*FOTO.hmm/REAL.h;
+    for(let y=Y0;y<Y1;y++) for(let x=X0;x<X1;x++){
+      let R=0,G=0,B=0,A=0;
+      for(let n=0;n<4;n++){
+        const px=(x+.25+.5*(n&1)-tx)/sc, py=(y+.25+.5*(n>>1)-ty)/sc, q=g*px+h*py+i;
+        const u=(a*px+b*py+c)/q*sw-.5, v=(d*px+e*py+f)/q*vh-.5;
+        if(!(u>=0&&v>=0&&u<sw-1&&v<sh-1&&v<vh)) continue;
+        const ui=u|0, vi=v|0, fu=u-ui, fv=v-vi, o=(vi*sw+ui)*4;
+        for(let m=0;m<4;m++){
+          const o2=o+(m&1)*4+(m>>1)*sw*4, al=S[o2+3]; if(!al) continue;
+          const t=((m&1)?fu:1-fu)*((m>>1)?fv:1-fv)*al; R+=S[o2]*t; G+=S[o2+1]*t; B+=S[o2+2]*t; A+=t;
+        }
+      }
+      if(!A) continue;
+      const k=((y-Y0)*w+x-X0)*4, cov=A/1020*alpha;
+      O[k]+=(R/A-O[k])*cov; O[k+1]+=(G/A-O[k+1])*cov; O[k+2]+=(B/A-O[k+2])*cov;
+    }
+    ctx.putImageData(out,X0,Y0);
+  }
   async function paintFoto(){
     if(!fotoOn()) return;
     const seq=++fotoSeq;
@@ -1984,25 +2008,16 @@
       fotoImg=fotoImg||await loadImg(FOTO.src);
       const d=new DOMParser().parseFromString(exportSVG(true),'image/svg+xml').documentElement;
       d.querySelector('#Kontur')?.remove();            // nur die Gravur — das Metall kommt vom Foto
-      const SW=1040, SH=Math.round(SW*REAL.h/REAL.w); d.setAttribute('width',SW); d.setAttribute('height',SH);
+      const box=$('tafPhotoView'), W=box.clientWidth, H=box.clientHeight, r=Math.min(3,window.devicePixelRatio||1), sc=Math.max(W,H)/1000;
+      const tx=Math.min(0,Math.max(W-1000*sc, W/2-FOTO.cx*sc)), ty=Math.min(0,Math.max(H-1000*sc, H/2-FOTO.cy*sc-8));
+      const SW=Math.round(Math.min(2400,Math.max(1000,2*sc*r*(FOTO.q[1][0]-FOTO.q[0][0])))), SH=Math.round(SW*REAL.h/REAL.w); d.setAttribute('width',SW); d.setAttribute('height',SH);
       const im=await loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(d)));
       if(im.decode) await im.decode().catch(()=>{});
       const src=document.createElement('canvas'); src.width=SW; src.height=SH; src.getContext('2d').drawImage(im,0,0,SW,SH);
       if(seq!==fotoSeq || !fotoOn()) return;
-      const box=$('tafPhotoView'), W=box.clientWidth, H=box.clientHeight, r=Math.min(3,window.devicePixelRatio||1), sc=Math.max(W,H)/1000;
-      const tx=Math.min(0,Math.max(W-1000*sc, W/2-FOTO.cx*sc)), ty=Math.min(0,Math.max(H-1000*sc, H/2-FOTO.cy*sc-8));
       const cv=$('tafFotoCanvas'), x=cv.getContext('2d'); cv.width=Math.round(W*r); cv.height=Math.round(H*r); x.imageSmoothingQuality='high';
       x.setTransform(sc*r,0,0,sc*r,tx*r,ty*r); x.drawImage(fotoImg,0,0,1000,1000);
-      const lay=document.createElement('canvas'); lay.width=cv.width; lay.height=cv.height;
-      const y=lay.getContext('2d'); y.imageSmoothingQuality='high'; y.setTransform(x.getTransform());
-      const N=116, sh=SH*FOTO.hmm/REAL.h/N, M=2, base=y.getTransform();     // M x N Felder, je Feld affin
-      for(let i=0;i<N;i++) for(let j=0;j<M;j++){
-        const p=hom(j/M,i/N), q=hom((j+1)/M,i/N), l=hom(j/M,(i+1)/N), w=SW/M;
-        y.setTransform(base); y.transform((q[0]-p[0])/w,(q[1]-p[1])/w,(l[0]-p[0])/sh,(l[1]-p[1])/sh,p[0],p[1]);
-        const ow=j<M-1?1.5:0, oh=i<N-1?1.5:0;               // kleine Ueberlappung gegen Haarlinien
-        y.drawImage(src,j*w,i*sh,w+ow,sh+oh,0,0,w+ow,sh+oh);
-      }
-      x.setTransform(1,0,0,1,0,0); x.globalAlpha=.9; x.drawImage(lay,0,0); x.globalAlpha=1;
+      x.setTransform(1,0,0,1,0,0); warpGravur(x,src,sc*r,tx*r,ty*r,.9);
     }catch(e){ console.error('Foto-Ansicht',e); }
   }
   $('tafViewSeg').addEventListener('click',e=>{
