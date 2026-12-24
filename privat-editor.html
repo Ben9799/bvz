@@ -959,39 +959,40 @@ function pendantBody(shape,cx,cy,MM,photo){
    -> das Foto wird so gelegt, dass der Anhaenger exakt auf dem mm-Massstab des Editors liegt (Mitte CFG_CX/CFG_CY).
    sy = Ausgleich der Foto-Perspektive (Herz von schraeg oben fotografiert), rot = Foto gerade drehen.
    eng = Transform der Gravur-Ebene (nur Tragefoto: dort liegt das Herz gedreht am Handgelenk). */
+/* Editor-Fotos sind 2-3x hochskaliert (Real-ESRGAN); size/x/y/w bleiben in den urspruenglichen Einheiten. */
 const SCENES={
-  medaillon:{src:'images/shop/kette-medaillon-editor.jpg',size:1254,x:611.5,y:775,w:341,mm:25,sy:1,rot:0,stage:'#d9b596'},
+  medaillon:{src:'images/shop/kette-medaillon-editor.jpg?v=2',size:1254,x:611.5,y:775,w:341,mm:25,sy:1,rot:0,stage:'#d9b596'},
   bracelet: {src:'images/shop/herz-armband-editor.jpg?v=2', size:1254,x:652.3,y:838.1,w:252.0,mm:19.5,sy:1.12,rot:5,stage:'#dcb793'},
   /* Schluesselanhaenger: x/y = Mitte der Kontur (Katze: nach dem Geradedrehen um rot), w = Breite der Platte im Foto.
      Das Leder-Foto (1254 px) ist gespiegelt erweitert: links/rechts je 320 px, unten 250 px (size x h) – die Platte reicht fast bis
      zum Bildrand, sonst haetten Lineal + Ansicht-Schalter keinen Platz. ovc = Bildmitte der Gesamtansicht (px). */
-  katze:         {src:'images/shop/schluesselanhaenger-katze-editor.jpg',size:1254,x:603.3,y:623.5,w:694,mm:KATZE_MM.w,sy:+((28/26.5)/(29/30)).toFixed(4),rot:2,stage:'#dfb089'},
+  katze:         {src:'images/shop/schluesselanhaenger-katze-editor.jpg?v=2',size:1254,x:603.3,y:623.5,w:694,mm:KATZE_MM.w,sy:+((28/26.5)/(29/30)).toFixed(4),rot:2,stage:'#dfb089'},
   knochen:     {src:'images/shop/hundemarke-knochen-editor.jpg',     size:2000,h:1700,x:1000,y:900,w:840,mm:40,sy:1,rot:0,stage:'#fbfbfb',light:true},
   knochen_back:{src:'images/shop/hundemarke-knochen-editor-back.jpg',size:2000,h:1700,x:1000,y:900,w:853,mm:40,sy:1,rot:0,stage:'#fbfbfb',light:true},   // echte Rueckseite: Pfote rechts
-  lederanhaenger:{src:'images/shop/schluesselanhaenger-leder-editor.jpg',size:1894,h:1504,x:946.5,y:859,w:330,mm:LEDER_MM.w,sy:+((50/28)/(43/25)).toFixed(4),rot:0,stage:'#e0b28e',ovc:[947,690],maxW:790},
+  lederanhaenger:{src:'images/shop/schluesselanhaenger-leder-editor.jpg?v=2',size:1894,h:1504,x:946.5,y:859,w:330,mm:LEDER_MM.w,sy:+((50/28)/(43/25)).toFixed(4),rot:0,stage:'#e0b28e',ovc:[947,690],maxW:790},
   /* Runde Plaettchen: Gesichtsflaeche als Ellipse vermessen (Mitte x/y, w = waagrechter Durchmesser in px). Kette: Scheibe von der Seite
      fotografiert (senkrecht 401 px, waagrecht 372 px) -> sq = Stauchung entlang der Foto-Senkrechten VOR dem Drehen; rot = Loch nach oben drehen.
      Armband: Flaeche 207 x 204 px (sy), Oesen-Achse um 2,4 Grad schraeg.
      Das Ketten-Foto ist unten um 250 px gespiegelt erweitert (size x h), sonst haette das Lineal keinen Platz. */
-  kettenanhaenger:  {src:'images/shop/kette-rund-anhaenger-editor.jpg',size:1254,h:1504,x:582.3,y:878.5,w:372.4,mm:20,sy:1,rot:-15,sq:.929,stage:'#e7b48b'},
-  plaettchenarmband:{src:'images/shop/armband-rund-plaettchen.jpg',     size:1254,x:617.5,y:945,w:207,mm:13,sy:1.015,rot:-2.4,stage:'#e0ad88'},
+  kettenanhaenger:  {src:'images/shop/kette-rund-anhaenger-editor.jpg?v=2',size:1254,h:1504,x:582.3,y:878.5,w:372.4,mm:20,sy:1,rot:-15,sq:.929,stage:'#e7b48b'},
+  plaettchenarmband:{src:'images/shop/armband-rund-plaettchen-editor.jpg',     size:1254,x:617.5,y:945,w:207,mm:13,sy:1.015,rot:-2.4,stage:'#e0ad88'},
   /* Stab-Ketten: Vorderseite des Stabs als Rechteck vermessen (x/y = Mitte, w = Breite in px). Senkrechter Stab: Foto 82,5 x 737 px
      statt 5 : 40 -> sy gleicht die Perspektive aus; Editor-Foto gespiegelt erweitert (oben 200, unten 320, links/rechts je 300 px) (Lineal-Platz). Herz-Stab: 548 x 94 px = 35 : 6, gerade. */
-  stabkette:        {src:'images/shop/kette-stab-editor.jpg',size:1453,h:1800,x:718.75,y:938.5,w:82.5,mm:5,sy:+((40/5)/(737/82.5)).toFixed(4),rot:0,stage:'#d9a77c'},
-  herzstabkette:    {src:'images/shop/kette-stab-herz.jpg', size:1254,x:603.5,y:748.5,w:548,mm:35,sy:1,rot:0,stage:'#e2b48f'},
+  stabkette:        {src:'images/shop/kette-stab-editor.jpg?v=2',size:1453,h:1800,x:718.75,y:938.5,w:82.5,mm:5,sy:+((40/5)/(737/82.5)).toFixed(4),rot:0,stage:'#d9a77c'},
+  herzstabkette:    {src:'images/shop/kette-stab-herz-editor.jpg', size:1254,x:603.5,y:748.5,w:548,mm:35,sy:1,rot:0,stage:'#e2b48f'},
   /* Stab-Armbaender: Herz-Stab 388 x 66,7 px, um 2,1 Grad schraeg; gewoelbter Stab 438 x 60 px – Mitte in der Stabmitte gemessen
      (die Woelbung hebt die Enden im Foto ca. 0,9 mm an, die Gravur bleibt in der Mitte). Editor-Fotos weich erweitert (Herz: unten +300; gewoelbt: links/rechts +150, unten +350) */
-  herzstabarmband:  {src:'images/shop/armband-stab-herz-editor.jpg',size:1254,h:1554,x:614.5,y:1000.9,w:388.3,mm:32,sy:+((5/32)/(66.7/388.3)).toFixed(4),rot:-2.08,stage:'#e3b590'},
-  stabarmband:      {src:'images/shop/armband-stab-editor.jpg',size:1100,h:1150,x:565,y:527.5,w:438,mm:40,sy:+((6/40)/(60/438)).toFixed(4),rot:0,stage:'#dcbf98'},
+  herzstabarmband:  {src:'images/shop/armband-stab-herz-editor.jpg?v=2',size:1254,h:1554,x:614.5,y:1000.9,w:388.3,mm:32,sy:+((5/32)/(66.7/388.3)).toFixed(4),rot:-2.08,stage:'#e3b590'},
+  stabarmband:      {src:'images/shop/armband-stab-editor.jpg?v=2',size:1100,h:1150,x:565,y:527.5,w:438,mm:40,sy:+((6/40)/(60/438)).toFixed(4),rot:0,stage:'#dcbf98'},
   /* Neue Ketten (2026-11-15): Telegram-Fotos 800 px, fuer das Lineal weich auf 1200 px erweitert (+200 px rundum) -> x/y = Foto-Mitte + 200.
      Muenze: Flaeche 161 x 152 px (sq), Oese 22 Grad rechts oben -> rot; Herz: Vorderflaeche 133 px breit (Kontur am Foto); Fischgraet-Platte um 14,2 Grad schraeg, 200 x 43,6 px. */
   dogtagkette:      {src:'images/shop/kette-dogtag-editor.jpg?v=2',size:1100,h:900,x:550,y:422.35,w:187.5,mm:20,sy:.9937,rot:0,stage:'#fefefe',light:true},  // frontales Foto, 2x hochskaliert, +200 px links/rechts/unten
   pfotenkette:      {src:'images/shop/kette-pfote-editor.jpg?v=2',size:1200,x:820.6,y:700,w:250.2,mm:16,sy:1.0545,rot:0,stage:'#e9cfa6'},  // Detail + Gesamtansicht = Originalfoto (2x hochskaliert); Draufsicht (top:true) verworfen (Bence 12-14)
-  herzkette:        {src:'images/shop/kette-herz-editor.jpg?v=2', size:1200,x:588,y:763.7,w:133,mm:9.5,sy:1.0062,rot:0,stage:'#e7d3bc'},
+  herzkette:        {src:'images/shop/kette-herz-editor.jpg?v=3', size:1200,x:588,y:763.7,w:133,mm:9.5,sy:1.0062,rot:0,stage:'#e7d3bc'},
   ovalkette:        {src:'images/shop/kette-oval-editor.jpg?v=2', size:1200,x:613.5,y:699,w:108.5,mm:12,sy:1.08,rot:0,stage:'#e2d3bf'},  // 3x hochskaliert (Real-ESRGAN), Koordinaten bleiben in 1200er-Einheiten
   doktorhutkette:   {src:'images/shop/kette-doktorhut-editor.jpg?v=2',size:1100,h:900,x:562.82,y:503.39,w:288.79,mm:25,sy:1,rot:0,stage:'#fdfdfc',light:true},  // frontales Foto (weiss), 2x hochskaliert, links/rechts/unten +200 px (Bence 12-14)
   fischgratarmband: {src:'images/shop/armband-fischgrat-editor.jpg?v=2',size:1200,x:529.4,y:749.2,w:200,mm:21,sy:1.092,rot:-14.16,stage:'#d6ad7f'},  // 3x hochskaliert (Real-ESRGAN), Koordinaten bleiben in 1200er-Einheiten
-  muenzkette:       {src:'images/shop/kette-muenze-rund-editor.jpg?v=2',size:1200,x:529.12,y:803.47,w:164.58,mm:30,sy:.9885,rot:-22.83,sq:1.1119,stage:'#e3c6a3'}  // 3x hochskaliert (Real-ESRGAN), Koordinaten bleiben in 1200er-Einheiten
+  muenzkette:       {src:'images/shop/kette-muenze-rund-editor.jpg?v=3',size:1200,x:529.12,y:803.47,w:164.58,mm:30,sy:.9885,rot:-22.83,sq:1.1119,stage:'#e3c6a3'}  // 3x hochskaliert (Real-ESRGAN), Koordinaten bleiben in 1200er-Einheiten
 };
 ['pfotenkette','herzstabkette','doktorhutkette'].forEach(k=>{ SCENES[k+'_back']=Object.assign({},SCENES[k],{flip:true}); });
 /* Tragefotos (view.mode 'wrist'): <shape>_worn aus privat-getragen.js. m = Lage des Schmucks im Foto (affin: Drehung, Neigung, Perspektive),
