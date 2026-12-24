@@ -5,9 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Personalisierte Geschenke | Wolf Lasermark</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Great+Vibes&family=Instrument+Sans:wght@400;500;600&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+<link href="fonts/web/css-681b73bd.css" rel="stylesheet">
 <style>
   /* Layout + Farben nach ducett.com (Shopify Prestige): Karamell-Topbar, warmes Beige
      im Kollektions-Kopf, weisse Seite, fast-schwarze Schrift, quadratisches Produktraster. */
@@ -41,11 +39,15 @@
   .nav nav{display:flex;gap:30px;font:500 .74rem var(--head);letter-spacing:.14em;text-transform:uppercase}
   .nav nav a:hover{opacity:.6}
   .logo{font:600 1.7rem var(--head);letter-spacing:.32em;padding-left:.32em;text-transform:uppercase}
-  .icons{justify-self:end;display:flex;gap:22px}
-  .icons svg{width:21px;height:21px;fill:none;stroke:var(--ink);stroke-width:1.5}
-  @media(max-width:860px){.nav nav{display:none}.nav{grid-template-columns:40px 1fr auto;height:62px}.logo{justify-self:center;font-size:1.35rem}}
+  @media(max-width:860px){.nav{grid-template-columns:44px 1fr 44px;height:62px}.logo{justify-self:center;font-size:1.35rem}}
   .burger{display:none}
-  @media(max-width:860px){.burger{display:block}}
+  @media(max-width:860px){
+    .burger{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin-left:-11px}
+    header{position:sticky}
+    .nav nav{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;gap:0;background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 16px 12px;font-size:.84rem}
+    .nav nav.open{display:flex}
+    .nav nav a{padding:15px 0;border-bottom:1px solid var(--line)}.nav nav a:last-child{border-bottom:0}
+  }
 
   /* KOLLEKTIONS-KOPF */
   .chead{background:var(--cream) radial-gradient(ellipse 60% 75% at 50% 5%,#fbf8f5 0%,transparent 70%);text-align:center;padding:46px 0 40px}
@@ -69,6 +71,7 @@
   .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:40px 24px;padding:36px 0 80px}
   @media(max-width:999px){.grid{grid-template-columns:repeat(2,1fr);gap:28px 12px}}
   .card{display:flex;flex-direction:column}
+  .taxnote{margin:-48px 0 64px;text-align:center;font-size:.8rem;color:var(--mut)}
   .card[hidden]{display:none}
   .pimg{position:relative;aspect-ratio:1/1;background:var(--img);display:flex;align-items:center;justify-content:center;overflow:hidden}
   .pimg svg{width:42%;height:auto;transition:transform .5s ease}
@@ -197,13 +200,10 @@
 
 <header>
   <div class="wrap nav">
-    <button class="burger" aria-label="Menü"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#1c1c1c" stroke-width="1.5"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
-    <nav><a href="#produkte">Kollektion</a><a href="#produkte">Für wen</a><a href="#geschichte">Über uns</a></nav>
+    <button type="button" class="burger" id="burger" aria-label="Menü" aria-expanded="false" aria-controls="mainNav"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#1c1c1c" stroke-width="1.5"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
+    <nav id="mainNav"><a href="#produkte">Kollektion</a><a href="#geschichte">Über uns</a><a href="#fragen">Fragen</a></nav>
     <a href="#" class="logo">Wolf</a>
-    <div class="icons">
-      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-      <svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
-    </div>
+    <span aria-hidden="true"></span>
   </div>
 </header>
 
@@ -232,6 +232,7 @@
       <div class="count"><span id="count"></span><button id="reset">Zurücksetzen</button></div>
     </div>
     <div class="grid" id="grid"></div>
+    <p class="taxnote">Alle Preise sind Endpreise inkl. Gravur und Versand innerhalb Deutschlands. Gem. § 19 UStG wird keine Umsatzsteuer ausgewiesen.</p>
   </div>
 
   <section class="story" id="geschichte">
@@ -334,11 +335,11 @@ const ICONS={
 };
 const PRODUCTS=[
   {k:'tafel',img:'images/shop/erinnerungstafel-hochzeitstag.jpg',img2:['images/shop/erinnerungstafel-blanko.jpg','images/shop/erinnerungstafel-seite.jpg','images/shop/erinnerungstafel-standfuss.jpg','images/shop/erinnerungstafel-auszeichnung.jpg'],name:'Erinnerungstafel',sub:'Edelstahl, 130 × 180 mm, mit Standfuß, nach Vorlage oder eigener Idee',badge:'Neu',price:'ab 69,00 €',ed:'tafel',who:['partner','mama','papa','freunde','kollege']},
-  {k:'herz',img:'images/shop/herz-armband-beige.jpg',img2:['images/shop/herz-armband-getragen-1.jpg','images/shop/herz-armband-getragen-2.jpg'],name:'Herz-Armband mit Gravur',sub:'Schlangenkette mit Herz, 17 + 5 cm',badge:'Neu',price:'24,99 €',ed:'herzarmband',who:['partner','mama','freunde','kind','ich']},
-  {k:'kette',img:'images/shop/kette-medaillon-rund.jpg',img2:['images/shop/kette-medaillon-getragen-1.jpg','images/shop/kette-medaillon-getragen-2.jpg','images/shop/kette-medaillon-getragen-3.jpg','images/shop/kette-medaillon-getragen-4.jpg','images/shop/kette-medaillon-rund-2.jpg'],name:'Kette mit rundem Medaillon',sub:'Ø 25 mm, drehbare Scheibe – beidseitig gravierbar',badge:'Neu',price:'ab 19,99 €',ed:'medaillon',who:['partner','mama','freunde','kind','ich']},
+  {k:'herz',img:'images/shop/herz-armband-beige.jpg',img2:['images/shop/herz-armband-getragen-1.jpg','images/shop/herz-armband-getragen-2.jpg'],name:'Herz-Armband mit Gravur',sub:'Edelstahl, Schlangenkette mit Herz, 17 + 5 cm',badge:'Neu',price:'24,99 €',ed:'herzarmband',who:['partner','mama','freunde','kind','ich']},
+  {k:'kette',img:'images/shop/kette-medaillon-rund.jpg',img2:['images/shop/kette-medaillon-getragen-1.jpg','images/shop/kette-medaillon-getragen-2.jpg','images/shop/kette-medaillon-getragen-3.jpg','images/shop/kette-medaillon-getragen-4.jpg','images/shop/kette-medaillon-rund-2.jpg'],name:'Kette mit rundem Medaillon',sub:'Edelstahl, Ø 25 mm, drehbare Scheibe – beidseitig gravierbar',badge:'Neu',price:'ab 19,99 €',ed:'medaillon',who:['partner','mama','freunde','kind','ich']},
   {k:'anhaenger',img:'images/shop/schluesselanhaenger-leder.jpg',name:'Schlüsselanhänger mit Lederschlaufe',sub:'Edelstahl gebürstet, 50 × 28 mm – Platz für mehrere Zeilen',badge:'Neu',ed:'lederanhaenger',who:['partner','papa','freunde','kollege','ich']},
-  {k:'katze',img:'images/shop/schluesselanhaenger-katze.jpg',img2:['images/shop/schluesselanhaenger-katze-gravur-1.jpg','images/shop/schluesselanhaenger-katze-gravur-2.jpg'],name:'Katzen-Anhänger',sub:'Edelstahl poliert, 29 × 28 mm – vorne der Name, hinten deine Kontaktdaten',badge:'Neu',ed:'katze',who:['partner','mama','freunde','kind','ich','haustier']},
-  {k:'knochen',img:'images/shop/hundemarke-knochen.jpg',img2:['images/shop/hundemarke-knochen-gravur-1.jpg','images/shop/hundemarke-knochen-gravur-2.jpg'],name:'Hundemarke Knochen',sub:'Edelstahl poliert, 40 × 21 mm – vorne der Name, hinten deine Kontaktdaten',badge:'Neu',ed:'knochen',who:['partner','mama','papa','freunde','kind','ich','haustier']},
+  {k:'katze',img:'images/shop/schluesselanhaenger-katze.jpg',img2:['images/shop/schluesselanhaenger-katze-gravur-1.jpg','images/shop/schluesselanhaenger-katze-gravur-2.jpg'],name:'Katzen-Anhänger',sub:'Edelstahl poliert, 29 × 28 mm – vorne der Name, hinten deine Kontaktdaten',badge:'Neu',ed:'katze',who:['haustier']},
+  {k:'knochen',img:'images/shop/hundemarke-knochen.jpg',img2:['images/shop/hundemarke-knochen-gravur-1.jpg','images/shop/hundemarke-knochen-gravur-2.jpg'],name:'Hundemarke Knochen',sub:'Edelstahl poliert, 40 × 21 mm – vorne der Name, hinten deine Kontaktdaten',badge:'Neu',ed:'knochen',who:['haustier']},
   {k:'plaettchenkette',img:'images/shop/kette-rund-anhaenger.jpg',name:'Kette mit rundem Plättchen',sub:'Edelstahl poliert, Ø 20 mm, Ankerkette 45 + 5 cm',badge:'Neu',ed:'kettenanhaenger',who:['partner','mama','freunde','kind','ich']},
   {k:'plaettchenarmband',img:'images/shop/armband-rund-plaettchen.jpg',img2:['images/shop/armband-rund-getragen-1.jpg','images/shop/armband-rund-plaettchen-2.jpg'],name:'Armband mit rundem Plättchen',sub:'Edelstahl poliert, Ø 13 mm, 16 + 5 cm',badge:'Neu',ed:'plaettchenarmband',who:['partner','mama','freunde','kind','ich']},
   {k:'stabkette',img:'images/shop/kette-stab.jpg',img2:['images/shop/kette-stab-getragen-1.jpg','images/shop/kette-stab-getragen-2.jpg'],name:'Kette mit Stab-Anhänger',sub:'Edelstahl poliert, Stab 40 × 5 × 5 mm, Kette 45 + 5 cm',badge:'Neu',ed:'stabkette',who:['partner','mama','papa','freunde','ich']},
@@ -388,12 +389,14 @@ const FREE_SHIP='<span class="freeship">Kostenloser Versand</span>';
 const sellable=k=>{const o=SHOP[k];return !!(o&&o.price>0&&o.mat);};
 /* ---- Lager: oeffentlich nur die Liste ausverkaufter Varianten (stats/lager, keine Stueckzahlen).
    Gepflegt im WL-Dashboard (Raktár), abgebucht von lager-sync. Fehler beim Laden = alles bestellbar. ---- */
-let AUS=new Set();
+let AUS=new Set(), MAXQ={};   // MAXQ: hoechste bestellbare Menge je Variante (fehlt = unbegrenzt)
 const LAGER_URL='https://firestore.googleapis.com/v1/projects/auftrage-edc6d/databases/(default)/documents/stats/lager?key=AIzaSyBLSp0en7wDD_71PF1n3qYXPF0YNTEWmIc';
 async function loadStock(){
   try{const r=await fetch(LAGER_URL,{cache:'no-store'}); if(!r.ok) return;
     const j=await r.json(), v=(((j.fields||{}).ausverkauft||{}).arrayValue||{}).values||[];
-    AUS=new Set(v.map(x=>x.stringValue));}catch(e){}
+    AUS=new Set(v.map(x=>x.stringValue));
+    const m=(((j.fields||{}).max||{}).mapValue||{}).fields||{};
+    MAXQ=Object.fromEntries(Object.entries(m).map(([s,x])=>[s,Number(x.integerValue)]));}catch(e){}
 }
 const skuOut=(k,c)=>AUS.has(c?k+':'+c:k);
 const allOut=k=>{const m=SHOP[k]&&SHOP[k].mat;return typeof m==='object'&&m?Object.keys(m).every(c=>skuOut(k,c)):skuOut(k);};
@@ -434,6 +437,10 @@ document.querySelectorAll('.gal').forEach(g=>{
     g.addEventListener('scrollend',()=>{pos=cur();});
   }
 });
+{const b=$('burger'),n=$('mainNav'),set=o=>{n.classList.toggle('open',o);b.setAttribute('aria-expanded',o);};
+ b.addEventListener('click',e=>{e.stopPropagation();set(!n.classList.contains('open'));});
+ document.addEventListener('click',()=>set(false));
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')set(false);});}
 let who=null;
 function apply(){
   let n=0;
@@ -584,6 +591,9 @@ async function checkout(o){
   await loadStock();                                         // frischer Stand direkt vor der Kasse
   const c=(o.designDaten||{}).farbe||'';
   if(skuOut(o.key,c)){markStock();alert('Dieses Produkt ist leider gerade ausverkauft. Bitte schau bald wieder vorbei.');return;}
+  const sku=c?o.key+':'+c:o.key;
+  o.maxMenge=async()=>{await loadStock();return skuOut(o.key,c)?0:MAXQ[sku];};   // vor der Zahlung erneut geprueft
+  o.max=MAXQ[sku];
   window.WLCheckout.open(o);
 }
 function orderFromEditor(d){

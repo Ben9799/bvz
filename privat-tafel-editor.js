@@ -1245,15 +1245,15 @@
      fuer Zeichen gesetzt, inklusive Laufweite und Kerning. */
   const EF={fonts:null,promise:null,
     URLS:{
-      'cg-400':'https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@4.5.10/files/cormorant-garamond-latin-400-normal.woff',
-      'cg-500':'https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@4.5.10/files/cormorant-garamond-latin-500-normal.woff',
-      'cg-600':'https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@4.5.10/files/cormorant-garamond-latin-600-normal.woff',
-      'cg-700':'https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@4.5.10/files/cormorant-garamond-latin-700-normal.woff',
-      'cg-400i':'https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@4.5.10/files/cormorant-garamond-latin-400-italic.woff',
-      'cg-500i':'https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@4.5.10/files/cormorant-garamond-latin-500-italic.woff',
-      'in-400':'https://cdn.jsdelivr.net/npm/@fontsource/inter@4.5.15/files/inter-latin-400-normal.woff',
-      'in-500':'https://cdn.jsdelivr.net/npm/@fontsource/inter@4.5.15/files/inter-latin-500-normal.woff',
-      'in-600':'https://cdn.jsdelivr.net/npm/@fontsource/inter@4.5.15/files/inter-latin-600-normal.woff'
+      'cg-400':'fonts/web/npm-cormorant-garamond-latin-400-normal.woff',
+      'cg-500':'fonts/web/npm-cormorant-garamond-latin-500-normal.woff',
+      'cg-600':'fonts/web/npm-cormorant-garamond-latin-600-normal.woff',
+      'cg-700':'fonts/web/npm-cormorant-garamond-latin-700-normal.woff',
+      'cg-400i':'fonts/web/npm-cormorant-garamond-latin-400-italic.woff',
+      'cg-500i':'fonts/web/npm-cormorant-garamond-latin-500-italic.woff',
+      'in-400':'fonts/web/npm-inter-latin-400-normal.woff',
+      'in-500':'fonts/web/npm-inter-latin-500-normal.woff',
+      'in-600':'fonts/web/npm-inter-latin-600-normal.woff'
     }};
   function ensureExportFonts(){
     if(EF.promise) return EF.promise;
@@ -1263,11 +1263,11 @@
         sc.src=src; sc.onload=ok; sc.onerror=()=>bad(new Error(src+' nicht ladbar'));
         document.head.appendChild(sc);
       });
-      if(!window.opentype) await loadScript('https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.min.js');
+      if(!window.opentype) await loadScript('fonts/web/npm-opentype.min.js');
       /* fuers Verschmelzen der Strich-Umrisse; wenn es fehlt, bleiben die
          Umrisse einzeln — Export funktioniert trotzdem */
       if(!window.polygonClipping){
-        try{ await loadScript('https://cdn.jsdelivr.net/npm/polygon-clipping@0.15.7/dist/polygon-clipping.umd.js'); }
+        try{ await loadScript('fonts/web/npm-polygon-clipping.umd.js'); }
         catch(e){ console.error(e); }
       }
       const out={};

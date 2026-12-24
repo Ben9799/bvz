@@ -151,7 +151,7 @@ const HTML=`
     <div class="co-item"><img id="coImg" alt=""><div><div class="nm" id="coName"></div><div class="dt" id="coDet"></div></div><div class="pr" id="coUnit"></div></div>
     <div id="coStep1">
       <div class="co-row">
-        <div class="co-fld"><label for="coQty">Menge</label><div class="co-qty"><button type="button" id="coMinus" aria-label="weniger">−</button><input type="number" id="coQty" value="1" min="1" max="50" inputmode="numeric"><button type="button" id="coPlus" aria-label="mehr">+</button></div></div>
+        <div class="co-fld"><label for="coQty">Menge</label><div class="co-qty"><button type="button" id="coMinus" aria-label="weniger">−</button><input type="number" id="coQty" value="1" min="1" max="50" inputmode="numeric"><button type="button" id="coPlus" aria-label="mehr">+</button></div><div id="coQtyMsg" role="status" style="font-size:.76rem;color:#8a2b2b;margin-top:4px"></div></div>
         <div class="co-fld"><label for="coCoupon">Gutschein (optional)</label><div style="display:flex;gap:6px"><input id="coCoupon" autocomplete="off" style="text-transform:uppercase"><button type="button" class="co-cpbtn" id="coCpBtn">Einlösen</button></div><div id="coCpMsg" style="font-size:.76rem;color:#6a6a6a;margin-top:4px"></div></div>
       </div>
       <div class="co-row">
@@ -211,7 +211,10 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const eur=n=>(Math.round(n*100)/100).toFixed(2).replace('.',',')+' €';
 let O=null, coupon=null, couponBusy=false, ppLoaded=false, ppRendered=false, busy=false;
 
-const qty=()=>Math.max(1,Math.min(50,parseInt($('coQty').value,10)||1));
+const maxQty=()=>O&&O.max>0?Math.min(50,O.max):50;            // O.max = Lagerbestand (fehlt = unbegrenzt)
+const qty=()=>Math.max(1,Math.min(maxQty(),parseInt($('coQty').value,10)||1));
+const STOCK_MSG='Mehr Stück haben wir gerade nicht auf Lager. Brauchst du mehr? Schreib uns an info@wolf-lasermark.de.';
+function capQty(want){ const over=want>maxQty(); if(over) $('coQty').value=maxQty(); $('coQtyMsg').textContent=over&&O&&O.max<50?STOCK_MSG:''; summary(); }
 const subtotal=()=>+(O.unit*qty()).toFixed(2);
 const discount=()=>coupon?+(subtotal()*coupon.percent/100).toFixed(2):0;
 const total=()=>Math.max(0,+(subtotal()-discount()).toFixed(2));
@@ -367,7 +370,7 @@ function loadPaypal(){
 function open(order){
   if(!order || !(order.unit>0)){ console.warn('WLCheckout: kein Preis'); return false; }
   O=order; coupon=null; $('coCoupon').disabled=false; $('coCoupon').value=''; $('coCpBtn').textContent='Einlösen'; $('coCpMsg').textContent='';
-  $('coQty').value=1; $('coAgb').checked=false; $('coOrderBtn').disabled=true;
+  $('coQty').value=1; $('coQtyMsg').textContent=''; $('coAgb').checked=false; $('coOrderBtn').disabled=true;
   $('coImg').src=order.img||''; $('coImg').style.visibility=order.img?'visible':'hidden';
   $('coForm').hidden=false; $('coOk').hidden=true; step(1); msg('');
   summary(); gpsr();
@@ -381,11 +384,21 @@ $('coClose').onclick=close; $('coDone').onclick=close;
 back.addEventListener('click',e=>{ if(e.target===back) close(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape' && back.classList.contains('show')) close(); });
 $('coAgb').addEventListener('change',()=>{ $('coOrderBtn').disabled=!$('coAgb').checked; if($('coAgb').checked) msg(''); });
-$('coOrderBtn').onclick=()=>{ if(!validate()) return; summary(); step(2); };
+$('coOrderBtn').onclick=async()=>{
+  if(!validate()) return;
+  if(O.maxMenge){                                              // Bestand direkt vor der Zahlung noch einmal pruefen
+    const o=O, want=qty(), b=$('coOrderBtn'); b.disabled=true;
+    let m; try{ m=await o.maxMenge(); }catch(e){} finally{ b.disabled=!$('coAgb').checked; }
+    if(O!==o) return;
+    if(m===0){ msg('Dieses Produkt ist leider gerade ausverkauft.',true); return; }
+    O.max=m; if(want>maxQty()){ capQty(want); msg('Die Menge wurde an unseren Lagerbestand angepasst. Bitte prüfe sie und bestelle erneut.',true); return; }
+  }
+  $('coQty').value=qty(); summary(); step(2);
+};
 $('coEdit').onclick=e=>{ e.preventDefault(); step(1); };
-$('coQty').addEventListener('input',summary);
-$('coPlus').onclick=()=>{ $('coQty').value=Math.min(50,qty()+1); summary(); };
-$('coMinus').onclick=()=>{ $('coQty').value=Math.max(1,qty()-1); summary(); };
+$('coQty').addEventListener('input',()=>capQty(parseInt($('coQty').value,10)||1));
+$('coPlus').onclick=()=>{ const n=qty()+1; $('coQty').value=n; capQty(n); };
+$('coMinus').onclick=()=>{ const n=Math.max(1,qty()-1); $('coQty').value=n; capQty(n); };
 $('coCpBtn').onclick=toggleCoupon;
 $('coCoupon').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); toggleCoupon(); } });
 
