@@ -537,7 +537,7 @@
 </div>
 
 <script src="privat-icons.js?v=2"></script>
-<script src="privat-konturen.js?v=1"></script>
+<script src="privat-konturen.js?v=2"></script>
 <script>
 /* ---- Schluesselanhaenger: Masse in mm. NUR HIER anpassen – Kontur, Lineal, Gravurflaeche und Foto-Massstab rechnen daraus. ---- */
 const KATZE_MM={w:29, h:28};                  // Katzenkopf: Breite x Hoehe bis zu den Ohrspitzen (ohne Oese)
@@ -616,7 +616,8 @@ const KEYS={
 const CLIP_INSET=.1;
 Object.entries(window.WL_KONTUREN||{}).forEach(([k,v])=>{ const o=KEYS[k]; if(!o) return;
   if(v.face){ o.d=v.face; o.d0={w:o.w,h:o.h}; }
-  if(v.cuts) o.cuts=v.cuts; });
+  if(v.cuts) o.cuts=v.cuts;
+  if(v.noGo) o.noGo=v.noGo; });   // Pfote: nur der grosse Ballen ist gravierbar, die 4 Zehen nicht (Bence 12-24)
 /* Rueckseite: asymmetrische Stuecke sind von hinten gespiegelt (Foto, Kontur, Ausschnitte) */
 const MIRROR_SHAPES=['pfotenkette','herzstabkette','doktorhutkette','knochen'];
 const mirrorX=()=>sides.on && sides.cur==='back' && MIRROR_SHAPES.includes(state.shape) ? -1 : 1;
