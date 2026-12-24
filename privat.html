@@ -175,6 +175,11 @@ dialog.lb::backdrop{background:rgba(20,16,13,.92)}
 .lb-close{top:14px;right:14px}.lb-prev{left:10px;top:50%;transform:translateY(-50%)}.lb-next{right:10px;top:50%;transform:translateY(-50%)}
 
 /* EIGENES STUECK */
+.hero-own{display:inline-flex;align-items:center;gap:12px;margin-top:24px;padding:12px 18px;text-align:left;font-size:.9rem;line-height:1.45;color:#4d4741;background:rgba(255,255,255,.78);border:1px solid var(--gold);border-radius:var(--r);transition:background .25s}
+.hero-own:hover{background:#fff}
+.hero-own b{color:var(--ink);font-weight:600}
+.hero-own svg{flex:0 0 24px;width:24px;height:24px;stroke:var(--caramel);fill:none;stroke-width:1.5}
+.hero-own .arr{display:inline-block}
 #eigenes{background:var(--ink);color:#fff}
 #eigenes .kicker{color:var(--gold)}
 #eigenes em{color:var(--gold-lt)}
@@ -303,6 +308,7 @@ footer{background:var(--bg);border-top:1px solid var(--line);padding:36px 0 40px
       <a class="btn btn-ghost" href="#live">So funktioniert’s</a>
     </div>
     <div class="hero-micro">ab 9,99 € · Gravur inklusive · sicher verpackt</div>
+    <a class="hero-own" href="#eigenes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.2 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg><span><b>Du hast schon ein Herzensstück?</b> Bring es zu uns, wir gravieren es gern. <span class="arr">→</span></span></a>
   </div>
   <div class="scrollcue" aria-hidden="true"></div>
 </section>
@@ -311,6 +317,26 @@ footer{background:var(--bg);border-top:1px solid var(--line);padding:36px 0 40px
   <div class="wrap">
     <div class="sec-head rv"><div class="kicker">Geschenkfinder</div><h2>Für wen soll es sein?</h2><p>Wähle einfach, wir zeigen dir die passenden Stücke.</p></div>
     <div class="who" id="whoGrid"></div>
+  </div>
+</section>
+
+<section id="eigenes">
+  <div class="wrap own">
+    <div class="rv">
+      <div class="kicker">Dein eigenes Stück</div>
+      <h2>Bring uns, was dir <em>am Herzen liegt</em></h2>
+      <p class="own-lead">Opas Taschenmesser, die Lieblingsuhr, ein Schmuckstück mit Geschichte: Sehr gern gravieren wir auch Dinge, die du schon hast. Bring dein Stück bei uns vorbei oder schick es uns. Wir gestalten die Gravur ganz persönlich für dich, mit Namen, Datum, Worten oder Motiv.</p>
+      <ul class="own-tags">
+        <li>Bierkrug-Deckel</li><li>Schmuck</li><li>Uhr</li><li>Taschenmesser</li><li>AirPods-Hülle</li><li>Laptop</li><li>Feuerzeug</li><li>Flachmann</li><li class="more">und vieles mehr aus Metall</li>
+      </ul>
+      <a class="btn btn-gold" href="mailto:info@wolf-lasermark.de?subject=Gravur%20auf%20meinem%20eigenen%20St%C3%BCck&body=Hallo%2C%0A%0Aich%20m%C3%B6chte%20folgendes%20St%C3%BCck%20gravieren%20lassen%3A%0A%0AGegenstand%3A%20%0AMaterial%20(falls%20bekannt)%3A%20%0AWunschgravur%20(Text%2C%20Motiv%2C%20Logo)%3A%20%0A%0AFotos%20h%C3%A4nge%20ich%20an.%0A%0AViele%20Gr%C3%BC%C3%9Fe">Stück anfragen <span class="arr">→</span></a>
+      <p class="own-note">Schreib uns bitte vorher: Am Foto prüfen wir, ob dein Stück sicher graviert werden kann, und vereinbaren mit dir einen Termin zum Vorbeibringen. Die Anfrage ist unverbindlich.</p>
+    </div>
+    <ol class="own-steps rv" style="--i:1">
+      <li><b>01</b><div><h3>Foto schicken</h3><p>Ein Bild vom Stück und deine Wunschgravur genügen.</p></div></li>
+      <li><b>02</b><div><h3>Vorschau &amp; Angebot</h3><p>Du bekommst eine Gravurvorschau und einen festen Preis.</p></div></li>
+      <li><b>03</b><div><h3>Bringen oder schicken</h3><p>Du bringst dein Stück nach Absprache vorbei oder schickst es uns. Wir gravieren es sorgfältig, danach holst du es ab oder bekommst es sicher verpackt zurück.</p></div></li>
+    </ol>
   </div>
 </section>
 
@@ -340,26 +366,6 @@ footer{background:var(--bg);border-top:1px solid var(--line);padding:36px 0 40px
       </a>
     </div>
     <p class="legal-note">Endpreise, gem. § 19 UStG wird keine Umsatzsteuer ausgewiesen.</p>
-  </div>
-</section>
-
-<section id="eigenes">
-  <div class="wrap own">
-    <div class="rv">
-      <div class="kicker">Dein eigenes Stück</div>
-      <h2>Du hast schon etwas, das dir <em>am Herzen liegt?</em></h2>
-      <p class="own-lead">Wir gravieren auch Dinge, die du bereits besitzt. Ob Erbstück, Lieblingsuhr oder dein täglicher Begleiter: Wenn es eine Metalloberfläche hat, machen wir es mit deinem Text, Datum, Motiv oder Logo zu einem Unikat. Ganz nach deinen Wünschen.</p>
-      <ul class="own-tags">
-        <li>Bierkrug-Deckel</li><li>Schmuck</li><li>Uhr</li><li>Taschenmesser</li><li>AirPods-Hülle</li><li>Laptop</li><li>Feuerzeug</li><li>Flachmann</li><li class="more">und alles aus Metall</li>
-      </ul>
-      <a class="btn btn-gold" href="mailto:info@wolf-lasermark.de?subject=Gravur%20auf%20meinem%20eigenen%20St%C3%BCck&body=Hallo%2C%0A%0Aich%20m%C3%B6chte%20folgendes%20St%C3%BCck%20gravieren%20lassen%3A%0A%0AGegenstand%3A%20%0AMaterial%20(falls%20bekannt)%3A%20%0AWunschgravur%20(Text%2C%20Motiv%2C%20Logo)%3A%20%0A%0AFotos%20h%C3%A4nge%20ich%20an.%0A%0AViele%20Gr%C3%BC%C3%9Fe">Stück anfragen <span class="arr">→</span></a>
-      <p class="own-note">Am Foto prüfen wir vorab, ob dein Stück sicher graviert werden kann. Die Anfrage ist unverbindlich.</p>
-    </div>
-    <ol class="own-steps rv" style="--i:1">
-      <li><b>01</b><div><h3>Foto schicken</h3><p>Ein Bild vom Stück und deine Wunschgravur genügen.</p></div></li>
-      <li><b>02</b><div><h3>Vorschau &amp; Angebot</h3><p>Du bekommst eine Gravurvorschau und einen festen Preis.</p></div></li>
-      <li><b>03</b><div><h3>Gravieren &amp; zurück</h3><p>Du schickst uns dein Stück, wir gravieren es sorgfältig und senden es dir sicher verpackt zurück.</p></div></li>
-    </ol>
   </div>
 </section>
 
@@ -437,7 +443,7 @@ footer{background:var(--bg);border-top:1px solid var(--line);padding:36px 0 40px
       <details><summary>Kann ich meine Gravur vorher sehen?</summary><div class="ans"><div><p>Ja. Die Vorschau zeigt dein Motiv live und maßstabsgetreu. Genau diese Datei geht in die Gravur.</p></div></div></details>
       <details><summary>Hält die Gravur dauerhaft?</summary><div class="ans"><div><p>Ja. Der Laser bringt die Gravur direkt ins Metall ein. Sie ist wischfest und verblasst nicht.</p></div></div></details>
       <details><summary>Aus welchem Material sind die Stücke?</summary><div class="ans"><div><p>Aus Edelstahl, je nach Stück poliert, gebürstet oder geschliffen. Die genauen Angaben stehen beim jeweiligen Produkt.</p></div></div></details>
-      <details><summary>Könnt ihr auch mein eigenes Stück gravieren?</summary><div class="ans"><div><p>Ja. Ob Bierkrug-Deckel, Schmuck, Uhr, Taschenmesser, AirPods-Hülle oder Laptop: Alles mit Metalloberfläche gravieren wir nach deinen Wünschen. Schick uns einfach ein Foto an <a href="mailto:info@wolf-lasermark.de">info@wolf-lasermark.de</a>, wir melden uns mit Vorschau und Preis.</p></div></div></details>
+      <details><summary>Könnt ihr auch mein eigenes Stück gravieren?</summary><div class="ans"><div><p>Ja. Ob Bierkrug-Deckel, Schmuck, Uhr, Taschenmesser, AirPods-Hülle oder Laptop: Sehr gern, ganz persönlich nach deinen Wünschen, solange es eine geeignete Metalloberfläche hat. Du kannst es nach Absprache vorbeibringen oder uns schicken. Sende uns vorab ein Foto an <a href="mailto:info@wolf-lasermark.de">info@wolf-lasermark.de</a>, wir melden uns mit Vorschau und Preis.</p></div></div></details>
       <details><summary>Wie lange dauert es?</summary><div class="ans"><div><p>Die Lieferzeit beträgt 5–10 Werktage, Anfertigung und Versand eingeschlossen.</p></div></div></details>
       <details><summary>Was kostet der Versand?</summary><div class="ans"><div><p>Der Versand innerhalb Deutschlands ist kostenlos.</p></div></div></details>
       <details><summary>Kann ich umtauschen?</summary><div class="ans"><div><p>Da jedes Stück nach deinen Angaben graviert wird, ist das Widerrufsrecht für personalisierte Waren ausgeschlossen. Bei einem Fehler unsererseits fertigen wir selbstverständlich neu.</p></div></div></details>
