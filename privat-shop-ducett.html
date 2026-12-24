@@ -59,13 +59,17 @@
   /* FILTER-LEISTE */
   .fbar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 0;border-bottom:1px solid var(--line)}
   .chips{display:flex;gap:8px;flex-wrap:wrap}
-  .chips .lab{white-space:nowrap;font:500 .72rem var(--head);letter-spacing:.14em;text-transform:uppercase;align-self:center;margin-right:8px}
+  #produkte{scroll-margin-top:76px}
+  @media(max-width:860px){#produkte{scroll-margin-top:62px}}
+  .picks{min-width:0;max-width:100%}
+  .chips.sub{margin-top:12px}.chips[hidden]{display:none}
+  .chips.sub button{border-color:transparent;padding:4px 2px;margin-right:16px;border-bottom:1px solid transparent}
+  .chips.sub button.on{background:none;color:var(--ink);border-color:transparent;border-bottom-color:var(--ink)}
   .chips button{padding:8px 16px;border:1px solid var(--line);font-size:.82rem;transition:.15s}
   .chips button:hover{border-color:var(--ink)}
   .chips button.on{background:var(--ink);border-color:var(--ink);color:#fff}
   .count{font-size:.82rem;color:var(--mut);white-space:nowrap}
-  .count button{margin-left:14px;text-decoration:underline;color:var(--ink);display:none}
-  @media(max-width:700px){.fbar{flex-direction:column;align-items:flex-start}.chips{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:4px}.chips button{white-space:nowrap}}
+  @media(max-width:700px){.fbar{flex-direction:column;align-items:flex-start}.chips{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:4px}.chips button{white-space:nowrap}#catPick{gap:6px}#catPick button{padding:8px 9px}}
 
   /* PRODUKT-RASTER */
   .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:40px 24px;padding:36px 0 80px}
@@ -218,18 +222,20 @@
 
   <div class="wrap" id="produkte">
     <div class="fbar">
-      <div class="chips" id="whoPick">
-        <span class="lab">Für wen</span>
-        <button data-who="partner">Partner/in</button>
-        <button data-who="mama">Mama</button>
-        <button data-who="papa">Papa</button>
-        <button data-who="freunde">Freund/in</button>
-        <button data-who="kind">Kind &amp; Baby</button>
-        <button data-who="kollege">Kolleg/in</button>
-        <button data-who="ich">Für mich</button>
-        <button data-who="haustier">Haustier</button>
+      <div class="picks">
+        <div class="chips" id="catPick">
+          <button type="button" data-cat="" class="on">Alle</button>
+          <button type="button" data-cat="schmuck">Schmuck</button>
+          <button type="button" data-cat="tafel">Erinnerungstafel</button>
+          <button type="button" data-cat="tiere">Für Tiere</button>
+        </div>
+        <div class="chips sub" id="fuerPick" hidden>
+          <button type="button" data-fuer="" class="on">Alle</button>
+          <button type="button" data-fuer="damen">Damen</button>
+          <button type="button" data-fuer="herren">Herren</button>
+        </div>
       </div>
-      <div class="count"><span id="count"></span><button id="reset">Zurücksetzen</button></div>
+      <div class="count" id="count" aria-live="polite"></div>
     </div>
     <div class="grid" id="grid"></div>
     <p class="taxnote">Alle Preise sind Endpreise inkl. Gravur und Versand innerhalb Deutschlands. Gem. § 19 UStG wird keine Umsatzsteuer ausgewiesen.</p>
@@ -333,26 +339,30 @@ const ICONS={
   anhaenger:`<svg viewBox="0 0 100 100"><circle cx="50" cy="22" r="9" ${S}/><path d="M50 31v6" ${S}/><rect x="28" y="37" width="44" height="52" rx="10" ${S}/><path d="M38 58h24M42 67h16" ${S}/></svg>`,
   kette:`<svg viewBox="0 0 100 100"><path d="M18 10c0 30 14 48 32 50 18-2 32-20 32-50" ${S} stroke-dasharray="3 4"/><circle cx="50" cy="72" r="16" ${S}/><path d="M43 72h14" ${S}/></svg>`,
 };
+/* cat = Gruppe im Shop (schmuck | tafel | tiere), fuer = Schmuck-Filter Damen/Herren (beides moeglich).
+   Getragene Fotos: Dateiname mit "getragen" = Frau, ausser er steht in HERREN_FOTO. Neues Maenner-Foto dort eintragen! */
+const HERREN_FOTO=/(kette-medaillon-getragen-[34]|kette-doktorhut-getragen-2|kette-stab-getragen-\d|armband-stab-getragen-\d|kette-dogtag-getragen-\d)\.jpg$/;
+const fotoFuer=u=>!/getragen/.test(u)?'':HERREN_FOTO.test(u)?'herren':'damen';
 const PRODUCTS=[
-  {k:'tafel',img:'images/shop/erinnerungstafel-hochzeitstag.jpg',img2:['images/shop/erinnerungstafel-blanko.jpg','images/shop/erinnerungstafel-seite.jpg','images/shop/erinnerungstafel-standfuss.jpg','images/shop/erinnerungstafel-auszeichnung.jpg'],name:'Erinnerungstafel',sub:'Edelstahl, 130 × 180 mm, mit Standfuß, nach Vorlage oder eigener Idee',badge:'Neu',price:'ab 69,00 €',ed:'tafel',who:['partner','mama','papa','freunde','kollege']},
-  {k:'herz',img:'images/shop/herz-armband-beige.jpg',img2:['images/shop/herz-armband-getragen-1.jpg','images/shop/herz-armband-getragen-2.jpg'],name:'Herz-Armband mit Gravur',sub:'Edelstahl, Schlangenkette mit Herz, 17 + 5 cm',badge:'Neu',price:'24,99 €',ed:'herzarmband',who:['partner','mama','freunde','kind','ich']},
-  {k:'kette',img:'images/shop/kette-medaillon-rund.jpg',img2:['images/shop/kette-medaillon-getragen-1.jpg','images/shop/kette-medaillon-getragen-2.jpg','images/shop/kette-medaillon-getragen-3.jpg','images/shop/kette-medaillon-getragen-4.jpg','images/shop/kette-medaillon-rund-2.jpg'],name:'Kette mit rundem Medaillon',sub:'Edelstahl, Ø 25 mm, drehbare Scheibe – beidseitig gravierbar',badge:'Neu',price:'ab 19,99 €',ed:'medaillon',who:['partner','mama','freunde','kind','ich']},
-  {k:'anhaenger',img:'images/shop/schluesselanhaenger-leder.jpg',name:'Schlüsselanhänger mit Lederschlaufe',sub:'Edelstahl gebürstet, 50 × 28 mm – Platz für mehrere Zeilen',badge:'Neu',ed:'lederanhaenger',who:['partner','papa','freunde','kollege','ich']},
-  {k:'katze',img:'images/shop/schluesselanhaenger-katze.jpg',img2:['images/shop/schluesselanhaenger-katze-gravur-1.jpg','images/shop/schluesselanhaenger-katze-gravur-2.jpg'],name:'Katzen-Anhänger',sub:'Edelstahl poliert, 29 × 28 mm – vorne der Name, hinten deine Kontaktdaten',badge:'Neu',ed:'katze',who:['haustier']},
-  {k:'knochen',img:'images/shop/hundemarke-knochen.jpg',img2:['images/shop/hundemarke-knochen-gravur-1.jpg','images/shop/hundemarke-knochen-gravur-2.jpg'],name:'Hundemarke Knochen',sub:'Edelstahl poliert, 40 × 21 mm – vorne der Name, hinten deine Kontaktdaten',badge:'Neu',ed:'knochen',who:['haustier']},
-  {k:'plaettchenkette',img:'images/shop/kette-rund-anhaenger.jpg',name:'Kette mit rundem Plättchen',sub:'Edelstahl poliert, Ø 20 mm, Ankerkette 45 + 5 cm',badge:'Neu',ed:'kettenanhaenger',who:['partner','mama','freunde','kind','ich']},
-  {k:'plaettchenarmband',img:'images/shop/armband-rund-plaettchen.jpg',img2:['images/shop/armband-rund-getragen-1.jpg','images/shop/armband-rund-plaettchen-2.jpg'],name:'Armband mit rundem Plättchen',sub:'Edelstahl poliert, Ø 13 mm, 16 + 5 cm',badge:'Neu',ed:'plaettchenarmband',who:['partner','mama','freunde','kind','ich']},
-  {k:'stabkette',img:'images/shop/kette-stab.jpg',img2:['images/shop/kette-stab-getragen-1.jpg','images/shop/kette-stab-getragen-2.jpg'],name:'Kette mit Stab-Anhänger',sub:'Edelstahl poliert, Stab 40 × 5 × 5 mm, Kette 45 + 5 cm',badge:'Neu',ed:'stabkette',who:['partner','mama','papa','freunde','ich']},
-  {k:'herzstabkette',img:'images/shop/kette-stab-herz.jpg',img2:['images/shop/kette-stab-herz-getragen-1.jpg','images/shop/kette-stab-herz-getragen-2.jpg'],name:'Kette mit Herz-Stab',sub:'Edelstahl poliert, Stab 35 × 6 mm mit Herz-Ausschnitt, Kette 45 + 5 cm',badge:'Neu',ed:'herzstabkette',who:['partner','mama','freunde','kind','ich']},
-  {k:'herzstabarmband',img:'images/shop/armband-stab-herz.jpg',img2:['images/shop/armband-stab-herz-getragen-1.jpg','images/shop/armband-stab-herz-getragen-2.jpg','images/shop/armband-stab-herz-2.jpg'],name:'Stab-Armband mit Herz',sub:'Edelstahl poliert, Stab 32 × 5 mm mit Herz-Ausschnitt, 16 + 5 cm',badge:'Neu',ed:'herzstabarmband',who:['partner','mama','freunde','kind','ich']},
-  {k:'stabarmband',img:'images/shop/armband-stab.jpg',img2:['images/shop/armband-stab-getragen-1.jpg','images/shop/armband-stab-getragen-2.jpg'],name:'Stab-Armband',sub:'Edelstahl poliert, Stab 40 × 6 mm, 17 + 5 cm',badge:'Neu',ed:'stabarmband',who:['partner','mama','papa','freunde','kind','ich']},
-  {k:'dogtagkette',img:'images/shop/kette-dogtag.jpg',img2:['images/shop/kette-dogtag-getragen-1.jpg','images/shop/kette-dogtag-getragen-2.jpg'],name:'Dog-Tag-Kette',sub:'Edelstahl poliert, 35 × 20 mm, Venezianerkette 60 cm',badge:'Neu',ed:'dogtagkette',who:['partner','papa','freunde','kind','ich']},
-  {k:'muenzkette',img:'images/shop/kette-muenze-rund.jpg',img2:'images/shop/kette-muenze-rund-2.jpg',name:'Kette mit großer Münze',sub:'Edelstahl poliert, Ø 30 mm, Venezianerkette 60 cm',badge:'Neu',ed:'muenzkette',who:['partner','mama','papa','freunde','ich']},
-  {k:'ovalkette',img:'images/shop/kette-oval.jpg',img2:['images/shop/kette-oval-getragen-1.jpg','images/shop/kette-oval-getragen-2.jpg'],name:'Kette mit ovalem Plättchen',sub:'Edelstahl poliert, 16 × 12 mm, Kette 45 + 5 cm',badge:'Neu',ed:'ovalkette',who:['partner','mama','freunde','kind','ich']},
-  {k:'herzkette',img:'images/shop/kette-herz.jpg',img2:['images/shop/kette-herz-getragen-1.jpg','images/shop/kette-herz-getragen-2.jpg','images/shop/kette-herz-getragen-3.jpg'],name:'Herz-Kette',sub:'Edelstahl poliert, Herz 10 × 9 mm, Kette 45 + 5 cm',badge:'Neu',ed:'herzkette',who:['partner','mama','freunde','kind','ich']},
-  {k:'pfotenkette',img:'images/shop/kette-pfote.jpg',img2:['images/shop/kette-pfote-getragen-1.jpg','images/shop/kette-pfote-getragen-2.jpg'],name:'Pfoten-Kette',sub:'Edelstahl poliert, Pfote 16 × 14,5 mm, Kette 45 + 5 cm',badge:'Neu',ed:'pfotenkette',who:['partner','mama','freunde','kind','ich','haustier']},
-  {k:'doktorhutkette',img:'images/shop/kette-doktorhut.jpg',img2:['images/shop/kette-doktorhut-getragen-1.jpg','images/shop/kette-doktorhut-getragen-2.jpg'],name:'Doktorhut-Kette',sub:'Edelstahl poliert, ca. 25 × 15 mm, Kette 45 + 5 cm',badge:'Neu',ed:'doktorhutkette',who:['partner','freunde','kind','kollege','ich']},
-  {k:'fischgratarmband',img:'images/shop/armband-fischgrat.jpg',img2:['images/shop/armband-fischgrat-getragen-1.jpg'],name:'Fischgrät-Armband mit Platte',sub:'Edelstahl poliert, Platte 21 × 5 mm, 17 + 5 cm',badge:'Neu',ed:'fischgratarmband',who:['partner','mama','freunde','kind','ich']},
+  {k:'tafel',img:'images/shop/erinnerungstafel-hochzeitstag.jpg',img2:['images/shop/erinnerungstafel-blanko.jpg','images/shop/erinnerungstafel-seite.jpg','images/shop/erinnerungstafel-standfuss.jpg','images/shop/erinnerungstafel-auszeichnung.jpg'],name:'Erinnerungstafel',sub:'Edelstahl, 130 × 180 mm, mit Standfuß, nach Vorlage oder eigener Idee',badge:'Neu',price:'ab 69,00 €',ed:'tafel',cat:'tafel'},
+  {k:'herz',img:'images/shop/herz-armband-beige.jpg',img2:['images/shop/herz-armband-getragen-1.jpg','images/shop/herz-armband-getragen-2.jpg'],name:'Herz-Armband mit Gravur',sub:'Edelstahl, Schlangenkette mit Herz, 17 + 5 cm',badge:'Neu',price:'24,99 €',ed:'herzarmband',cat:'schmuck',fuer:['damen']},
+  {k:'kette',img:'images/shop/kette-medaillon-rund.jpg',img2:['images/shop/kette-medaillon-getragen-1.jpg','images/shop/kette-medaillon-getragen-2.jpg','images/shop/kette-medaillon-getragen-3.jpg','images/shop/kette-medaillon-getragen-4.jpg','images/shop/kette-medaillon-rund-2.jpg'],name:'Kette mit rundem Medaillon',sub:'Edelstahl, Ø 25 mm, drehbare Scheibe – beidseitig gravierbar',badge:'Neu',price:'ab 19,99 €',ed:'medaillon',cat:'schmuck',fuer:['damen','herren']},
+  {k:'anhaenger',img:'images/shop/schluesselanhaenger-leder.jpg',name:'Schlüsselanhänger mit Lederschlaufe',sub:'Edelstahl gebürstet, 50 × 28 mm – Platz für mehrere Zeilen',badge:'Neu',ed:'lederanhaenger',cat:'schmuck',fuer:['damen','herren']},
+  {k:'plaettchenkette',img:'images/shop/kette-rund-anhaenger.jpg',name:'Kette mit rundem Plättchen',sub:'Edelstahl poliert, Ø 20 mm, Ankerkette 45 + 5 cm',badge:'Neu',ed:'kettenanhaenger',cat:'schmuck',fuer:['damen']},
+  {k:'plaettchenarmband',img:'images/shop/armband-rund-plaettchen.jpg',img2:['images/shop/armband-rund-getragen-1.jpg','images/shop/armband-rund-plaettchen-2.jpg'],name:'Armband mit rundem Plättchen',sub:'Edelstahl poliert, Ø 13 mm, 16 + 5 cm',badge:'Neu',ed:'plaettchenarmband',cat:'schmuck',fuer:['damen']},
+  {k:'stabkette',img:'images/shop/kette-stab.jpg',img2:['images/shop/kette-stab-getragen-1.jpg','images/shop/kette-stab-getragen-2.jpg'],name:'Kette mit Stab-Anhänger',sub:'Edelstahl poliert, Stab 40 × 5 × 5 mm, Kette 45 + 5 cm',badge:'Neu',ed:'stabkette',cat:'schmuck',fuer:['damen','herren']},
+  {k:'herzstabkette',img:'images/shop/kette-stab-herz.jpg',img2:['images/shop/kette-stab-herz-getragen-1.jpg','images/shop/kette-stab-herz-getragen-2.jpg'],name:'Kette mit Herz-Stab',sub:'Edelstahl poliert, Stab 35 × 6 mm mit Herz-Ausschnitt, Kette 45 + 5 cm',badge:'Neu',ed:'herzstabkette',cat:'schmuck',fuer:['damen']},
+  {k:'herzstabarmband',img:'images/shop/armband-stab-herz.jpg',img2:['images/shop/armband-stab-herz-getragen-1.jpg','images/shop/armband-stab-herz-getragen-2.jpg','images/shop/armband-stab-herz-2.jpg'],name:'Stab-Armband mit Herz',sub:'Edelstahl poliert, Stab 32 × 5 mm mit Herz-Ausschnitt, 16 + 5 cm',badge:'Neu',ed:'herzstabarmband',cat:'schmuck',fuer:['damen']},
+  {k:'stabarmband',img:'images/shop/armband-stab.jpg',img2:['images/shop/armband-stab-getragen-1.jpg','images/shop/armband-stab-getragen-2.jpg'],name:'Stab-Armband',sub:'Edelstahl poliert, Stab 40 × 6 mm, 17 + 5 cm',badge:'Neu',ed:'stabarmband',cat:'schmuck',fuer:['damen','herren']},
+  {k:'dogtagkette',img:'images/shop/kette-dogtag.jpg',img2:['images/shop/kette-dogtag-getragen-1.jpg','images/shop/kette-dogtag-getragen-2.jpg'],name:'Dog-Tag-Kette',sub:'Edelstahl poliert, 35 × 20 mm, Venezianerkette 60 cm',badge:'Neu',ed:'dogtagkette',cat:'schmuck',fuer:['herren']},
+  {k:'muenzkette',img:'images/shop/kette-muenze-rund.jpg',img2:'images/shop/kette-muenze-rund-2.jpg',name:'Kette mit großer Münze',sub:'Edelstahl poliert, Ø 30 mm, Venezianerkette 60 cm',badge:'Neu',ed:'muenzkette',cat:'schmuck',fuer:['damen','herren']},
+  {k:'ovalkette',img:'images/shop/kette-oval.jpg',img2:['images/shop/kette-oval-getragen-1.jpg','images/shop/kette-oval-getragen-2.jpg'],name:'Kette mit ovalem Plättchen',sub:'Edelstahl poliert, 16 × 12 mm, Kette 45 + 5 cm',badge:'Neu',ed:'ovalkette',cat:'schmuck',fuer:['damen']},
+  {k:'herzkette',img:'images/shop/kette-herz.jpg',img2:['images/shop/kette-herz-getragen-1.jpg','images/shop/kette-herz-getragen-2.jpg','images/shop/kette-herz-getragen-3.jpg'],name:'Herz-Kette',sub:'Edelstahl poliert, Herz 10 × 9 mm, Kette 45 + 5 cm',badge:'Neu',ed:'herzkette',cat:'schmuck',fuer:['damen']},
+  {k:'pfotenkette',img:'images/shop/kette-pfote.jpg',img2:['images/shop/kette-pfote-getragen-1.jpg','images/shop/kette-pfote-getragen-2.jpg'],name:'Pfoten-Kette',sub:'Edelstahl poliert, Pfote 16 × 14,5 mm, Kette 45 + 5 cm',badge:'Neu',ed:'pfotenkette',cat:'schmuck',fuer:['damen']},
+  {k:'doktorhutkette',img:'images/shop/kette-doktorhut.jpg',img2:['images/shop/kette-doktorhut-getragen-1.jpg','images/shop/kette-doktorhut-getragen-2.jpg'],name:'Doktorhut-Kette',sub:'Edelstahl poliert, ca. 25 × 15 mm, Kette 45 + 5 cm',badge:'Neu',ed:'doktorhutkette',cat:'schmuck',fuer:['damen','herren']},
+  {k:'fischgratarmband',img:'images/shop/armband-fischgrat.jpg',img2:['images/shop/armband-fischgrat-getragen-1.jpg'],name:'Fischgrät-Armband mit Platte',sub:'Edelstahl poliert, Platte 21 × 5 mm, 17 + 5 cm',badge:'Neu',ed:'fischgratarmband',cat:'schmuck',fuer:['damen']},
+  {k:'katze',img:'images/shop/schluesselanhaenger-katze.jpg',img2:['images/shop/schluesselanhaenger-katze-gravur-1.jpg','images/shop/schluesselanhaenger-katze-gravur-2.jpg'],name:'Katzen-Anhänger',sub:'Edelstahl poliert, 29 × 28 mm – vorne der Name, hinten deine Kontaktdaten',badge:'Neu',ed:'katze',cat:'tiere'},
+  {k:'knochen',img:'images/shop/hundemarke-knochen.jpg',img2:['images/shop/hundemarke-knochen-gravur-1.jpg','images/shop/hundemarke-knochen-gravur-2.jpg'],name:'Hundemarke Knochen',sub:'Edelstahl poliert, 40 × 21 mm – vorne der Name, hinten deine Kontaktdaten',badge:'Neu',ed:'knochen',cat:'tiere'},
 ];
 /* ---- Bestellbar ist nur, was Preis UND Material hat (GPSR + nur echte Angaben).
    Schluessel = data-cfg / data-ed. null = noch offen -> "Bald bestellbar". ---- */
@@ -409,22 +419,24 @@ const USP=`<div class="usp" id="usp">
 </div>`;
 const $=id=>document.getElementById(id);
 const webp=u=>u.replace(/\.jpg$/,'.webp');
-const gallery=p=>{
-  const a=[p.img].concat(p.img2||[]);
-  if(a.length<2) return `<img src="${webp(p.img)}" alt="${p.name}" loading="lazy">`;
+const gallery=(p,g)=>{
+  let a=[p.img].concat(p.img2||[]);
+  if(g){const w=a.filter(u=>fotoFuer(u)===g); a=w.concat(a.filter(u=>!fotoFuer(u)));}   // Damen/Herren: passende getragene Fotos zuerst, die anderen gar nicht
+  if(a.length<2) return `<img src="${webp(a[0])}" alt="${p.name}" loading="lazy">`;
   return `<div class="gal">${a.map((u,n)=>`<div><img src="${webp(u)}" alt="${p.name}${n?` – Bild ${n+1}`:''}" loading="lazy"></div>`).join('')}</div>`
     +`<button type="button" class="gnav prev" data-g="-1" aria-label="Vorheriges Bild">‹</button><button type="button" class="gnav next" data-g="1" aria-label="Nächstes Bild">›</button>`
     +`<span class="gdots" aria-hidden="true">${a.map((_,n)=>`<i${n?'':' class="on"'}></i>`).join('')}</span>`;
 };
+const pimg=(p,g)=>`<div class="pimg">${p.badge?`<span class="badge gold">${p.badge}</span>`:''}${p.img?gallery(p,g):ICONS[p.k]}</div>`;
 const card=(p,i)=>`
   <article class="card" data-i="${i}" style="order:${i*2}">
-    <div class="pimg">${p.badge?`<span class="badge gold">${p.badge}</span>`:''}${p.img?gallery(p):ICONS[p.k]}</div>
+    ${pimg(p)}
     <div class="pinfo"><h3>${p.name}</h3><p>${p.sub}</p><span class="price">${sellable(p.ed||p.cfg)?priceLbl(p.ed||p.cfg):'Bald erhältlich'}</span>${sellable(p.ed||p.cfg)?FREE_SHIP:''}</div>
     <a href="#" class="btn"${p.cfg?` data-cfg="${p.cfg}"`:''}${p.ed?` data-ed="${p.ed}"`:''}>Personalisieren</a>
   </article>`;
 $('grid').innerHTML=PRODUCTS.slice(0,3).map(card).join('')+USP+PRODUCTS.slice(3).map((p,i)=>card(p,i+3)).join('')
   +'<div class="empty" id="empty">Dafür haben wir gerade nichts Passendes.</div>';
-document.querySelectorAll('.gal').forEach(g=>{
+const bindGal=g=>{
   const box=g.parentElement, dots=box.querySelectorAll('.gdots i'), n=dots.length;
   let pos=0;   // Zielbild, damit schnelle Klicks nicht auf halber Strecke zählen
   const go=k=>{pos=(k+n)%n;g.scrollTo({left:pos*g.clientWidth,behavior:'smooth'});};
@@ -436,26 +448,30 @@ document.querySelectorAll('.gal').forEach(g=>{
     box.addEventListener('mouseleave',()=>go(0));
     g.addEventListener('scrollend',()=>{pos=cur();});
   }
-});
+};
+document.querySelectorAll('.gal').forEach(bindGal);
 {const b=$('burger'),n=$('mainNav'),set=o=>{n.classList.toggle('open',o);b.setAttribute('aria-expanded',o);};
  b.addEventListener('click',e=>{e.stopPropagation();set(!n.classList.contains('open'));});
  document.addEventListener('click',()=>set(false));
  document.addEventListener('keydown',e=>{if(e.key==='Escape')set(false);});}
-let who=null;
+let cat='', fuer='', shown='';   // shown = Fotoauswahl, die gerade in den Karten steckt
 function apply(){
   let n=0;
   document.querySelectorAll('.card').forEach(el=>{
-    const ok=!who||PRODUCTS[el.dataset.i].who.includes(who);
-    el.hidden=!ok; if(ok) n++;
+    const p=PRODUCTS[el.dataset.i], ok=(!cat||p.cat===cat)&&(!fuer||(p.fuer||[]).includes(fuer));
+    el.hidden=!ok; if(ok) el.style.order=2*n++;
+    if(fuer!==shown){el.querySelector('.pimg').outerHTML=pimg(p,fuer); const g=el.querySelector('.gal'); if(g) bindGal(g);
+      if(window.wlLightboxBind) wlLightboxBind(el.querySelector('.pimg'));}
   });
+  shown=fuer;
+  $('fuerPick').hidden=cat!=='schmuck';
+  [['catPick','cat',cat],['fuerPick','fuer',fuer]].forEach(([id,d,v])=>$(id).querySelectorAll('button').forEach(b=>{
+    const on=b.dataset[d]===v; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on);}));
   $('count').textContent=n===1?'1 Produkt':`${n} Produkte`;
-  $('reset').style.display=who?'inline':'none';
   $('empty').style.display=n?'none':'block';
 }
-$('whoPick').addEventListener('click',e=>{const b=e.target.closest('[data-who]');if(!b)return;
-  who=(who===b.dataset.who)?null:b.dataset.who;
-  document.querySelectorAll('#whoPick button').forEach(x=>x.classList.toggle('on',x.dataset.who===who)); apply();});
-$('reset').addEventListener('click',()=>{who=null;document.querySelectorAll('#whoPick .on').forEach(b=>b.classList.remove('on'));apply();});
+$('catPick').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;cat=b.dataset.cat;fuer='';apply();});
+$('fuerPick').addEventListener('click',e=>{const b=e.target.closest('[data-fuer]');if(!b)return;fuer=b.dataset.fuer;apply();});
 apply();
 function markStock(){
   document.querySelectorAll('.card').forEach(el=>{const p=PRODUCTS[el.dataset.i],k=p.ed||p.cfg;
@@ -632,12 +648,12 @@ $('pdClose').addEventListener('click',closePd);
 $('pd').addEventListener('click',e=>{if(e.target===$('pd'))closePd();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePd();closeEd();}});
 Promise.all(Object.values(FONTS).map(f=>document.fonts.load(`${f.w} 40px ${f.fam}`))).then(renderEngr);
-/* Deep-Links von der Landing: ?who=<empfänger> filtert, ?p=<produkt-k> öffnet direkt */
-{const q=new URLSearchParams(location.search),w=q.get('who'),p=q.get('p');
- if(w){const b=document.querySelector('#whoPick [data-who="'+CSS.escape(w)+'"]');if(b)b.click();}
+/* Deep-Links von der Landing: ?cat=schmuck|tafel|tiere und &fuer=damen|herren filtern, ?p=<produkt-k> öffnet direkt */
+{const q=new URLSearchParams(location.search),c=q.get('cat'),f=q.get('fuer'),p=q.get('p');
+ if(PRODUCTS.some(x=>x.cat===c)){cat=c; if(c==='schmuck'&&['damen','herren'].includes(f)) fuer=f; apply();}
  if(p){const i=PRODUCTS.findIndex(x=>x.k===p),a=i<0?null:document.querySelector('.card[data-i="'+i+'"] .btn');if(a)a.click();}}
 </script>
-<script src="privat-lightbox.js?v=1"></script>
+<script src="privat-lightbox.js?v=2"></script>
 <script type="module" src="privat-checkout.js"></script>
 </body>
 </html>

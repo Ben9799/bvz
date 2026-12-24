@@ -135,7 +135,7 @@
   stage.addEventListener('wheel',e=>{ e.preventDefault(); zoomAt(e.clientX,e.clientY,s*Math.exp(-e.deltaY*(e.ctrlKey?.01:.002))); },{passive:false});
 
   /* --- Karten --- */
-  document.querySelectorAll('.card .pimg').forEach(box=>{
+  const bindBox=box=>{
     if(!box.querySelector('img')) return;
     const c=box.closest('.card'), gal=box.querySelector('.gal');
     const b=document.createElement('button'); b.type='button'; b.className='zoomb'; b.setAttribute('aria-label','Bilder groß ansehen: '+c.querySelector('h3').textContent);
@@ -146,5 +146,7 @@
       const d=e.target.closest('.gal>div');
       openLb(c, d?[...gal.children].indexOf(d):gal?Math.round(gal.scrollLeft/gal.clientWidth):0);
     });
-  });
+  };
+  document.querySelectorAll('.card .pimg').forEach(bindBox);
+  window.wlLightboxBind=bindBox;   // der Damen/Herren-Filter baut .pimg neu auf
 })();
