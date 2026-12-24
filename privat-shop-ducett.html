@@ -92,6 +92,8 @@
   .pinfo h3{font-size:1rem;font-weight:500}
   .pinfo p{font-size:.82rem;color:var(--mut);margin-top:2px}
   .price{display:block;margin-top:6px;font-size:.92rem}
+  .freeship{display:block;margin-top:3px;font-size:.84rem;font-weight:600;color:#17803d}
+  .freeship[hidden]{display:none}
   .card .btn{margin-top:14px;width:100%;text-align:center;padding:12px 10px;font-size:.66rem}
   .card .btn:hover{background:var(--ink);color:#fff}
   .card .btn.soldout{opacity:.45;cursor:not-allowed;pointer-events:none}
@@ -292,7 +294,7 @@
     <div class="pd-info">
       <div class="crumb" id="pdCrumb">Geschenke / Schmuck</div>
       <h2 id="pdTitle">Herz-Armband mit Gravur</h2>
-      <div class="price"><b id="pdPrice" style="color:var(--ink,#222);font-size:1.25rem;font-weight:600">24,99 €</b><br><small>Gravur inklusive · kostenloser Versand innerhalb Deutschlands<br>Endpreis, gem. § 19 UStG wird keine Umsatzsteuer ausgewiesen.</small></div>
+      <div class="price"><b id="pdPrice" style="color:var(--ink,#222);font-size:1.25rem;font-weight:600">24,99 €</b><span class="freeship" style="margin:2px 0 6px;font-size:.92rem">Kostenloser Versand innerhalb Deutschlands</span><small>Gravur inklusive<br>Endpreis, gem. § 19 UStG wird keine Umsatzsteuer ausgewiesen.</small></div>
       <ul class="facts" id="pdFacts"></ul>
       <span class="fl">Farbe</span>
       <div class="colors" id="colors"></div>
@@ -332,7 +334,7 @@ const ICONS={
 };
 const PRODUCTS=[
   {k:'tafel',img:'images/shop/erinnerungstafel-hochzeitstag.jpg',img2:['images/shop/erinnerungstafel-blanko.jpg','images/shop/erinnerungstafel-seite.jpg','images/shop/erinnerungstafel-standfuss.jpg','images/shop/erinnerungstafel-auszeichnung.jpg'],name:'Erinnerungstafel',sub:'Edelstahl, 130 × 180 mm, mit Standfuß, nach Vorlage oder eigener Idee',badge:'Neu',price:'ab 69,00 €',ed:'tafel',who:['partner','mama','papa','freunde','kollege']},
-  {k:'herz',img:'images/shop/herz-armband-beige.jpg',img2:['images/shop/herz-armband-getragen-1.jpg','images/shop/herz-armband-getragen-2.jpg'],name:'Herz-Armband mit Gravur',sub:'Schlangenkette mit Herz, 17 + 5 cm',badge:'Neu',price:'24,99 € · Versandkostenfrei',ed:'herzarmband',who:['partner','mama','freunde','kind','ich']},
+  {k:'herz',img:'images/shop/herz-armband-beige.jpg',img2:['images/shop/herz-armband-getragen-1.jpg','images/shop/herz-armband-getragen-2.jpg'],name:'Herz-Armband mit Gravur',sub:'Schlangenkette mit Herz, 17 + 5 cm',badge:'Neu',price:'24,99 €',ed:'herzarmband',who:['partner','mama','freunde','kind','ich']},
   {k:'kette',img:'images/shop/kette-medaillon-rund.jpg',img2:['images/shop/kette-medaillon-getragen-1.jpg','images/shop/kette-medaillon-getragen-2.jpg','images/shop/kette-medaillon-getragen-3.jpg','images/shop/kette-medaillon-getragen-4.jpg','images/shop/kette-medaillon-rund-2.jpg'],name:'Kette mit rundem Medaillon',sub:'Ø 25 mm, drehbare Scheibe – beidseitig gravierbar',badge:'Neu',price:'ab 19,99 €',ed:'medaillon',who:['partner','mama','freunde','kind','ich']},
   {k:'anhaenger',img:'images/shop/schluesselanhaenger-leder.jpg',name:'Schlüsselanhänger mit Lederschlaufe',sub:'Edelstahl gebürstet, 50 × 28 mm – Platz für mehrere Zeilen',badge:'Neu',ed:'lederanhaenger',who:['partner','papa','freunde','kollege','ich']},
   {k:'katze',img:'images/shop/schluesselanhaenger-katze.jpg',img2:['images/shop/schluesselanhaenger-katze-gravur-1.jpg','images/shop/schluesselanhaenger-katze-gravur-2.jpg'],name:'Katzen-Schlüsselanhänger',sub:'Edelstahl poliert, 29 × 28 mm – vorne der Name, hinten deine Kontaktdaten',badge:'Neu',ed:'katze',who:['partner','mama','freunde','kind','ich','haustier']},
@@ -381,7 +383,8 @@ const EXTRA={foto:4, karte:3, backText:2};
 const FREE_BACK=['katze','knochen'];   // Tiermarken: Rueckseite mit Text im Preis (Bence 2026-12-23) – gleiche Liste im Editor
 const sideExtra=(kind,back)=>kind==='foto'?EXTRA.foto:kind==='karte'?EXTRA.karte:(back&&kind==='text')?EXTRA.backText:0;
 const BACK_SURCHARGE_SHAPES=['kettenanhaenger','stabkette','herzstabkette','dogtagkette','muenzkette','ovalkette','herzkette','pfotenkette','doktorhutkette','lederanhaenger','katze','knochen'];
-const priceLbl=k=>(SHOP[k].foto?'ab ':'')+eur(SHOP[k].price)+' · Versandkostenfrei';
+const priceLbl=k=>(SHOP[k].foto?'ab ':'')+eur(SHOP[k].price);
+const FREE_SHIP='<span class="freeship">Kostenloser Versand</span>';
 const sellable=k=>{const o=SHOP[k];return !!(o&&o.price>0&&o.mat);};
 /* ---- Lager: oeffentlich nur die Liste ausverkaufter Varianten (stats/lager, keine Stueckzahlen).
    Gepflegt im WL-Dashboard (Raktár), abgebucht von lager-sync. Fehler beim Laden = alles bestellbar. ---- */
@@ -413,7 +416,7 @@ const gallery=p=>{
 const card=(p,i)=>`
   <article class="card" data-i="${i}" style="order:${i*2}">
     <div class="pimg">${p.badge?`<span class="badge gold">${p.badge}</span>`:''}${p.img?gallery(p):ICONS[p.k]}</div>
-    <div class="pinfo"><h3>${p.name}</h3><p>${p.sub}</p><span class="price">${sellable(p.ed||p.cfg)?priceLbl(p.ed||p.cfg):'Bald erhältlich'}</span></div>
+    <div class="pinfo"><h3>${p.name}</h3><p>${p.sub}</p><span class="price">${sellable(p.ed||p.cfg)?priceLbl(p.ed||p.cfg):'Bald erhältlich'}</span>${sellable(p.ed||p.cfg)?FREE_SHIP:''}</div>
     <a href="#" class="btn"${p.cfg?` data-cfg="${p.cfg}"`:''}${p.ed?` data-ed="${p.ed}"`:''}>Personalisieren</a>
   </article>`;
 $('grid').innerHTML=PRODUCTS.slice(0,3).map(card).join('')+USP+PRODUCTS.slice(3).map((p,i)=>card(p,i+3)).join('')
@@ -453,7 +456,7 @@ function markStock(){
     if(!sellable(k)) return;
     const out=allOut(k), pr=el.querySelector('.price'), b=el.querySelector('.btn');
     pr.textContent=out?'Vorübergehend ausverkauft':priceLbl(k);
-    pr.classList.toggle('soldout',out); b.classList.toggle('soldout',out);
+    pr.classList.toggle('soldout',out); el.querySelector('.freeship').hidden=out; b.classList.toggle('soldout',out);
     b.textContent=out?'Ausverkauft':'Personalisieren'; b.setAttribute('aria-disabled',out?'true':'false');});
   if($('pd').classList.contains('open')) buyState();
 }
