@@ -65,6 +65,7 @@
   #cfgRuler,#cfgSel,#cfgGuides,#cfgPendant .aid{transition:opacity .25s ease}
   .preview:not([data-view="detail"]) #cfgRuler,.preview:not([data-view="detail"]) #cfgSel,.preview:not([data-view="detail"]) #cfgPendant .aid,.preview.compact #cfgRuler{opacity:0;pointer-events:none}
   .preview:not([data-view="detail"]) #cfgPendant{pointer-events:none}
+  .preview[data-view="wrist"] #cfgPendant .engLayer{opacity:1}      /* klein im Foto: volle Tiefe, sonst zu blass */
   .preview .rul line{stroke:rgba(58,46,38,.5);stroke-width:1px;vector-effect:non-scaling-stroke;stroke-linecap:round}
   .preview .rlbl{font-family:var(--head);font-size:min(7.5px,calc(var(--upp,.5)*12px));fill:rgba(58,46,38,.78);letter-spacing:.08em;font-weight:500}
   .preview.onphoto .rul line{stroke:rgba(48,36,28,.55)}
@@ -210,7 +211,7 @@
   /* Rueckseite (Aufpreis) + Seiten-Umschalter in der Vorschau + Feinjustier-Pfeile (2026-11-23) */
   .stage-sides{position:absolute;top:14px;left:0;right:0;display:none;justify-content:center;z-index:2;pointer-events:none}
   body.two .stage-sides{display:flex}
-  .preview.compact .stage-sides{display:none}
+  .preview.compact .stage-sides{top:6px}
   .field > label.back-toggle{display:flex;align-items:center;gap:12px;font:400 .88rem var(--body);letter-spacing:0;text-transform:none;margin:0;color:var(--ink)}
   .back-toggle{display:flex;align-items:center;gap:12px;border:1px solid var(--line2);background:#fff;padding:13px 14px;border-radius:2px;cursor:pointer;transition:border-color .15s,background .15s}
   .back-toggle:hover{border-color:var(--ink)}
@@ -249,7 +250,8 @@
     .controls .lead{margin-bottom:20px}
     .line-input,.txt{font-size:16px}          /* iOS zoomt sonst beim Fokus */
     body.typing .preview{height:30vh;height:30svh;min-height:190px}
-    body.typing .stage-foot,body.typing .stage-top{opacity:0;pointer-events:none}
+    body.typing .stage-top{opacity:0;pointer-events:none}      /* Ansicht-Schalter bleibt beim Tippen sichtbar (Bence 2026-12-24) */
+    .preview.compact .stage-foot{bottom:6px}
     .stage-foot,.stage-top{transition:opacity .2s}
     .fonts{gap:5px}
     .font-chip b{font-size:1.2rem}
@@ -325,7 +327,7 @@
       <div class="seg" id="viewSeg" hidden role="tablist" aria-label="Ansicht">
         <button type="button" class="on" data-view="detail">Detail</button>
         <button type="button" data-view="overview">Gesamtansicht</button>
-        <button type="button" data-view="wrist" id="wristBtn" hidden>Am Handgelenk</button>
+        <button type="button" data-view="wrist" id="wristBtn" hidden>Getragen</button>
       </div>
       <span class="dim-caption" id="dimCaption"></span>
       <span class="dim-caption clip-note" id="clipNote" hidden>Was über den Rand ragt, wird nicht graviert</span>
@@ -536,6 +538,7 @@
 
 <script src="privat-icons.js?v=2"></script>
 <script src="privat-konturen.js?v=3"></script>
+<script src="privat-getragen.js?v=1"></script>
 <script>
 /* ---- Schluesselanhaenger: Masse in mm. NUR HIER anpassen – Kontur, Lineal, Gravurflaeche und Foto-Massstab rechnen daraus. ---- */
 const KATZE_MM={w:29, h:28};                  // Katzenkopf: Breite x Hoehe bis zu den Ohrspitzen (ohne Oese)
@@ -988,15 +991,21 @@ const SCENES={
   ovalkette:        {src:'images/shop/kette-oval-editor.jpg?v=2', size:1200,x:613.5,y:699,w:108.5,mm:12,sy:1.08,rot:0,stage:'#e2d3bf'},  // 3x hochskaliert (Real-ESRGAN), Koordinaten bleiben in 1200er-Einheiten
   doktorhutkette:   {src:'images/shop/kette-doktorhut-editor.jpg?v=2',size:1100,h:900,x:562.82,y:503.39,w:288.79,mm:25,sy:1,rot:0,stage:'#fdfdfc',light:true},  // frontales Foto (weiss), 2x hochskaliert, links/rechts/unten +200 px (Bence 12-14)
   fischgratarmband: {src:'images/shop/armband-fischgrat-editor.jpg?v=2',size:1200,x:529.4,y:749.2,w:200,mm:21,sy:1.092,rot:-14.16,stage:'#d6ad7f'},  // 3x hochskaliert (Real-ESRGAN), Koordinaten bleiben in 1200er-Einheiten
-  muenzkette:       {src:'images/shop/kette-muenze-rund-editor.jpg',size:1200,x:529.12,y:803.47,w:164.58,mm:30,sy:.9885,rot:-22.83,sq:1.1119,stage:'#e3c6a3'},
-  wrist:    {src:'images/shop/herz-armband-handgelenk-beige.jpg',size:1000,x:497,y:540,w:140,mm:19.5,sy:1,rot:0,stage:'#d8b79c',
-             eng:`rotate(24 ${CFG_CX} ${CFG_CY})`, maxW:470}
+  muenzkette:       {src:'images/shop/kette-muenze-rund-editor.jpg',size:1200,x:529.12,y:803.47,w:164.58,mm:30,sy:.9885,rot:-22.83,sq:1.1119,stage:'#e3c6a3'}
 };
 ['pfotenkette','herzstabkette','doktorhutkette'].forEach(k=>{ SCENES[k+'_back']=Object.assign({},SCENES[k],{flip:true}); });
+/* Tragefotos (view.mode 'wrist'): <shape>_worn aus privat-getragen.js. m = Lage des Schmucks im Foto (affin: Drehung, Neigung, Perspektive),
+   liegt nur auf der Gravur-Ebene (eng) – das Foto selbst bleibt, wie es ist. Gespiegelte Rueckseiten: Foto + m spiegeln. */
+Object.entries(window.WL_GETRAGEN||{}).forEach(([k,v])=>{
+  const eng=(a,b,c,d)=>`translate(${CFG_CX} ${CFG_CY}) matrix(${a} ${b} ${c} ${d} 0 0) translate(${-CFG_CX} ${-CFG_CY})`, m=v.m;
+  SCENES[k+'_worn']=Object.assign({},v,{eng:eng(...m), ovc:[v.x,v.y]});
+  if(SCENES[k+'_back'] && SCENES[k+'_back'].flip) SCENES[k+'_back_worn']=Object.assign({},SCENES[k+'_worn'],{flip:true, eng:eng(m[0],-m[1],-m[2],m[3])});
+});
 const PHOTO_BG=SCENES;
 const view={mode:'detail', vb:null, raf:0, bgKey:'', fitKey:''};
 const photoBgKey=()=>state.bracelet ? 'bracelet' : ((state.shape==='medaillon' || isKey(state.shape) || isCoin(state.shape)) ? state.shape : null);
-const sceneKey=()=>{ const k=photoBgKey(); if(k && topView()) return null; if(k && sides.on && sides.cur==='back' && SCENES[k+'_back']) return k+'_back'; return (k==='bracelet' && view.mode==='wrist') ? 'wrist' : k; };
+const sceneKey=()=>{ const k=photoBgKey(); if(k && topView()) return null; const s=k && sides.on && sides.cur==='back' && SCENES[k+'_back'] ? k+'_back' : k;
+  return view.mode==='wrist' ? (SCENES[s+'_worn'] ? s+'_worn' : k+'_worn') : s; };
 const sceneScale=b=>b.mm*CFG_MM/b.w;
 function sceneImage(k){
   const b=SCENES[k], sc=sceneScale(b);
@@ -1043,12 +1052,12 @@ function viewTarget(){
   const compact=H<290, mobile=isMobile(), seg=!!photoBgKey();
   stageEl.classList.toggle('compact',compact);
   /* Vorder-/Rueckseite-Umschalter oben: Platz freihalten, damit er nie ueber der Gravur liegt */
-  const padT=compact?4:(mobile?12:30)+(sides.on?44:0), padB=compact?4:(mobile?(seg?46:10):(seg?104:72));
+  const padT=compact?(sides.on?42:4):(mobile?12:30)+(sides.on?44:0), padB=compact?(seg?42:4):(mobile?(seg?46:10):(seg?104:72));
   const s=SHAPES[state.shape], hw=s.w/2*CFG_MM, hh=s.h/2*CFG_MM;
   const vr=!state.bracelet;                                     // senkrechtes Lineal links
   let x0=CFG_CX-hw-(compact?10:(vr?48:20)), x1=CFG_CX+hw+(compact?10:20);
   let y0=CFG_CY-hh-(compact?6:16), y1=CFG_CY+hh+(compact?6:46);
-  if(compact && state.bracelet){ y0+=6; y1-=22; }
+  if(compact && state.bracelet){ y0+=6; y1-=6; }
   const sc=Math.min(W/(x1-x0), (H-padT-padB)/(y1-y0));
   let v={w:W/sc, h:H/sc};
   v.x=(x0+x1)/2-v.w/2;
@@ -1075,7 +1084,8 @@ function fitView(animate){
 function applyScene(){
   const pk=photoBgKey();
   if(!pk && view.mode!=='detail') view.mode='detail';
-  if(view.mode==='wrist' && pk!=='bracelet') view.mode='detail';
+  const worn=pk && SCENES[pk+'_worn'];
+  if(view.mode==='wrist' && !worn) view.mode='detail';
   const k=sceneKey(), b=k && SCENES[k];
   if(view.bgKey!==(k||'')){ view.bgKey=k||''; $('cfgBg').innerHTML = k ? sceneImage(k) : ''; }
   if(b && b.eng) $('cfgPendant').setAttribute('transform',b.eng); else $('cfgPendant').removeAttribute('transform');
@@ -1084,7 +1094,7 @@ function applyScene(){
   stageEl.classList.toggle('lightbg',!!(b && b.light));
   stageEl.dataset.view=view.mode;
   $('viewSeg').hidden=!pk;
-  $('wristBtn').hidden=pk!=='bracelet';
+  $('wristBtn').hidden=!worn; if(worn) $('wristBtn').textContent=worn.label;
   document.querySelectorAll('#viewSeg button').forEach(x=>x.classList.toggle('on', x.dataset.view===view.mode));
   $('dragHint').style.display = view.mode==='detail' ? '' : 'none';
 }
@@ -2065,7 +2075,9 @@ function endDrag(){
 }
 cfgSvgEl.addEventListener('pointerup',endDrag);
 cfgSvgEl.addEventListener('pointercancel',endDrag);
-document.querySelectorAll('#viewSeg button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+document.querySelectorAll('#viewSeg button').forEach(b=>b.addEventListener('click',()=>{
+  const a=document.activeElement; if(isMobile() && a && a.matches('.line-input,.txt')) a.blur();   // Tastatur zu, Vorschau wieder gross
+  setView(b.dataset.view); }));
 if(window.ResizeObserver) new ResizeObserver(()=>fitView(false)).observe(stageEl); else window.addEventListener('resize',()=>fitView(false));
 
 document.querySelectorAll('#lenChips .chip').forEach(c=>c.addEventListener('click',()=>{
@@ -2605,6 +2617,7 @@ function orderSVGEl(){
   c.querySelectorAll('.hit,.hit-outline,.photo-hit,.area-outline,.keepout,.deco,[fill^="url(#sheen"]').forEach(n=>n.remove());
   c.querySelectorAll('[filter]').forEach(n=>n.removeAttribute('filter'));
   bakeMapClip(c);
+  const pn=c.querySelector('#cfgPendant'); if(pn) pn.removeAttribute('transform');   // Tragefoto-Lage gehoert nie in die Gravurdatei
   c.querySelectorAll('.engPath').forEach(n=>{ n.setAttribute('fill','none'); n.setAttribute('stroke','none'); });
   c.querySelectorAll('[fill^="url(#metal"],[stroke^="url(#metal"],[stroke^="url(#rim"]').forEach(n=>{
     n.setAttribute('fill','none'); n.setAttribute('stroke','#ff0000'); n.setAttribute('stroke-width','1.6'); n.removeAttribute('stroke-opacity'); n.removeAttribute('vector-effect'); });
@@ -2612,7 +2625,7 @@ function orderSVGEl(){
   c.querySelectorAll('.shape-outline').forEach(n=>{ n.setAttribute('fill','none'); n.setAttribute('stroke','#ff0000'); n.setAttribute('stroke-width','1.6'); n.removeAttribute('class'); });
   c.querySelectorAll('text').forEach(n=>{ n.setAttribute('fill','#000000'); n.removeAttribute('opacity'); });
   c.querySelectorAll('.engLayer').forEach(n=>n.removeAttribute('opacity'));
-  c.removeAttribute('id'); c.removeAttribute('style'); c.removeAttribute('aria-label');
+  c.removeAttribute('id'); c.removeAttribute('style'); c.removeAttribute('aria-label'); c.removeAttribute('class');
   c.setAttribute('xmlns','http://www.w3.org/2000/svg'); c.setAttribute('xmlns:xlink','http://www.w3.org/1999/xlink');
   const sh=orderSheet();
   c.setAttribute('viewBox',`${sh.x} ${sh.y} ${sh.W} ${sh.W}`);
@@ -2631,10 +2644,16 @@ function orderPNG(svg,w=900,h=900){
     img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
   });
 }
+/* Gravurdatei immer aus der Detail-Ansicht erzeugen: Glyphen werden am Bildschirm-SVG gemessen, andere Ansichten (Zoom, Tragefoto) verschieben das leicht. */
+function inDetailView(fn){
+  const m=view.mode, vb=view.vb; if(m==='detail'){ cancelAnimationFrame(view.raf); fitView(false); return fn(); }
+  cancelAnimationFrame(view.raf); view.mode='detail'; renderPreviewOnly(); fitView(false);
+  try{ return fn(); } finally{ view.mode=m; renderPreviewOnly(); if(vb) fitView(false); }
+}
 async function collectOrder(){
   for(let i=0;i<3;i++){ try{ await loadGlyphFonts(); break; }catch(e){ await new Promise(ok=>setTimeout(ok,600)); } }
   await previewFontsReady();
-  const both=sides.on; overflowSeen=false; GF.missing=GF.clipFail=false; const svg=both ? orderSVGBoth() : orderSVG(), png=await orderPNG(svg, both?1800:900, 900);
+  const both=sides.on; overflowSeen=false; GF.missing=GF.clipFail=false; const svg=inDetailView(()=>both ? orderSVGBoth() : orderSVG()), png=await orderPNG(svg, both?1800:900, 900);
   const shapeParam=new URLSearchParams(location.search).get('shape')||state.shape;
   const details={};
   if(SHAPES[state.shape] && !state.bracelet && !isKey(state.shape) && !isCoin(state.shape) && state.shape!=='dogtag') details['Kettenlänge']=state.len+' cm';

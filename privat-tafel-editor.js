@@ -1015,7 +1015,8 @@
       st.px=50; st.crop=50; st.pz=ownFormatOK()?1:Math.max(.3,Math.min(q,1/q));
       syncPhotoUI(); return;
     }
-    if(!b || !p){ st.px=50; st.crop=32; st.pz=1; return; }
+    /* Normales Foto bis an alle Raender: Feld ganz fuellen (Gesicht meist oben) — sonst blieb rundum ein leerer Streifen. */
+    if(!b || !p || (!st.sketchCut && b.w>.97 && b.h>.97)){ st.px=50; st.crop=32; st.pz=1; syncPhotoUI(); return; }
     const rw=P(p.w), rh=P(p.h);
     const a=(st.sketchW&&st.sketchH)?st.sketchW/st.sketchH:rw/rh;
     let w0,h0;
@@ -1043,7 +1044,7 @@
     const r=makePhoto(photoImg);
     photoCanv=r.canvas;
     st.sketch=r.url; st.art=null;
-    st.sketchW=r.w; st.sketchH=r.h; st.sketchBox=r.box;
+    st.sketchW=r.w; st.sketchH=r.h; st.sketchBox=r.box; st.sketchCut=r.cut;
     if(isNew) autoFitPhoto();
     const small=Math.min(r.w,r.h)<900;
     const blurry=r.sharp<7;
@@ -1426,8 +1427,8 @@
     for(let n=el;n&&n.getAttribute;n=n.parentNode){
       const t=n.getAttribute('transform');
       if(t){
-        const ops=[]; const re=/(translate|scale)\(([^)]*)\)/g; let m;
-        while((m=re.exec(t))) ops.push([m[1],m[2].split(/[\s,]+/).map(Number)]);
+        const ops=[]; const re=/(translate|scale|rotate)\(([^)]*)\)/g; let m;
+        while((m=re.exec(t))) ops.push([m[1],m[2].trim().split(/[\s,]+/).map(Number)]);
         chain.push(ops);
       }
       if(n===root) break;
@@ -1438,6 +1439,10 @@
         for(let i=ops.length-1;i>=0;i--){   // im Attribut von rechts nach links
           const k=ops[i][0], a=ops[i][1];
           if(k==='scale'){ x*=a[0]; y*=(a.length>1?a[1]:a[0]); }
+          else if(k==='rotate'){               // Lorbeerblaetter! ohne das lagen sie in der Laserdatei flach
+            const t=a[0]*Math.PI/180, c=Math.cos(t), s=Math.sin(t), ox=a[1]||0, oy=a[2]||0, dx=x-ox, dy=y-oy;
+            x=ox+dx*c-dy*s; y=oy+dx*s+dy*c;
+          }
           else { x+=a[0]||0; y+=a[1]||0; }
         }
       return [x,y];
@@ -1956,6 +1961,60 @@
       .forEach(id=>{ html=html.split(id).join(id+'Hero'); });
     return html;
   }
+
+  /* ---------- Ansicht "Auf dem Foto": dieselbe Gravur perspektivisch auf dem echten Tafel-Foto ----------
+     Ecken der sichtbaren Platte im Foto (px von 1000, gerade Kanten verlaengert); unten stecken ca. 6 mm im Standfuss. */
+  const FOTO={src:'images/shop/erinnerungstafel-ansicht.jpg?v=1',q:[[211,82],[830,80],[772,798],[264,830]],hmm:174,cx:518,cy:462};
+  const fotoOn=()=>!$('tafPhotoView').hidden;
+  /* Einheitsquadrat (Tafel 130 x hmm) -> Foto-Pixel, echte Perspektive */
+  const hom=(()=>{
+    const [[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=FOTO.q, dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3, dy1=y1-y2,dy2=y3-y2,dy3=y0-y1+y2-y3, D=dx1*dy2-dx2*dy1;
+    const g=(dx3*dy2-dx2*dy3)/D, k=(dx1*dy3-dx3*dy1)/D;
+    return (u,v)=>{ const w=g*u+k*v+1; return [((x1-x0+g*x1)*u+(x3-x0+k*x3)*v+x0)/w, ((y1-y0+g*y1)*u+(y3-y0+k*y3)*v+y0)/w]; };
+  })();
+  let fotoImg=null, fotoSeq=0;
+  const loadImg=u=>new Promise((ok,bad)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>bad(new Error('Bild')); i.src=u; });
+  /* Alles auf EINE Zeichenflaeche: Foto, darauf die Gravur (gleiche Umrisse wie in der Bestell-Vorschau) in schmalen Streifen
+     perspektivisch gelegt. Kein CSS-3D: das sieht in jedem Browser gleich aus. */
+  async function paintFoto(){
+    if(!fotoOn()) return;
+    const seq=++fotoSeq;
+    try{ await ensureExportFonts(); }catch(_){}
+    try{
+      fotoImg=fotoImg||await loadImg(FOTO.src);
+      const d=new DOMParser().parseFromString(exportSVG(true),'image/svg+xml').documentElement;
+      d.querySelector('#Kontur')?.remove();            // nur die Gravur — das Metall kommt vom Foto
+      const SW=1040, SH=Math.round(SW*REAL.h/REAL.w); d.setAttribute('width',SW); d.setAttribute('height',SH);
+      const im=await loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(d)));
+      if(im.decode) await im.decode().catch(()=>{});
+      const src=document.createElement('canvas'); src.width=SW; src.height=SH; src.getContext('2d').drawImage(im,0,0,SW,SH);
+      if(seq!==fotoSeq || !fotoOn()) return;
+      const box=$('tafPhotoView'), W=box.clientWidth, H=box.clientHeight, r=Math.min(3,window.devicePixelRatio||1), sc=Math.max(W,H)/1000;
+      const tx=Math.min(0,Math.max(W-1000*sc, W/2-FOTO.cx*sc)), ty=Math.min(0,Math.max(H-1000*sc, H/2-FOTO.cy*sc-8));
+      const cv=$('tafFotoCanvas'), x=cv.getContext('2d'); cv.width=Math.round(W*r); cv.height=Math.round(H*r); x.imageSmoothingQuality='high';
+      x.setTransform(sc*r,0,0,sc*r,tx*r,ty*r); x.drawImage(fotoImg,0,0,1000,1000);
+      const lay=document.createElement('canvas'); lay.width=cv.width; lay.height=cv.height;
+      const y=lay.getContext('2d'); y.imageSmoothingQuality='high'; y.setTransform(x.getTransform());
+      const N=116, sh=SH*FOTO.hmm/REAL.h/N, M=2, base=y.getTransform();     // M x N Felder, je Feld affin
+      for(let i=0;i<N;i++) for(let j=0;j<M;j++){
+        const p=hom(j/M,i/N), q=hom((j+1)/M,i/N), l=hom(j/M,(i+1)/N), w=SW/M;
+        y.setTransform(base); y.transform((q[0]-p[0])/w,(q[1]-p[1])/w,(l[0]-p[0])/sh,(l[1]-p[1])/sh,p[0],p[1]);
+        const ow=j<M-1?1.5:0, oh=i<N-1?1.5:0;               // kleine Ueberlappung gegen Haarlinien
+        y.drawImage(src,j*w,i*sh,w+ow,sh+oh,0,0,w+ow,sh+oh);
+      }
+      x.setTransform(1,0,0,1,0,0); x.globalAlpha=.9; x.drawImage(lay,0,0); x.globalAlpha=1;
+    }catch(e){ console.error('Foto-Ansicht',e); }
+  }
+  $('tafViewSeg').addEventListener('click',e=>{
+    const b=e.target.closest('[data-view]'); if(!b) return;
+    const on=b.dataset.view==='foto', a=document.activeElement;
+    if(a && a.matches('input,textarea') && matchMedia('(max-width:820px)').matches) a.blur();
+    $('tafViewSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+    $('tafPhotoView').hidden=!on; $('tafPreview').classList.toggle('foto',on); paintFoto();
+  });
+  {let q=0; const later=()=>{ if(!fotoOn()) return; clearTimeout(q); q=setTimeout(paintFoto,120); };
+   new MutationObserver(later).observe($('tafSvg'),{childList:true,subtree:true,attributes:true});
+   new ResizeObserver(later).observe($('tafPreview'));}
 
   renderPresets(); renderMs(); syncFields(); bind(); render(); paintHero();
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ render(); paintHero(); });

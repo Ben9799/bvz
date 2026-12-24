@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Erinnerungstafel gestalten | Wolf Lasermark</title>
 <link href="fonts/web/css-6b425c17.css" rel="stylesheet">
-<link rel="stylesheet" href="privat-tafel-editor.css?v=20261224">
+<link rel="stylesheet" href="privat-tafel-editor.css?v=20261224d">
 </head>
 <body>
 <!-- Erinnerungstafel-Editor (uebernommen aus privat-gravur.html, 2026-11-16). Laeuft im Shop
@@ -15,7 +15,7 @@
   <h1>Erinnerungstafel gestalten</h1>
   <p class="lead">Wähle eine Vorlage und trag eure Worte ein, oder lade unter „Eigene Idee“ deinen eigenen Entwurf hoch. Der Maßstab zeigt die echte Größe in Millimetern.</p>
     <div class="config" id="paneTafel">
-      <div class="config-preview">
+      <div class="config-preview" id="tafPreview">
         <span class="preview-tag">Vorschau · Maßstab in mm</span>
         <svg id="tafSvg" viewBox="28 -2 292 304" aria-label="Live-Vorschau der gravierten Erinnerungstafel">
           <defs>
@@ -46,6 +46,8 @@
           </g>
           <g id="tafStand"></g>
         </svg>
+        <div class="taf-photo" id="tafPhotoView" hidden><canvas id="tafFotoCanvas" role="img" aria-label="Deine Gravur auf dem Foto der Erinnerungstafel"></canvas></div>
+        <div class="taf-seg" id="tafViewSeg" role="tablist" aria-label="Ansicht"><button type="button" class="on" data-view="plan">Vorschau</button><button type="button" data-view="foto">Auf dem Foto</button></div>
         <span class="dim-caption" id="tafDimCaption"></span>
         <span class="drag-hint">Foto direkt in der Vorschau verschieben</span>
       </div>
@@ -165,6 +167,6 @@
       </div>
     </div>
 </main>
-<script src="privat-tafel-editor.js?v=20261224b"></script>
+<script src="privat-tafel-editor.js?v=20261224d"></script>
 </body>
 </html>
