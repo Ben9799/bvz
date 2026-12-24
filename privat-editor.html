@@ -991,7 +991,7 @@ const SCENES={
   ovalkette:        {src:'images/shop/kette-oval-editor.jpg?v=2', size:1200,x:613.5,y:699,w:108.5,mm:12,sy:1.08,rot:0,stage:'#e2d3bf'},  // 3x hochskaliert (Real-ESRGAN), Koordinaten bleiben in 1200er-Einheiten
   doktorhutkette:   {src:'images/shop/kette-doktorhut-editor.jpg?v=2',size:1100,h:900,x:562.82,y:503.39,w:288.79,mm:25,sy:1,rot:0,stage:'#fdfdfc',light:true},  // frontales Foto (weiss), 2x hochskaliert, links/rechts/unten +200 px (Bence 12-14)
   fischgratarmband: {src:'images/shop/armband-fischgrat-editor.jpg?v=2',size:1200,x:529.4,y:749.2,w:200,mm:21,sy:1.092,rot:-14.16,stage:'#d6ad7f'},  // 3x hochskaliert (Real-ESRGAN), Koordinaten bleiben in 1200er-Einheiten
-  muenzkette:       {src:'images/shop/kette-muenze-rund-editor.jpg',size:1200,x:529.12,y:803.47,w:164.58,mm:30,sy:.9885,rot:-22.83,sq:1.1119,stage:'#e3c6a3'}
+  muenzkette:       {src:'images/shop/kette-muenze-rund-editor.jpg?v=2',size:1200,x:529.12,y:803.47,w:164.58,mm:30,sy:.9885,rot:-22.83,sq:1.1119,stage:'#e3c6a3'}  // 3x hochskaliert (Real-ESRGAN), Koordinaten bleiben in 1200er-Einheiten
 };
 ['pfotenkette','herzstabkette','doktorhutkette'].forEach(k=>{ SCENES[k+'_back']=Object.assign({},SCENES[k],{flip:true}); });
 /* Tragefotos (view.mode 'wrist'): <shape>_worn aus privat-getragen.js. m = Lage des Schmucks im Foto (affin: Drehung, Neigung, Perspektive),
