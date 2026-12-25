@@ -8,3 +8,4 @@ node_modules
 *.md
 CNAME
 _worker.js
+geschenke/entwurf-*
