@@ -537,7 +537,7 @@
 </div>
 
 <script src="privat-icons.js?v=2"></script>
-<script src="privat-konturen.js?v=3"></script>
+<script src="privat-konturen.js?v=4"></script>
 <script src="privat-getragen.js?v=7"></script>
 <script>
 /* ---- Schluesselanhaenger: Masse in mm. NUR HIER anpassen – Kontur, Lineal, Gravurflaeche und Foto-Massstab rechnen daraus. ---- */
@@ -562,7 +562,8 @@ const KEYS={
          keep:{x:0, y:-6.55*KATZE_MM.h/26.5, w:4.8, h:4.8, r:2.4},      // Loch Ø ca. 3,3 mm + 0,75 mm Rand
          title:'Katzenmarke gestalten', lines:[{text:'Luna', y:0}]},
   lederanhaenger:{w:LEDER_MM.w, h:LEDER_MM.h, rx:LEDER_MM.rx, ry:LEDER_MM.ry, inset:.8, textY:3, maxW:LEDER_MM.w-6, maxH:8,
-         keep:{x:0, y:-LEDER_MM.h/2+3.08, w:15, h:7.33, r:1.1},           // Lederschlaufe liegt oben auf der Platte
+         keep:{x:0, y:-21.8, w:30, h:8.4, r:.1},           // Lederschlaufe: gerader Abschluss 1 mm unter dem Leder, sonst verbrennt es der Laser (Bence 12-25)
+         photoBox:{y0:-17.6, y1:25},                       // Foto fuellt die Gravurflaeche bis zur Unterkante
          title:'Schlüsselanhänger gestalten',
          lines:[{text:'Fahr vorsichtig', y:-10.5, w:LEDER_MM.w-6, h:4.2},{text:'Papa', y:0, w:LEDER_MM.w-6, h:9},{text:'Wir lieben dich', y:10.5, w:LEDER_MM.w-6, h:4.2}]},
   /* Pfoten-Ausschnitt: vorne links unten, hinten rechts unten -> Sperrzone auf beiden Seiten, dann passt sie immer */
@@ -618,6 +619,7 @@ const CLIP_INSET=.1;
 Object.entries(window.WL_KONTUREN||{}).forEach(([k,v])=>{ const o=KEYS[k]; if(!o) return;
   if(v.face){ o.d=v.face; o.d0={w:o.w,h:o.h}; }
   if(v.cuts) o.cuts=v.cuts;
+  if(v.area) o.area=v.area;       // Gravurflaeche kleiner als die Platte (Leder)
   if(v.noGo) o.noGo=v.noGo; });   // Pfote: nur der grosse Ballen ist gravierbar, die 4 Zehen nicht (Bence 12-24)
 /* Rueckseite: asymmetrische Stuecke sind von hinten gespiegelt (Foto, Kontur, Ausschnitte) */
 const MIRROR_SHAPES=['pfotenkette','herzstabkette','doktorhutkette','knochen'];
@@ -760,7 +762,10 @@ function keyD(shape,cx,cy,MM,inset=0){
   return rrD(cx,cy,(k.w-2*inset)*MM,(k.h-2*inset)*MM,Math.max(.5,k.rx-inset)*MM,Math.max(.5,k.ry-inset)*MM);
 }
 /* erlaubte Gravurflaeche: area (falls definiert) sonst die nach innen versetzte Kontur */
-function keyAreaD(shape,cx,cy,MM,inset=CLIP_INSET){ return keyD(shape,cx,cy,MM,inset); }
+function keyAreaD(shape,cx,cy,MM,inset=CLIP_INSET){
+  const k=KEYS[shape]; if(!k.area) return keyD(shape,cx,cy,MM,inset);
+  const f=1-2*inset/k.w; return scaleD(k.area, mirrorX()*f*MM, f*MM, cx, cy);
+}
 /* cuts = Ausschnitte im Anhaenger (mm ab Mitte): Gravur darf darueber, wird dort aber ausgeblendet (clipPath) */
 /* noGo = Bereich, der weder graviert noch als Ziel fuer eine Zeile erlaubt ist (z. B. zu schmaler Rand) */
 function keyCutD(shape,cx,cy,MM){ const k=KEYS[shape]||{cuts:((window.WL_KONTUREN||{})[shape]||{}).cuts}; return ['cuts','noGo'].map(f=>k[f] ? ' '+scaleD(k[f],mirrorX()*MM,MM,cx,cy) : '').join(''); }
@@ -830,11 +835,11 @@ function overlayOutlines(shape,cx,cy,MM){
 function getPhotoDisplayMetrics(MM){
   if(!state.photo || !state.photoWidth || !state.photoHeight) return null;
   const k=KEYS[state.shape];
-  const ins=k ? (k.photoFull ? 0 : k.inset) : 0;
-  const frameR=(k ? k.w/2-ins : rf().safeR)*MM, frameH=(k ? k.h/2-ins : rf().safeR)*MM, diameter=frameR*2;
+  const ins=k ? (k.photoFull || k.photoBox ? 0 : k.inset) : 0, pb=k && k.photoBox;
+  const frameR=(k ? k.w/2-ins : rf().safeR)*MM, frameH=(pb ? (pb.y1-pb.y0)/2 : k ? k.h/2-ins : rf().safeR)*MM, diameter=frameR*2;
   const cover=Math.max(diameter/state.photoWidth, frameH*2/state.photoHeight);
   const scale=cover*(state.photoScale||1);
-  return {frameR, frameH, diameter, width:state.photoWidth*scale, height:state.photoHeight*scale};
+  return {frameR, frameH, diameter, midY:pb ? (pb.y0+pb.y1)/2*MM : 0, width:state.photoWidth*scale, height:state.photoHeight*scale};
 }
 function clampPhotoOffset(MM, offXmm=state.photoOffX||0, offYmm=state.photoOffY||0){
   const m=getPhotoDisplayMetrics(MM);
@@ -900,7 +905,7 @@ function keyBody(shape,cx,cy,MM,photo){
     const imgW=m ? m.width : k.w*MM, imgH=m ? m.height : k.h*MM;
     s+=keyClip(id,shape,cx,cy,MM,true)
       +`<g class="photoGroup" data-cx="${cx}" data-cy="${cy}">`
-      +`<image class="photo-img" href="${photo}" x="${cx-imgW/2+cl.x*MM}" y="${cy-imgH/2+cl.y*MM}" width="${imgW}" height="${imgH}" preserveAspectRatio="none" clip-path="url(#${id})" filter="url(#photoeng)" opacity=".92"/>`
+      +`<image class="photo-img" href="${photo}" x="${cx-imgW/2+cl.x*MM}" y="${cy+(m ? m.midY : 0)-imgH/2+cl.y*MM}" width="${imgW}" height="${imgH}" preserveAspectRatio="none" clip-path="url(#${id})" filter="url(#photoeng)" opacity=".92"/>`
       +`<path class="photo-hit" d="${keyD(shape,cx,cy,MM)}"/>`
       +`</g>`;
   }
@@ -969,7 +974,7 @@ const SCENES={
   katze:         {src:'images/shop/schluesselanhaenger-katze-editor.jpg?v=2',size:1254,x:603.3,y:623.5,w:694,mm:KATZE_MM.w,sy:+((28/26.5)/(29/30)).toFixed(4),rot:2,stage:'#dfb089'},
   knochen:     {src:'images/shop/hundemarke-knochen-satin-editor.jpg',     size:2000,h:1700,x:1000,y:900,w:840,mm:40,sy:1,rot:0,stage:'#deb492'},
   knochen_back:{src:'images/shop/hundemarke-knochen-satin-editor-back.jpg',size:2000,h:1700,x:1000,y:900,w:840,mm:40,sy:1,rot:0,stage:'#deb492'},   // Rueckseite: Pfote rechts
-  lederanhaenger:{src:'images/shop/schluesselanhaenger-leder-editor.jpg?v=2',size:1894,h:1504,x:946.5,y:859,w:330,mm:LEDER_MM.w,sy:+((50/28)/(43/25)).toFixed(4),rot:0,stage:'#e0b28e',ovc:[947,690],maxW:790},
+  lederanhaenger:{src:'images/shop/schluesselanhaenger-leder-editor.jpg?v=2',size:1894,h:1504,x:947.5,y:861,w:329,mm:LEDER_MM.w,sy:+((50/591)/(28/329)).toFixed(4),rot:0,stage:'#e0b28e',ovc:[947,690],maxW:790},
   /* Runde Plaettchen: Gesichtsflaeche als Ellipse vermessen (Mitte x/y, w = waagrechter Durchmesser in px). Kette: Scheibe von der Seite
      fotografiert (senkrecht 401 px, waagrecht 372 px) -> sq = Stauchung entlang der Foto-Senkrechten VOR dem Drehen; rot = Loch nach oben drehen.
      Armband: Flaeche 207 x 204 px (sy), Oesen-Achse um 2,4 Grad schraeg.
