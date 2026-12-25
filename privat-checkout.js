@@ -165,6 +165,7 @@ const HTML=`
         <div class="co-fld full"><label for="coNote">Anmerkung (optional)</label><textarea id="coNote" rows="2"></textarea></div>
       </div>
     </div>
+    <a href="images/gewaehrleistung-eu-de.svg" target="_blank" rel="noopener"><img id="coGwl" src="images/gewaehrleistung-eu-de.svg" width="595" height="842" alt="EU-Mitteilung: Mindestens zwei Jahre gesetzliche Gewährleistung der Vertragsmäßigkeit für Waren, die in der Europäischen Union verkauft werden. Weitere Informationen: europa.eu/youreurope/garantien" style="display:block;width:100%;max-width:420px;height:auto;margin:6px auto 16px;border:1px solid #ddd"></a>
     <div class="co-sumrow"><span id="coSumLbl">Zwischensumme</span><span id="coSub"></span></div>
     <div class="co-sumrow disc" id="coDiscRow" hidden><span id="coDiscLbl"></span><span id="coDisc"></span></div>
     <div class="co-sumrow"><span>Versand (Deutschland)</span><span>kostenlos</span></div>
