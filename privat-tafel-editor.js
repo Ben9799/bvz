@@ -552,7 +552,7 @@
 
     $('tafEng').innerHTML=engravingMarkup();
     shrinkToFit();
-    $('tafDimCaption').textContent=`${REAL.w} × ${REAL.h} mm · ${String(REAL.thick).replace('.',',')} mm Edelstahl, geschliffen`;
+    $('tafDimCaption').textContent=`${REAL.w} × ${REAL.h} mm · ${String(REAL.thick).replace('.',',')} mm Edelstahl, geschliffen · mit Standfuß`;
   }
 
   /* ---------- Foto -> Linienzeichnung (Dodge-Verfahren, komplett lokal) ---------- */

@@ -344,7 +344,7 @@ const ICONS={
 const HERREN_FOTO=/(kette-medaillon-getragen-[34]|kette-doktorhut-getragen-2|kette-stab-getragen-\d|armband-stab-getragen-\d|kette-dogtag-getragen-\d)\.jpg$/;
 const fotoFuer=u=>!/getragen/.test(u)?'':HERREN_FOTO.test(u)?'herren':'damen';
 const PRODUCTS=[
-  {k:'tafel',img:'images/shop/erinnerungstafel-hochzeitstag.jpg',img2:['images/shop/erinnerungstafel-leer.jpg','images/shop/erinnerungstafel-seite.jpg','images/shop/erinnerungstafel-standfuss.jpg'],name:'Erinnerungstafel',sub:'Edelstahl, 130 × 180 mm, mit Standfuß, nach Vorlage oder eigener Idee',badge:'Neu',price:'ab 69,00 €',ed:'tafel',cat:'tafel'},
+  {k:'tafel',img:'images/shop/erinnerungstafel-hochzeitstag.jpg',img2:['images/shop/erinnerungstafel-leer.jpg','images/shop/erinnerungstafel-seite.jpg','images/shop/erinnerungstafel-standfuss.jpg'],name:'Erinnerungstafel',sub:'<b>Standfuß inklusive</b><br>Edelstahl, 130 × 180 mm, nach Vorlage oder eigener Idee',badge:'Neu',price:'ab 69,00 €',ed:'tafel',cat:'tafel'},
   {k:'herz',img:'images/shop/herz-armband-beige.jpg',img2:['images/shop/herz-armband-getragen-1.jpg','images/shop/herz-armband-getragen-2.jpg'],name:'Herz-Armband',sub:'Edelstahl, Schlangenkette mit Herz, 17 + 5 cm',badge:'Neu',price:'24,99 €',ed:'herzarmband',cat:'schmuck',fuer:['damen']},
   {k:'kette',img:'images/shop/kette-medaillon-rund.jpg',img2:['images/shop/kette-medaillon-getragen-1.jpg','images/shop/kette-medaillon-getragen-2.jpg','images/shop/kette-medaillon-getragen-3.jpg','images/shop/kette-medaillon-getragen-4.jpg','images/shop/kette-medaillon-rund-2.jpg'],name:'Kette mit drehbarem Anhänger',sub:'Edelstahl, Ø 25 mm, drehbare Scheibe – beidseitig gravierbar',badge:'Neu',price:'ab 24,99 €',ed:'medaillon',cat:'schmuck',fuer:['damen','herren']},
   {k:'anhaenger',img:'images/shop/schluesselanhaenger-leder.jpg',name:'Schlüsselanhänger mit Lederschlaufe',sub:'Edelstahl gebürstet, 50 × 28 mm – Platz für mehrere Zeilen',badge:'Neu',ed:'lederanhaenger',cat:'schmuck',fuer:['damen','herren']},
@@ -620,7 +620,7 @@ function orderFromEditor(d){
   /* Aufpreise rechnet der Shop (nicht der Editor) aus dem Inhalt der Seiten */
   const s=d.seiten||{front:d.mitKarte?'karte':d.mitFoto?'foto':'text', back:d.rueckseite?'text':'leer'};
   const back=s.back&&s.back!=='leer', unit=+(cfg.price+(s.front==='foto'&&cfg.foto?cfg.foto:sideExtra(s.front,false))+(back&&!(s.back==='text'&&FREE_BACK.includes(k))?sideExtra(s.back,true):0)).toFixed(2);
-  checkout({key:k, produkt:prod.name||d.title, form:d.title, variante:k==='tafel'?'130 × 180 mm':(back?'mit Rückseitengravur':''), material:cfg.mat, schmuck:cfg.schmuck,
+  checkout({key:k, produkt:prod.name||d.title, form:d.title, variante:k==='tafel'?'130 × 180 mm, mit Standfuß':(back?'mit Rückseitengravur':''), material:cfg.mat, schmuck:cfg.schmuck,
     unit, img:prod.img||'', gravurText:d.gravurText, details:d.details||{}, kettenlaenge:(d.details||{})['Kettenlänge']||'–',
     designDaten:d.designDaten, svg:d.svg, png:d.png, foto:d.foto||'', mitFoto:!!d.mitFoto, mitKarte:!!d.mitKarte, karteOrt:d.karteOrt||''});
 }
