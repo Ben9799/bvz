@@ -499,8 +499,8 @@ document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',
   e.preventDefault();t?t.scrollIntoView({behavior:RM?'auto':'smooth'}):scrollTo({top:0,behavior:RM?'auto':'smooth'});}));
 const FALLBACK=['herz-armband-handgelenk-beige','kette-medaillon-rund','schluesselanhaenger-leder','kette-stab','herz-armband-beige','kette-rund-anhaenger','armband-stab-herz','kette-pfote','schluesselanhaenger-katze','kette-muenze-rund','armband-rund-plaettchen','kette-stab-herz','erinnerungstafel-edelstahl','kette-herz','kette-doktorhut','armband-stab']
   .map(n=>({src:'images/privat-mosaik/'+n+'.webp',alt:''}));
-const WHO=[['Für Damen','cat=schmuck&fuer=damen','herz-armband-handgelenk-beige'],['Für Herren','cat=schmuck&fuer=herren','kette-dogtag-getragen'],
-  ['Für Tiere','cat=tiere','schluesselanhaenger-katze'],['Erinnerungstafel','cat=tafel','erinnerungstafel-hochzeitstag']];
+const WHO=[['Für Damen','cat=schmuck&fuer=damen','finder-herz-anna'],['Für Herren','cat=schmuck&fuer=herren','finder-dogtag-max'],
+  ['Für Tiere','cat=tiere','finder-katze-mia'],['Erinnerungstafel','cat=tafel','erinnerungstafel-hochzeitstag']];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 $('whoGrid').innerHTML=WHO.map(([l,k,img],i)=>`<a class="tile rv" style="--i:${i%4}" href="privat-shop-ducett.html?${esc(k)}#produkte"><img src="images/privat-mosaik/${img}.webp" alt="" loading="lazy" decoding="async" width="560" height="560"><span>${esc(l)}<i>→</i></span></a>`).join('');
