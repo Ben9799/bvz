@@ -41,3 +41,4 @@ th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:
 footer{background:var(--cream);font-size:.84rem;padding:30px 0;margin-top:30px}footer p{margin:14px 0;color:#444}
 .fl{display:flex;flex-wrap:wrap;gap:10px 20px}
 @media(min-width:800px){.pd{grid-template-columns:1.05fr 1fr;gap:48px}.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.adv{grid-template-columns:1fr 1fr}}
+.cmp td:last-child{white-space:nowrap}
