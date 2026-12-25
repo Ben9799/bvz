@@ -1,6 +1,6 @@
 # Wolf Lasermark
 
-> Wolf Lasermark ist ein B2B-Dienstleister für industrielle Laserkennzeichnung und Lasergravur auf Metall aus Bruckmühl (Bayern, Region Rosenheim, DACH-weiter Versand). Spezialisiert auf dauerhafte, rückverfolgbare Kennzeichnung: Seriennummern, DataMatrix- und QR-Codes, Typenschilder und Logos auf Edelstahl und Aluminium – graviert auf einem 100 W Faserlaser mit ±0,01 mm Präzision. Keine Mindestmenge (auch Einzelstücke und Kleinserien). Kostenlose Probegravur zum risikofreien Test.
+> Wolf Lasermark ist ein B2B-Dienstleister für industrielle Laserkennzeichnung und Lasergravur auf Metall aus Bruckmühl (Bayern, Region Rosenheim, DACH-weiter Versand). Spezialisiert auf dauerhafte, rückverfolgbare Kennzeichnung: Seriennummern, DataMatrix- und QR-Codes, Typenschilder und Logos auf Edelstahl und Aluminium – graviert auf einem 100 W Faserlaser mit ±0,01 mm Präzision. Keine Mindestmenge (auch Einzelstücke und Kleinserien). Kostenlose Probegravur zum risikofreien Test. Für Privatkunden betreibt Wolf Lasermark einen Online-Shop für personalisierte Geschenke mit Gravur: Ketten, Armbänder, Schlüsselanhänger, Hunde- und Katzenmarken sowie Erinnerungstafeln aus Edelstahl, ab 12,99 € inklusive Gravur und Versand innerhalb Deutschlands.
 
 ## Unternehmen
 - Name: Wolf Lasermark
@@ -18,6 +18,40 @@
 - [QR-Code & DataMatrix auf Metall](https://wolf-lasermark.de/qr-code-datamatrix-metall.html): maschinenlesbare Codes für Rückverfolgbarkeit, GS1, UDI und Industrie 4.0, auch Einzelstücke.
 - [Barcode auf Metall](https://wolf-lasermark.de/barcode-auf-metall.html): dauerhafte, maschinenlesbare 1D-Codes (Code 128/39, EAN) für Lager, Produktion und Rückverfolgbarkeit.
 - [Laser-Testservice](https://wolf-lasermark.de/laser-testservice.html): Material- und Prototypentest auf dem 100-W-Faserlaser mit Parameter-Studie, Musterfoto und Serienangebot.
+
+## Personalisierte Geschenke mit Gravur (Privatkunden)
+- [Übersicht: Geschenke mit Gravur](https://wolf-lasermark.de/privat.html) · [Shop mit Live-Vorschau](https://wolf-lasermark.de/privat-shop-ducett.html)
+- Ablauf: Text eingeben, Schrift wählen, Gravur maßstabsgetreu ansehen, online bestellen. Lieferzeit 5–10 Werktage inklusive Anfertigung. Versand innerhalb Deutschlands kostenlos.
+- Gravur mit dem Faserlaser direkt ins Metall, einzeln gefertigt in Bruckmühl (Bayern). Foto-Gravur bei ausgewählten Stücken.
+- [Geschenke für Frauen](https://wolf-lasermark.de/geschenke/geschenke-mit-gravur-fuer-frauen.html)
+- [Geschenke für Männer](https://wolf-lasermark.de/geschenke/geschenke-mit-gravur-fuer-maenner.html)
+- [Ketten mit Gravur im Vergleich](https://wolf-lasermark.de/geschenke/ketten-mit-gravur.html)
+- [Armbänder mit Gravur im Vergleich](https://wolf-lasermark.de/geschenke/armbaender-mit-gravur.html)
+- [Hundemarken und Katzenmarken](https://wolf-lasermark.de/geschenke/tiermarken-mit-gravur.html)
+- [Eigenes Stück gravieren lassen, Raum Rosenheim](https://wolf-lasermark.de/geschenke/eigenes-stueck-gravieren-lassen.html): Taschenmesser, Uhr, Schmuck, Bierkrug-Deckel und mehr aus Metall, nach Absprache bringen oder einschicken.
+
+### Produkte und Preise
+<!-- PRODUKTE:BEGIN -->
+- [Erinnerungstafel aus Edelstahl mit Gravur](https://wolf-lasermark.de/geschenke/erinnerungstafel-edelstahl-mit-gravur.html): ab 69,00 € inkl. Gravur und Versand (DE). Standfuß inklusive, Edelstahl, 130 × 180 mm, nach Vorlage oder eigener Idee. Gravur: Text, Daten, Symbole, auf Wunsch Foto (+ 20 €).
+- [Herz-Armband mit Gravur](https://wolf-lasermark.de/geschenke/herz-armband-mit-gravur.html): 24,99 € inkl. Gravur und Versand (DE). Edelstahl, Schlangenkette mit Herz, 17 + 5 cm. Gravur: Name, Datum oder Initialen.
+- [Kette mit drehbarem Anhänger und Gravur](https://wolf-lasermark.de/geschenke/kette-mit-drehbarem-anhaenger-und-gravur.html): 24,99 € inkl. Gravur und Versand (DE). Edelstahl, Ø 25 mm, drehbare Scheibe – beidseitig gravierbar. Gravur: Text, zweite Seite + 2 €, auf Wunsch Foto (+ 4 € je Seite).
+- [Schlüsselanhänger mit Gravur und Lederschlaufe](https://wolf-lasermark.de/geschenke/schluesselanhaenger-mit-gravur-leder.html): 19,99 € inkl. Gravur und Versand (DE). Edelstahl gebürstet, 50 × 28 mm – Platz für mehrere Zeilen. Gravur: Mehrere Zeilen Text, auf Wunsch Foto (+ 4 €).
+- [Namenskette mit rundem Anhänger und Gravur](https://wolf-lasermark.de/geschenke/namenskette-mit-gravur-rund.html): 21,99 € inkl. Gravur und Versand (DE). Edelstahl poliert, Ø 20 mm, Ankerkette 45 + 5 cm. Gravur: Name, Namen untereinander, Datum.
+- [Initialen-Armband mit rundem Plättchen und Gravur](https://wolf-lasermark.de/geschenke/initialen-armband-mit-gravur.html): 19,99 € inkl. Gravur und Versand (DE). Edelstahl poliert, Ø 13 mm, 16 + 5 cm. Gravur: Initiale, Symbol oder kurze Zahl.
+- [Stab-Kette mit Gravur](https://wolf-lasermark.de/geschenke/stab-kette-mit-gravur.html): 24,99 € inkl. Gravur und Versand (DE). Edelstahl poliert, Stab 40 × 5 × 5 mm, Kette 45 + 5 cm. Gravur: Name, Datum oder Koordinaten in einer Zeile.
+- [Kette mit Herz-Stab und Namen](https://wolf-lasermark.de/geschenke/herz-stab-kette-mit-namen.html): 24,99 € inkl. Gravur und Versand (DE). Edelstahl poliert, Stab 35 × 6 mm mit Herz-Ausschnitt, Kette 45 + 5 cm. Gravur: Name oder Datum neben dem Herz.
+- [Stab-Armband mit Herz und Gravur](https://wolf-lasermark.de/geschenke/stab-armband-mit-herz-und-gravur.html): 22,99 € inkl. Gravur und Versand (DE). Edelstahl poliert, Stab 32 × 5 mm mit Herz-Ausschnitt, 16 + 5 cm. Gravur: Name oder kurzes Wort.
+- [Stab-Armband mit Gravur](https://wolf-lasermark.de/geschenke/stab-armband-mit-gravur.html): 22,99 € inkl. Gravur und Versand (DE). Edelstahl poliert, Stab 40 × 6 mm, 17 + 5 cm. Gravur: Name, Datum oder ein Wort.
+- [Dog-Tag-Kette mit Gravur für Herren](https://wolf-lasermark.de/geschenke/dog-tag-kette-mit-gravur.html): 24,99 € inkl. Gravur und Versand (DE). Edelstahl poliert, 35 × 20 mm, Venezianerkette 60 cm. Gravur: Mehrere Zeilen Text, auf Wunsch Foto (+ 4 €).
+- [Kette mit großem rundem Anhänger und Foto-Gravur](https://wolf-lasermark.de/geschenke/kette-mit-grossem-anhaenger-und-foto-gravur.html): 26,99 € inkl. Gravur und Versand (DE). Edelstahl poliert, Ø 30 mm, Venezianerkette 60 cm. Gravur: Foto (+ 4 €), Satz oder mehrere Namen.
+- [Zarte Kette mit ovalem Anhänger und Gravur](https://wolf-lasermark.de/geschenke/zarte-kette-mit-ovalem-anhaenger-und-gravur.html): 19,99 € inkl. Gravur und Versand (DE). Edelstahl poliert, 16 × 12 mm, Kette 45 + 5 cm. Gravur: Kurzer Name oder Initialen.
+- [Herz-Kette mit gravierter Initiale](https://wolf-lasermark.de/geschenke/herz-kette-mit-initiale.html): 18,99 € inkl. Gravur und Versand (DE). Edelstahl poliert, Herz 10 × 9 mm, Kette 45 + 5 cm. Gravur: 1 bis 3 Buchstaben.
+- [Pfoten-Kette mit graviertem Tiernamen](https://wolf-lasermark.de/geschenke/pfoten-kette-mit-tiernamen.html): 21,99 € inkl. Gravur und Versand (DE). Edelstahl poliert, Pfote 16 × 14,5 mm, Kette 45 + 5 cm. Gravur: Kurzer Tiername auf dem Ballen.
+- [Doktorhut-Kette mit Gravur](https://wolf-lasermark.de/geschenke/doktorhut-kette-mit-gravur.html): 23,99 € inkl. Gravur und Versand (DE). Edelstahl poliert, ca. 25 × 15 mm, Kette 45 + 5 cm. Gravur: Name, Titel oder Jahr.
+- [Fischgrät-Armband mit Gravurplatte](https://wolf-lasermark.de/geschenke/fischgraet-armband-mit-gravur.html): 23,99 € inkl. Gravur und Versand (DE). Edelstahl poliert, Platte 21 × 5 mm, 17 + 5 cm. Gravur: Ein Name oder ein Wort.
+- [Katzenmarke mit Gravur auf beiden Seiten](https://wolf-lasermark.de/geschenke/katzenmarke-mit-gravur.html): 12,99 € inkl. Gravur und Versand (DE). Edelstahl poliert, 29 × 28 mm – vorne der Name, hinten deine Kontaktdaten. Gravur: Name vorne, Adresse und Telefon hinten.
+- [Hundemarke in Knochenform mit Gravur](https://wolf-lasermark.de/geschenke/hundemarke-knochen-mit-gravur.html): 12,99 € inkl. Gravur und Versand (DE). Edelstahl poliert, 40 × 21 mm – vorne der Name, hinten deine Kontaktdaten. Gravur: Name vorne, Adresse und Telefon hinten.
+<!-- PRODUKTE:END -->
 
 ## Materialien
 - Edelstahl (V2A / V4A / 1.4301 / 1.4571), eloxiertes und blankes Aluminium, weitere Metalle auf Anfrage
