@@ -610,5 +610,6 @@ if(!matchMedia('(hover:hover)').matches){
   new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible&&!timer){i=0;del=false;timer=setTimeout(step,500);}}).observe($('demo'));
 })();
 </script>
+<script type="module" src="analytics.js"></script>
 </body>
 </html>
