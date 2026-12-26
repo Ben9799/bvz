@@ -454,10 +454,12 @@ const gallery=(p,g)=>{
 const pimg=(p,g)=>`<div class="pimg">${p.badge?`<span class="badge gold">${p.badge}</span>`:''}${p.img?gallery(p,g):ICONS[p.k]}</div>`;
 /* Produktseiten geschenke/*.html: erzeugt von WL_projekt/scripts/privat-seo/build.cjs */
 const SEITEN=/*SEO-URLS:BEGIN*/{"tafel":"geschenke/erinnerungstafel-edelstahl-mit-gravur.html","herz":"geschenke/herz-armband-mit-gravur.html","kette":"geschenke/kette-mit-drehbarem-anhaenger-und-gravur.html","anhaenger":"geschenke/schluesselanhaenger-mit-gravur-leder.html","plaettchenkette":"geschenke/namenskette-mit-gravur-rund.html","plaettchenarmband":"geschenke/initialen-armband-mit-gravur.html","stabkette":"geschenke/stab-kette-mit-gravur.html","herzstabkette":"geschenke/herz-stab-kette-mit-namen.html","herzstabarmband":"geschenke/stab-armband-mit-herz-und-gravur.html","stabarmband":"geschenke/stab-armband-mit-gravur.html","dogtagkette":"geschenke/dog-tag-kette-mit-gravur.html","muenzkette":"geschenke/kette-mit-grossem-anhaenger-und-foto-gravur.html","ovalkette":"geschenke/zarte-kette-mit-ovalem-anhaenger-und-gravur.html","herzkette":"geschenke/herz-kette-mit-initiale.html","pfotenkette":"geschenke/pfoten-kette-mit-tiernamen.html","doktorhutkette":"geschenke/doktorhut-kette-mit-gravur.html","fischgratarmband":"geschenke/fischgraet-armband-mit-gravur.html","katze":"geschenke/katzenmarke-mit-gravur.html","knochen":"geschenke/hundemarke-knochen-mit-gravur.html","flaschenoeffner":"geschenke/flaschenoeffner-mit-gravur.html","tuerschild":"geschenke/tuerschild-mit-gravur.html"}/*SEO-URLS:END*/;
+/* Tragefotos sind echte Fotos, Licht/Haut/Hintergrund mit KI bearbeitet: Hinweis direkt unter dem Bild */
+const bildHin=p=>p.hinweis||([].concat(p.img2||[]).some(u=>/getragen/.test(u))?'Tragefotos: echte Fotos, mit KI retuschiert':'');
 const card=(p,i)=>`
   <article class="card" data-i="${i}" style="order:${i*2}">
     ${pimg(p)}
-    <div class="pinfo"><h3>${SEITEN[p.k]?`<a href="${SEITEN[p.k]}">${p.name}</a>`:p.name}</h3><p>${p.sub}</p>${p.hinweis?`<p class="bildhin">${p.hinweis}</p>`:''}<span class="price">${sellable(p.ed||p.cfg)?priceLbl(p.ed||p.cfg):'Bald erhältlich'}</span>${sellable(p.ed||p.cfg)?FREE_SHIP:''}</div>
+    <div class="pinfo"><h3>${SEITEN[p.k]?`<a href="${SEITEN[p.k]}">${p.name}</a>`:p.name}</h3><p>${p.sub}</p>${bildHin(p)?`<p class="bildhin">${bildHin(p)}</p>`:''}<span class="price">${sellable(p.ed||p.cfg)?priceLbl(p.ed||p.cfg):'Bald erhältlich'}</span>${sellable(p.ed||p.cfg)?FREE_SHIP:''}</div>
     <a href="#" class="btn"${p.cfg?` data-cfg="${p.cfg}"`:''}${p.ed?` data-ed="${p.ed}"`:''}>Personalisieren</a>
   </article>`;
 $('grid').innerHTML=PRODUCTS.slice(0,3).map(card).join('')+USP+PRODUCTS.slice(3).map((p,i)=>card(p,i+3)).join('')
@@ -680,7 +682,7 @@ Promise.all(Object.values(FONTS).map(f=>document.fonts.load(`${f.w} 40px ${f.fam
  if(PRODUCTS.some(x=>x.cat===c)){cat=c; if(c==='schmuck'&&['damen','herren'].includes(f)) fuer=f; apply();}
  if(p){const i=PRODUCTS.findIndex(x=>x.k===p),a=i<0?null:document.querySelector('.card[data-i="'+i+'"] .btn');if(a)a.click();}}
 </script>
-<script src="privat-lightbox.js?v=2"></script>
+<script src="privat-lightbox.js?v=3"></script>
 <script type="module" src="privat-checkout.js?v=20261225"></script>
 <script type="module" src="analytics.js"></script>
 </body>

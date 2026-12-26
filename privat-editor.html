@@ -58,6 +58,7 @@
   .seg button.on{background:var(--ink);color:#fff}
   .seg[hidden]{display:none}
   .dim-caption{font-size:.74rem;color:rgba(40,32,26,.78);letter-spacing:.01em;text-align:center;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:4px 12px;border-radius:99px;max-width:100%}
+  .ki-note{font-size:.68rem;color:rgba(40,32,26,.75);text-align:center}.ki-note[hidden]{display:none}
   .drag-hint{font-size:.68rem;color:rgba(40,32,26,.6);text-align:center;transition:opacity .4s}
   .preview.touched .drag-hint{opacity:0}
 
@@ -341,6 +342,7 @@
       </div>
       <span class="dim-caption" id="dimCaption"></span>
       <span class="dim-caption clip-note" id="clipNote" hidden>Was über den Rand ragt, wird nicht graviert</span>
+      <span class="ki-note" id="kiNote" hidden>Echtes Foto, mit KI retuschiert. Die Gravur ist eine Vorschau.</span>
       <span class="drag-hint" id="dragHint">Gravur antippen, ziehen und an den Ecken skalieren</span>
     </div>
   </div>
@@ -1134,6 +1136,7 @@ function applyScene(){
   $('wristBtn').hidden=!worn; if(worn) $('wristBtn').textContent=worn.label;
   document.querySelectorAll('#viewSeg button').forEach(x=>x.classList.toggle('on', x.dataset.view===view.mode));
   $('dragHint').style.display = view.mode==='detail' ? '' : 'none';
+  $('kiNote').hidden = view.mode!=='wrist';
 }
 function setView(mode,instant){
   if(mode===view.mode) return;

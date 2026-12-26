@@ -26,6 +26,7 @@
   .lb button.nav:hover{background:#fff}
   .lb .nav.p{left:20px}.lb .nav.n{right:20px}
   .lb-bot{display:flex;align-items:center;justify-content:center;gap:20px;padding:12px 24px calc(14px + env(safe-area-inset-bottom));flex-wrap:wrap}
+  .lb-ki{flex-basis:100%;margin:0;text-align:center;font-size:.78rem;color:var(--mut)}
   .lb-th{display:flex;gap:8px;overflow-x:auto;padding:3px}
   .lb-th button{width:58px;height:58px;flex:none;opacity:.55;border:1px solid transparent;transition:opacity .2s}
   .lb-th button:hover{opacity:1}.lb-th button.on{opacity:1;border-color:#1c1c1c}
@@ -44,7 +45,7 @@
     <div class="lb-mid"><div class="lb-stage"><img alt="" draggable="false"></div>
       <button type="button" class="ic nav p" aria-label="Vorheriges Bild">${ico('M15 5l-7 7 7 7')}</button>
       <button type="button" class="ic nav n" aria-label="Nächstes Bild">${ico('M9 5l7 7-7 7')}</button></div>
-    <div class="lb-bot"><div class="lb-th"></div><button type="button" class="btn btn-dark">Personalisieren</button></div>`;
+    <div class="lb-bot"><p class="lb-ki" hidden>Echtes Foto, mit KI retuschiert</p><div class="lb-th"></div><button type="button" class="btn btn-dark">Personalisieren</button></div>`;
   document.body.appendChild(lb);
   const q=s=>lb.querySelector(s), stage=q('.lb-stage'), img=q('.lb-stage img'), th=q('.lb-th'), cta=q('.lb-bot .btn');
   let list=[], i=0, card=null, back=null, open=false, ar=1, s=1, tx=0, ty=0, loadNo=0;
@@ -67,6 +68,7 @@
       const b=new Image(); b.onload=()=>set(big(small),b); b.src=big(small); };   // .jpg fehlt: kleines Bild bleibt
     a.src=small;
     if(dir){ void img.offsetWidth; anim(reset); }
+    q('.lb-ki').hidden=!/getragen/.test(small);
     q('.lb-n').textContent=`${i+1} / ${list.length}`;
     [...th.children].forEach((t,x)=>{ t.classList.toggle('on',x===i); t.setAttribute('aria-current',x===i); });
     const t=th.children[i]; if(t) th.scrollLeft=t.offsetLeft-th.offsetLeft-(th.clientWidth-t.clientWidth)/2;
