@@ -348,5 +348,13 @@
     <image:image><image:loc>https://wolf-lasermark.de/images/shop/hundemarke-knochen-satin-gravur-1.jpg</image:loc></image:image>
     <image:image><image:loc>https://wolf-lasermark.de/images/shop/hundemarke-knochen-satin-gravur-2.jpg</image:loc></image:image>
   </url>
+  <url>
+    <loc>https://wolf-lasermark.de/geschenke/flaschenoeffner-mit-gravur.html</loc>
+    <lastmod>2026-12-26</lastmod>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://wolf-lasermark.de/images/shop/flaschenoeffner-karte.jpg</image:loc></image:image>
+    <image:image><image:loc>https://wolf-lasermark.de/images/shop/flaschenoeffner-karte-gravur-1.jpg</image:loc></image:image>
+    <image:image><image:loc>https://wolf-lasermark.de/images/shop/flaschenoeffner-karte-gravur-2.jpg</image:loc></image:image>
+  </url>
 <!--GESCHENKE:END-->
 </urlset>
