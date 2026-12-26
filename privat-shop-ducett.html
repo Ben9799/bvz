@@ -241,6 +241,7 @@
           <button type="button" data-cat="tafel">Erinnerungstafel</button>
           <button type="button" data-cat="tiere">Für Tiere</button>
           <button type="button" data-cat="bar">Bar &amp; Küche</button>
+          <button type="button" data-cat="haus" hidden>Zuhause</button>
         </div>
         <div class="chips sub" id="fuerPick" hidden>
           <button type="button" data-fuer="" class="on">Alle</button>
@@ -408,6 +409,13 @@ const SHOP={
   knochen:           {price:12.99, mat:'Edelstahl', schmuck:true},
   flaschenoeffner:   {price:11.99, mat:'Edelstahl, schwarz beschichtet', schmuck:false},   // Bence 2026-12-26
 };
+/* ENTWURF: nur mit ?entwurf=1 sichtbar. Freigabe = Zeile nach PRODUCTS + SHOP verschieben, "hidden" am Filter "Zuhause" entfernen,
+   Material + Preis bestaetigt, Lagerbestand setzen, scripts/privat-seo/build.cjs laufen lassen (Text steht schon in content.cjs). */
+if(new URLSearchParams(location.search).get('entwurf')==='1'){
+  PRODUCTS.push({k:'tuerschild',img:'images/shop/tuerschild-schwarz-gravur-1.jpg',img2:['images/shop/tuerschild-schwarz-3d-1.jpg','images/shop/tuerschild-schwarz-gravur-2.jpg','images/shop/tuerschild-schwarz.jpg'],name:'Türschild mit Namen',sub:'Schwarz gebürstet, 76 × 25 mm – selbstklebend, ohne Bohren',badge:'Neu',ed:'tuerschild',cat:'haus'});
+  SHOP.tuerschild={price:12.99, mat:'Metall, schwarz beschichtet', schmuck:false};
+  document.querySelector('[data-cat="haus"]').hidden=false;
+}
 /* Aufpreise ab 2026-12-14 (Bence): Grundpreis = eine Seite mit Text. Foto + 4 €, Karte + 3 € (je Seite), Rueckseite mit Text + 2 €.
    Gleiche Tabelle wie EXTRA in privat-editor.html – zusammen aendern! */
 const EXTRA={foto:4, karte:3, backText:2};
@@ -443,7 +451,7 @@ const gallery=(p,g)=>{
   let a=[p.img].concat(p.img2||[]);
   if(g){const w=a.filter(u=>fotoFuer(u)===g); a=w.concat(a.filter(u=>!fotoFuer(u)));}   // Damen/Herren: passende getragene Fotos zuerst, die anderen gar nicht
   if(a.length<2) return `<img src="${webp(a[0])}" alt="${p.name}" loading="lazy">`;
-  return `<div class="gal">${a.map((u,n)=>`<div><img src="${webp(u)}" alt="${p.name}${/-ki-\d/.test(u)?' – KI-generiertes Beispielbild':n?` – Bild ${n+1}`:''}" loading="lazy"></div>`).join('')}</div>`
+  return `<div class="gal">${a.map((u,n)=>`<div><img src="${webp(u)}" alt="${p.name}${/-ki-\d/.test(u)?' – KI-generiertes Beispielbild':/-3d-\d/.test(u)?' – 3D-Visualisierung':n?` – Bild ${n+1}`:''}" loading="lazy"></div>`).join('')}</div>`
     +`<button type="button" class="gnav prev" data-g="-1" aria-label="Vorheriges Bild">‹</button><button type="button" class="gnav next" data-g="1" aria-label="Nächstes Bild">›</button>`
     +`<span class="gdots" aria-hidden="true">${a.map((_,n)=>`<i${n?'':' class="on"'}></i>`).join('')}</span>`;
 };
@@ -671,7 +679,7 @@ $('pdClose').addEventListener('click',closePd);
 $('pd').addEventListener('click',e=>{if(e.target===$('pd'))closePd();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePd();closeEd();}});
 Promise.all(Object.values(FONTS).map(f=>document.fonts.load(`${f.w} 40px ${f.fam}`))).then(renderEngr);
-/* Deep-Links von der Landing: ?cat=schmuck|tafel|tiere|bar und &fuer=damen|herren filtern, ?p=<produkt-k> öffnet direkt */
+/* Deep-Links von der Landing: ?cat=schmuck|tafel|tiere|bar|haus und &fuer=damen|herren filtern, ?p=<produkt-k> öffnet direkt */
 {const q=new URLSearchParams(location.search),c=q.get('cat'),f=q.get('fuer'),p=q.get('p');
  if(PRODUCTS.some(x=>x.cat===c)){cat=c; if(c==='schmuck'&&['damen','herren'].includes(f)) fuer=f; apply();}
  if(p){const i=PRODUCTS.findIndex(x=>x.k===p),a=i<0?null:document.querySelector('.card[data-i="'+i+'"] .btn');if(a)a.click();}}

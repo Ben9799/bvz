@@ -547,7 +547,7 @@
 </div>
 
 <script src="privat-icons.js?v=2"></script>
-<script src="privat-konturen.js?v=5"></script>
+<script src="privat-konturen.js?v=6"></script>
 <script src="privat-getragen.js?v=7"></script>
 <script>
 /* ---- Schluesselanhaenger: Masse in mm. NUR HIER anpassen – Kontur, Lineal, Gravurflaeche und Foto-Massstab rechnen daraus. ---- */
@@ -583,6 +583,9 @@ const KEYS={
   /* Flaschenoeffner-Karte (Bence 2026-12-26): schwarz beschichtet, Gravur hell. Gravurflaeche = direkt unter der Oeffnung bis zur Unterkante (area, privat-konturen.js) */
   flaschenoeffner:{w:54, h:85, rx:2, ry:2, inset:1.5, textY:13.9, maxW:54, maxH:26, stack:{y0:-11.5, y1:39.5, w:54}, newY:9, showArea:true,
          title:'Flaschenöffner gestalten', lines:[{text:'Papas Bar', y:0, w:54, h:26}]},
+  /* Tuerschild (Bence 2026-12-26): schwarz gebuerstet, eingezogene Ecken R 4,2 mm, Rueckseite Klebeband -> nur Vorderseite */
+  tuerschild:{w:76, h:25, inset:1.5, textY:0, maxW:62, maxH:11, stack:{y0:-9.6, y1:9.6, w:64}, newY:6,
+         title:'Türschild gestalten', lines:[{text:'Familie Berger', y:0, w:62, h:11}]},
   /* Stab-Ketten (Lieferanten-Katalog S. 7): senkrechter Vierkant-Stab 40 x 5 x 5 mm (Kette durch Querbohrung oben, Vorderseite frei)
      und waagrechte Platte 35 x 6 mm mit Herz-Ausschnitt links und je einer Oese an den Enden – am Produktfoto vermessen.
      keeps = mehrere Sperrzonen (gleiches Format wie keep); x = waagrechte Startlage der Zeile ab Mitte; angle = Drehung der Zeile */
@@ -661,6 +664,7 @@ const isCoin=s=>!!COINS[s];
 const SHAPES={
   katze:{label:'Katze', w:KATZE_MM.w, h:KATZE_MM.h, cap:'Katzenmarke · Edelstahl poliert · ca. '+String(KATZE_MM.w).replace('.',',')+' × '+String(KATZE_MM.h).replace('.',',')+' mm'},
   knochen:{label:'Knochen', w:40, h:21, cap:'Hundemarke in Knochenform · Edelstahl poliert · ca. 40 × 21 mm · mit Ring'},
+  tuerschild:{label:'Türschild', w:76, h:25, cap:'Türschild · schwarz gebürstet · selbstklebend · ca. 76 × 25 mm'},
   flaschenoeffner:{label:'Flaschenöffner', w:54, h:85, cap:'Flaschenöffner im Kartenformat · Edelstahl schwarz · ca. 85 × 54 mm'},
   lederanhaenger:{label:'Schlüsselanhänger', w:LEDER_MM.w, h:LEDER_MM.h, cap:'Edelstahl gebürstet · ca. '+String(LEDER_MM.w).replace('.',',')+' × '+String(LEDER_MM.h).replace('.',',')+' mm · mit Lederschlaufe'},
   circle:{label:'Kreis',  w:20,   h:20, price:'19,99', cap:'Ø 20 mm · 1,2 mm stark'},
@@ -988,6 +992,7 @@ const SCENES={
   katze:         {src:'images/shop/schluesselanhaenger-katze-editor.jpg?v=2',size:1254,x:603.3,y:623.5,w:694,mm:KATZE_MM.w,sy:+((28/26.5)/(29/30)).toFixed(4),rot:2,stage:'#dfb089'},
   knochen:     {src:'images/shop/hundemarke-knochen-satin-editor.jpg',     size:2000,h:1700,x:1000,y:900,w:840,mm:40,sy:1,rot:0,stage:'#deb492'},
   knochen_back:{src:'images/shop/hundemarke-knochen-satin-editor-back.jpg',size:2000,h:1700,x:1000,y:900,w:840,mm:40,sy:1,rot:0,stage:'#deb492'},   // Rueckseite: Pfote rechts
+  tuerschild:{src:'images/shop/tuerschild-schwarz-editor.jpg',size:3600,x:1800,y:1854,w:2000,mm:76,sy:1,rot:0,stage:'#deb492',dark:true},
   flaschenoeffner:{src:'images/shop/flaschenoeffner-karte-editor.jpg',size:3600,x:1800,y:1854,w:2000*54/85,mm:54,sy:1,rot:0,stage:'#deb492',dark:true},   // dark = schwarze Flaeche, Gravur wird hell angezeigt
   lederanhaenger:{src:'images/shop/schluesselanhaenger-leder-editor.jpg?v=2',size:1894,h:1504,x:947.5,y:861,w:329,mm:LEDER_MM.w,sy:+((50/591)/(28/329)).toFixed(4),rot:0,stage:'#e0b28e',ovc:[947,690],maxW:790},
   /* Runde Plaettchen: Gesichtsflaeche als Ellipse vermessen (Mitte x/y, w = waagrechter Durchmesser in px). Kette: Scheibe von der Seite
@@ -2715,7 +2720,7 @@ async function collectOrder(){
   });
 })();
 
-/* ---- Start: ?shape=medaillon|herzarmband|dogtag|circle|heart|katze|knochen|lederanhaenger|kettenanhaenger|plaettchenarmband|stabkette|herzstabkette|herzstabarmband|stabarmband|dogtagkette|pfotenkette|herzkette|ovalkette|doktorhutkette|fischgratarmband|muenzkette|flaschenoeffner ---- */
+/* ---- Start: ?shape=medaillon|herzarmband|dogtag|circle|heart|katze|knochen|lederanhaenger|kettenanhaenger|plaettchenarmband|stabkette|herzstabkette|herzstabarmband|stabarmband|dogtagkette|pfotenkette|herzkette|ovalkette|doktorhutkette|fischgratarmband|muenzkette|flaschenoeffner|tuerschild ---- */
 (function init(){
   const p=new URLSearchParams(location.search).get('shape');
   if(p==='herzarmband'){
