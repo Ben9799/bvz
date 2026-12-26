@@ -110,6 +110,7 @@
   .pinfo{text-align:center;padding:16px 6px 0}
   .pinfo h3{font-size:1rem;font-weight:500}
   .pinfo p{font-size:.82rem;color:var(--mut);margin-top:2px}
+  .pinfo p.bildhin{font-size:.74rem}
   .price{display:block;margin-top:6px;font-size:.92rem}
   .freeship{display:block;margin-top:3px;font-size:.84rem;font-weight:600;color:#17803d}
   .freeship[hidden]{display:none}
@@ -412,8 +413,8 @@ const SHOP={
 /* ENTWURF: nur mit ?entwurf=1 sichtbar. Freigabe = Zeile nach PRODUCTS + SHOP verschieben, "hidden" am Filter "Zuhause" entfernen,
    Material + Preis bestaetigt, Lagerbestand setzen, scripts/privat-seo/build.cjs laufen lassen (Text steht schon in content.cjs). */
 if(new URLSearchParams(location.search).get('entwurf')==='1'){
-  PRODUCTS.push({k:'tuerschild',img:'images/shop/tuerschild-schwarz-gravur-1.jpg',img2:['images/shop/tuerschild-schwarz-3d-2.jpg','images/shop/tuerschild-schwarz-gravur-2.jpg','images/shop/tuerschild-schwarz.jpg'],name:'Türschild mit Namen',sub:'Schwarz gebürstet, 76 × 25 mm – selbstklebend, ohne Bohren',badge:'Neu',ed:'tuerschild',cat:'haus'});
-  SHOP.tuerschild={price:12.99, mat:'Metall, schwarz beschichtet', schmuck:false};
+  PRODUCTS.push({k:'tuerschild',img:'images/shop/tuerschild-schwarz-gravur-1.jpg',img2:['images/shop/tuerschild-schwarz-3d-3.jpg','images/shop/tuerschild-schwarz-gravur-2.jpg','images/shop/tuerschild-schwarz.jpg'],name:'Türschild mit Namen',sub:'Schwarz gebürstet, 76 × 25 mm – selbstklebend, ohne Bohren',hinweis:'Bild mit Tür: 3D-Visualisierung, Schild maßstabsgetreu',badge:'Neu',ed:'tuerschild',cat:'haus'});
+  SHOP.tuerschild={price:9.99, mat:'Metall, schwarz beschichtet', schmuck:false};
   document.querySelector('[data-cat="haus"]').hidden=false;
 }
 /* Aufpreise ab 2026-12-14 (Bence): Grundpreis = eine Seite mit Text. Foto + 4 €, Karte + 3 € (je Seite), Rueckseite mit Text + 2 €.
@@ -461,7 +462,7 @@ const SEITEN=/*SEO-URLS:BEGIN*/{"tafel":"geschenke/erinnerungstafel-edelstahl-mi
 const card=(p,i)=>`
   <article class="card" data-i="${i}" style="order:${i*2}">
     ${pimg(p)}
-    <div class="pinfo"><h3>${SEITEN[p.k]?`<a href="${SEITEN[p.k]}">${p.name}</a>`:p.name}</h3><p>${p.sub}</p><span class="price">${sellable(p.ed||p.cfg)?priceLbl(p.ed||p.cfg):'Bald erhältlich'}</span>${sellable(p.ed||p.cfg)?FREE_SHIP:''}</div>
+    <div class="pinfo"><h3>${SEITEN[p.k]?`<a href="${SEITEN[p.k]}">${p.name}</a>`:p.name}</h3><p>${p.sub}</p>${p.hinweis?`<p class="bildhin">${p.hinweis}</p>`:''}<span class="price">${sellable(p.ed||p.cfg)?priceLbl(p.ed||p.cfg):'Bald erhältlich'}</span>${sellable(p.ed||p.cfg)?FREE_SHIP:''}</div>
     <a href="#" class="btn"${p.cfg?` data-cfg="${p.cfg}"`:''}${p.ed?` data-ed="${p.ed}"`:''}>Personalisieren</a>
   </article>`;
 $('grid').innerHTML=PRODUCTS.slice(0,3).map(card).join('')+USP+PRODUCTS.slice(3).map((p,i)=>card(p,i+3)).join('')
