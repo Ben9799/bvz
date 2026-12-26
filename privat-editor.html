@@ -83,6 +83,10 @@
   .preview.dragging #cfgPendant .keepout{opacity:1}
   #cfgPendant .area-outline{fill:none;stroke:rgba(255,255,255,.9);stroke-width:1.25px;vector-effect:non-scaling-stroke;stroke-dasharray:4 4;pointer-events:none;opacity:.55;transition:opacity .2s}
   .preview.dragging #cfgPendant .area-outline{opacity:1}
+  /* Schwarz beschichtetes Metall: der Laser legt den hellen Edelstahl frei (nur Anzeige, die Gravurdatei bleibt schwarz) */
+  .preview.darkmetal #cfgPendant text.eng{fill:#dcd9d4}
+  .preview.darkmetal #cfgPendant .engLayer{opacity:1;filter:url(#engraveLight)}
+  .preview.darkmetal #cfgPendant .shape-outline{opacity:0!important}
   .preview .guide{stroke:#c08a5c;stroke-width:1px;vector-effect:non-scaling-stroke;stroke-dasharray:5 4;opacity:.95;pointer-events:none}
   #cfgSel .selbox{fill:none;stroke:rgba(255,255,255,.85);stroke-width:3px;vector-effect:non-scaling-stroke;stroke-linejoin:round;pointer-events:none}
   #cfgSel .selbox2{fill:none;stroke:rgba(38,30,24,.82);stroke-width:1px;vector-effect:non-scaling-stroke;stroke-linejoin:round;pointer-events:none}
@@ -292,6 +296,12 @@
           <feComposite in="o2" in2="SourceAlpha" operator="out" result="e2"/>
           <feFlood flood-color="#ffffff" flood-opacity=".75"/><feComposite in2="e2" operator="in" result="light"/>
           <feMerge><feMergeNode in="light"/><feMergeNode in="body"/><feMergeNode in="shade"/></feMerge>
+        </filter>
+        <!-- Gravur auf schwarzer Beschichtung: blanker, matter Edelstahl mit feiner Koernung -->
+        <filter id="engraveLight" x="-8%" y="-12%" width="116%" height="124%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="1.9" numOctaves="2" seed="7" result="n"/>
+          <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .4 .72" result="na"/>
+          <feComposite in="SourceGraphic" in2="na" operator="in"/>
         </filter>
         <!-- Foto-Gravur: Graustufen, helle Bereiche bleiben blankes Metall (multiply) -->
         <filter id="photoeng" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
@@ -537,7 +547,7 @@
 </div>
 
 <script src="privat-icons.js?v=2"></script>
-<script src="privat-konturen.js?v=4"></script>
+<script src="privat-konturen.js?v=5"></script>
 <script src="privat-getragen.js?v=7"></script>
 <script>
 /* ---- Schluesselanhaenger: Masse in mm. NUR HIER anpassen – Kontur, Lineal, Gravurflaeche und Foto-Massstab rechnen daraus. ---- */
@@ -570,6 +580,9 @@ const KEYS={
   knochen:{w:40, h:21, d:KNOCHEN_D, d0:{w:40,h:21}, inset:.7, textY:1.3, maxW:23, maxH:7, stack:{y0:-3.5, y1:5.7, w:22.4},
          keeps:[{x:0, y:-5.95, w:4.2, h:4.2, r:2.1},{x:-15.2, y:5.5, w:7.4, h:7.4, r:1.5},{x:15.2, y:5.5, w:7.4, h:7.4, r:1.5}],
          title:'Hundemarke gestalten', lines:[{text:'Bello', y:0, w:23, h:7}]},
+  /* Flaschenoeffner-Karte (Bence 2026-12-26): schwarz beschichtet, Gravur hell. Gravurflaeche = direkt unter der Oeffnung bis zur Unterkante (area, privat-konturen.js) */
+  flaschenoeffner:{w:54, h:85, rx:2, ry:2, inset:1.5, textY:13.9, maxW:54, maxH:26, stack:{y0:-11.5, y1:39.5, w:54}, newY:9, showArea:true,
+         title:'Flaschenöffner gestalten', lines:[{text:'Papas Bar', y:0, w:54, h:26}]},
   /* Stab-Ketten (Lieferanten-Katalog S. 7): senkrechter Vierkant-Stab 40 x 5 x 5 mm (Kette durch Querbohrung oben, Vorderseite frei)
      und waagrechte Platte 35 x 6 mm mit Herz-Ausschnitt links und je einer Oese an den Enden – am Produktfoto vermessen.
      keeps = mehrere Sperrzonen (gleiches Format wie keep); x = waagrechte Startlage der Zeile ab Mitte; angle = Drehung der Zeile */
@@ -648,6 +661,7 @@ const isCoin=s=>!!COINS[s];
 const SHAPES={
   katze:{label:'Katze', w:KATZE_MM.w, h:KATZE_MM.h, cap:'Katzenmarke · Edelstahl poliert · ca. '+String(KATZE_MM.w).replace('.',',')+' × '+String(KATZE_MM.h).replace('.',',')+' mm'},
   knochen:{label:'Knochen', w:40, h:21, cap:'Hundemarke in Knochenform · Edelstahl poliert · ca. 40 × 21 mm · mit Ring'},
+  flaschenoeffner:{label:'Flaschenöffner', w:54, h:85, cap:'Flaschenöffner im Kartenformat · Edelstahl schwarz · ca. 85 × 54 mm'},
   lederanhaenger:{label:'Schlüsselanhänger', w:LEDER_MM.w, h:LEDER_MM.h, cap:'Edelstahl gebürstet · ca. '+String(LEDER_MM.w).replace('.',',')+' × '+String(LEDER_MM.h).replace('.',',')+' mm · mit Lederschlaufe'},
   circle:{label:'Kreis',  w:20,   h:20, price:'19,99', cap:'Ø 20 mm · 1,2 mm stark'},
   heart: {label:'Herz',   w:19.5, h:18, price:'19,99', cap:'19,5 × 18 mm · 1,8 mm stark'},
@@ -821,7 +835,7 @@ function heartPathMarkup(cx,cy,MM,scaleX,scaleY,cls){
   return `<g class="${cls}" transform="translate(${tx} ${ty}) scale(${sx} ${sy})"><path d="${heartUnitD()}"/></g>`;
 }
 function overlayOutlines(shape,cx,cy,MM){
-  if(isKey(shape)) return `<path class="shape-outline" d="${keyD(shape,cx,cy,MM)}"/>`;
+  if(isKey(shape)) return `<path class="shape-outline" d="${keyD(shape,cx,cy,MM)}"/>`+(KEYS[shape].showArea ? `<path class="area-outline" d="${keyAreaD(shape,cx,cy,MM,.6)}"/>` : '');
   const f=frameOf(shape), c=frameCenter(shape,cx,cy,MM);
   if(isRound(shape)){
     let s=`<circle class="shape-outline" cx="${c.x}" cy="${c.y}" r="${f.outerR*MM}"/>`;
@@ -974,6 +988,7 @@ const SCENES={
   katze:         {src:'images/shop/schluesselanhaenger-katze-editor.jpg?v=2',size:1254,x:603.3,y:623.5,w:694,mm:KATZE_MM.w,sy:+((28/26.5)/(29/30)).toFixed(4),rot:2,stage:'#dfb089'},
   knochen:     {src:'images/shop/hundemarke-knochen-satin-editor.jpg',     size:2000,h:1700,x:1000,y:900,w:840,mm:40,sy:1,rot:0,stage:'#deb492'},
   knochen_back:{src:'images/shop/hundemarke-knochen-satin-editor-back.jpg',size:2000,h:1700,x:1000,y:900,w:840,mm:40,sy:1,rot:0,stage:'#deb492'},   // Rueckseite: Pfote rechts
+  flaschenoeffner:{src:'images/shop/flaschenoeffner-karte-editor.jpg',size:3600,x:1800,y:1854,w:2000*54/85,mm:54,sy:1,rot:0,stage:'#deb492',dark:true},   // dark = schwarze Flaeche, Gravur wird hell angezeigt
   lederanhaenger:{src:'images/shop/schluesselanhaenger-leder-editor.jpg?v=2',size:1894,h:1504,x:947.5,y:861,w:329,mm:LEDER_MM.w,sy:+((50/591)/(28/329)).toFixed(4),rot:0,stage:'#e0b28e',ovc:[947,690],maxW:790},
   /* Runde Plaettchen: Gesichtsflaeche als Ellipse vermessen (Mitte x/y, w = waagrechter Durchmesser in px). Kette: Scheibe von der Seite
      fotografiert (senkrecht 401 px, waagrecht 372 px) -> sq = Stauchung entlang der Foto-Senkrechten VOR dem Drehen; rot = Loch nach oben drehen.
@@ -1108,7 +1123,7 @@ function applyScene(){
   if(b && b.eng) $('cfgPendant').setAttribute('transform',b.eng); else $('cfgPendant').removeAttribute('transform');
   stageEl.classList.toggle('onphoto',!!k);
   stageEl.style.background = b ? b.stage : '';
-  stageEl.classList.toggle('lightbg',!!(b && b.light));
+  stageEl.classList.toggle('lightbg',!!(b && b.light)); stageEl.classList.toggle('darkmetal',!!(b && b.dark));
   stageEl.dataset.view=view.mode;
   $('viewSeg').hidden=!pk;
   $('wristBtn').hidden=!worn; if(worn) $('wristBtn').textContent=worn.label;
@@ -1737,7 +1752,7 @@ $('addLineBtn').addEventListener('click',()=>{
   mark();
   const prev=getSelectedLine();
   const base=createLine('', {font:prev ? prev.font : 'serif', fontScale:.7});
-  base.offY = state.lines.length ? Math.min(state.lines.length*2.6, 5) : 0;
+  base.offY = state.lines.length ? Math.min(state.lines.length*2.6, 5)*((KEYS[state.shape]||{}).newY ? KEYS[state.shape].newY/2.6 : 1) : 0;
   const ks=KEYS[state.shape]; if(ks && ks.stack && ks.stack.auto && state.lines.length){ base.offX=(ks.lines[0].x||0)*mirrorX(); base.offY=1.6; }   // selbst verschoben: neue Zeile unten auf dem Ballen statt am Rand
   base.isNew=true; state.lines.push(base); stackLines(); delete base.isNew;
   state.selectedLineId=base.id; selVisible=true;
@@ -1870,7 +1885,7 @@ function priceExtras(){
   return out;
 }
 const eurDe=n=>n.toFixed(2).replace('.',',')+' €';
-const BACK_SHAPES=['kettenanhaenger','stabkette','herzstabkette','dogtagkette','muenzkette','ovalkette','herzkette','pfotenkette','doktorhutkette','lederanhaenger','katze','knochen'];
+const BACK_SHAPES=['kettenanhaenger','stabkette','herzstabkette','dogtagkette','muenzkette','ovalkette','herzkette','pfotenkette','doktorhutkette','lederanhaenger','katze','knochen','flaschenoeffner'];
 const backOptional=()=>BACK_SHAPES.includes(state.shape) && !state.bracelet;
 const backPaid=()=>backOptional() && sides.on;
 const SIDE_BTNS='#sideChips .chip, #stageSides button';
@@ -2700,7 +2715,7 @@ async function collectOrder(){
   });
 })();
 
-/* ---- Start: ?shape=medaillon|herzarmband|dogtag|circle|heart|katze|knochen|lederanhaenger|kettenanhaenger|plaettchenarmband|stabkette|herzstabkette|herzstabarmband|stabarmband|dogtagkette|pfotenkette|herzkette|ovalkette|doktorhutkette|fischgratarmband|muenzkette ---- */
+/* ---- Start: ?shape=medaillon|herzarmband|dogtag|circle|heart|katze|knochen|lederanhaenger|kettenanhaenger|plaettchenarmband|stabkette|herzstabkette|herzstabarmband|stabarmband|dogtagkette|pfotenkette|herzkette|ovalkette|doktorhutkette|fischgratarmband|muenzkette|flaschenoeffner ---- */
 (function init(){
   const p=new URLSearchParams(location.search).get('shape');
   if(p==='herzarmband'){

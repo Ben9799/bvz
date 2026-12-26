@@ -240,6 +240,7 @@
           <button type="button" data-cat="schmuck">Schmuck</button>
           <button type="button" data-cat="tafel">Erinnerungstafel</button>
           <button type="button" data-cat="tiere">Für Tiere</button>
+          <button type="button" data-cat="bar" hidden>Bar &amp; Küche</button>
         </div>
         <div class="chips sub" id="fuerPick" hidden>
           <button type="button" data-fuer="" class="on">Alle</button>
@@ -407,10 +408,17 @@ const SHOP={
 };
 /* Aufpreise ab 2026-12-14 (Bence): Grundpreis = eine Seite mit Text. Foto + 4 €, Karte + 3 € (je Seite), Rueckseite mit Text + 2 €.
    Gleiche Tabelle wie EXTRA in privat-editor.html – zusammen aendern! */
+/* ENTWURF: nur mit ?entwurf=1 sichtbar. Freigabe = Zeile nach PRODUCTS + SHOP verschieben, "hidden" am Filter "Bar & Küche" entfernen,
+   Lagerbestand setzen, scripts/privat-seo/build.cjs laufen lassen (Text steht schon in content.cjs). */
+if(new URLSearchParams(location.search).get('entwurf')==='1'){
+  PRODUCTS.push({k:'flaschenoeffner',img:'images/shop/flaschenoeffner-karte.jpg',img2:['images/shop/flaschenoeffner-karte-gravur-1.jpg','images/shop/flaschenoeffner-karte-gravur-2.jpg'],name:'Flaschenöffner im Kartenformat',sub:'Edelstahl schwarz, 85 × 54 mm – passt ins Kartenfach, beidseitig gravierbar',badge:'Neu',ed:'flaschenoeffner',cat:'bar'});
+  SHOP.flaschenoeffner={price:11.99, mat:'Edelstahl, schwarz beschichtet', schmuck:false};
+  document.querySelector('[data-cat="bar"]').hidden=false;
+}
 const EXTRA={foto:4, karte:3, backText:2};
 const FREE_BACK=['katze','knochen'];   // Tiermarken: Rueckseite mit Text im Preis (Bence 2026-12-23) – gleiche Liste im Editor
 const sideExtra=(kind,back)=>kind==='foto'?EXTRA.foto:kind==='karte'?EXTRA.karte:(back&&kind==='text')?EXTRA.backText:0;
-const BACK_SURCHARGE_SHAPES=['kettenanhaenger','stabkette','herzstabkette','dogtagkette','muenzkette','ovalkette','herzkette','pfotenkette','doktorhutkette','lederanhaenger','katze','knochen'];
+const BACK_SURCHARGE_SHAPES=['kettenanhaenger','stabkette','herzstabkette','dogtagkette','muenzkette','ovalkette','herzkette','pfotenkette','doktorhutkette','lederanhaenger','katze','knochen','flaschenoeffner'];
 const priceLbl=k=>(SHOP[k].foto?'ab ':'')+eur(SHOP[k].price);
 const FREE_SHIP='<span class="freeship">Kostenloser Versand</span>';
 const sellable=k=>{const o=SHOP[k];return !!(o&&o.price>0&&o.mat);};
@@ -668,7 +676,7 @@ $('pdClose').addEventListener('click',closePd);
 $('pd').addEventListener('click',e=>{if(e.target===$('pd'))closePd();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePd();closeEd();}});
 Promise.all(Object.values(FONTS).map(f=>document.fonts.load(`${f.w} 40px ${f.fam}`))).then(renderEngr);
-/* Deep-Links von der Landing: ?cat=schmuck|tafel|tiere und &fuer=damen|herren filtern, ?p=<produkt-k> öffnet direkt */
+/* Deep-Links von der Landing: ?cat=schmuck|tafel|tiere|bar und &fuer=damen|herren filtern, ?p=<produkt-k> öffnet direkt */
 {const q=new URLSearchParams(location.search),c=q.get('cat'),f=q.get('fuer'),p=q.get('p');
  if(PRODUCTS.some(x=>x.cat===c)){cat=c; if(c==='schmuck'&&['damen','herren'].includes(f)) fuer=f; apply();}
  if(p){const i=PRODUCTS.findIndex(x=>x.k===p),a=i<0?null:document.querySelector('.card[data-i="'+i+'"] .btn');if(a)a.click();}}
