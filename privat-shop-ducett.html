@@ -412,7 +412,7 @@ const SHOP={
 /* ENTWURF: nur mit ?entwurf=1 sichtbar. Freigabe = Zeile nach PRODUCTS + SHOP verschieben, "hidden" am Filter "Zuhause" entfernen,
    Material + Preis bestaetigt, Lagerbestand setzen, scripts/privat-seo/build.cjs laufen lassen (Text steht schon in content.cjs). */
 if(new URLSearchParams(location.search).get('entwurf')==='1'){
-  PRODUCTS.push({k:'tuerschild',img:'images/shop/tuerschild-schwarz-gravur-1.jpg',img2:['images/shop/tuerschild-schwarz-3d-1.jpg','images/shop/tuerschild-schwarz-gravur-2.jpg','images/shop/tuerschild-schwarz.jpg'],name:'Türschild mit Namen',sub:'Schwarz gebürstet, 76 × 25 mm – selbstklebend, ohne Bohren',badge:'Neu',ed:'tuerschild',cat:'haus'});
+  PRODUCTS.push({k:'tuerschild',img:'images/shop/tuerschild-schwarz-gravur-1.jpg',img2:['images/shop/tuerschild-schwarz-3d-2.jpg','images/shop/tuerschild-schwarz-gravur-2.jpg','images/shop/tuerschild-schwarz.jpg'],name:'Türschild mit Namen',sub:'Schwarz gebürstet, 76 × 25 mm – selbstklebend, ohne Bohren',badge:'Neu',ed:'tuerschild',cat:'haus'});
   SHOP.tuerschild={price:12.99, mat:'Metall, schwarz beschichtet', schmuck:false};
   document.querySelector('[data-cat="haus"]').hidden=false;
 }
