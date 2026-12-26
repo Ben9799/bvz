@@ -381,7 +381,7 @@ const PRODUCTS=[
   {k:'fischgratarmband',img:'images/shop/armband-fischgrat.jpg',img2:['images/shop/armband-fischgrat-getragen-1.jpg'],name:'Fischgrät-Armband mit Platte',sub:'Edelstahl poliert, Platte 21 × 5 mm, 17 + 5 cm',badge:'Neu',ed:'fischgratarmband',cat:'schmuck',fuer:['damen']},
   {k:'katze',img:'images/shop/schluesselanhaenger-katze.jpg',img2:['images/shop/schluesselanhaenger-katze-gravur-1.jpg','images/shop/schluesselanhaenger-katze-gravur-2.jpg'],name:'Katzenmarke',sub:'Edelstahl poliert, 29 × 28 mm – vorne der Name, hinten deine Kontaktdaten',badge:'Neu',ed:'katze',cat:'tiere'},
   {k:'knochen',img:'images/shop/hundemarke-knochen-satin.jpg',img2:['images/shop/hundemarke-knochen-satin-gravur-1.jpg','images/shop/hundemarke-knochen-satin-gravur-2.jpg'],name:'Hundemarke in Knochenform',sub:'Edelstahl poliert, 40 × 21 mm – vorne der Name, hinten deine Kontaktdaten',badge:'Neu',ed:'knochen',cat:'tiere'},
-  {k:'flaschenoeffner',img:'images/shop/flaschenoeffner-karte.jpg',img2:['images/shop/flaschenoeffner-karte-gravur-1.jpg','images/shop/flaschenoeffner-karte-gravur-2.jpg'],name:'Flaschenöffner im Kartenformat',sub:'Edelstahl schwarz, 85 × 54 mm – passt ins Kartenfach, beidseitig gravierbar',badge:'Neu',ed:'flaschenoeffner',cat:'bar'},
+  {k:'flaschenoeffner',img:'images/shop/flaschenoeffner-karte.jpg',img2:['images/shop/flaschenoeffner-karte-gravur-1.jpg','images/shop/flaschenoeffner-karte-ki-1.jpg','images/shop/flaschenoeffner-karte-ki-2.jpg','images/shop/flaschenoeffner-karte-gravur-2.jpg'],name:'Flaschenöffner im Kartenformat',sub:'Edelstahl schwarz, 85 × 54 mm – passt ins Kartenfach, beidseitig gravierbar',badge:'Neu',ed:'flaschenoeffner',cat:'bar'},
 ];
 /* ---- Bestellbar ist nur, was Preis UND Material hat (GPSR + nur echte Angaben).
    Schluessel = data-cfg / data-ed. null = noch offen -> "Bald bestellbar". ---- */
@@ -443,7 +443,7 @@ const gallery=(p,g)=>{
   let a=[p.img].concat(p.img2||[]);
   if(g){const w=a.filter(u=>fotoFuer(u)===g); a=w.concat(a.filter(u=>!fotoFuer(u)));}   // Damen/Herren: passende getragene Fotos zuerst, die anderen gar nicht
   if(a.length<2) return `<img src="${webp(a[0])}" alt="${p.name}" loading="lazy">`;
-  return `<div class="gal">${a.map((u,n)=>`<div><img src="${webp(u)}" alt="${p.name}${n?` – Bild ${n+1}`:''}" loading="lazy"></div>`).join('')}</div>`
+  return `<div class="gal">${a.map((u,n)=>`<div><img src="${webp(u)}" alt="${p.name}${/-ki-\d/.test(u)?' – KI-generiertes Beispielbild':n?` – Bild ${n+1}`:''}" loading="lazy"></div>`).join('')}</div>`
     +`<button type="button" class="gnav prev" data-g="-1" aria-label="Vorheriges Bild">‹</button><button type="button" class="gnav next" data-g="1" aria-label="Nächstes Bild">›</button>`
     +`<span class="gdots" aria-hidden="true">${a.map((_,n)=>`<i${n?'':' class="on"'}></i>`).join('')}</span>`;
 };
