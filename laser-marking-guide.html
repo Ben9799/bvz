@@ -447,6 +447,7 @@ section { position: relative; z-index: 1; }
   letter-spacing: -0.03em;
   animation: fadeUp 0.6s 0.08s ease both;
 }
+@media(max-width:359px) { .page-hero h1 { font-size: 8.4vw; } .item-name { overflow-wrap: anywhere; } }
 .page-hero h1 span { color: var(--accent); }
 .page-hero-sub {
   font-size: 1.05rem; color: var(--muted2);
@@ -631,8 +632,9 @@ section { position: relative; z-index: 1; }
   display: grid; grid-template-columns: repeat(3, 1fr);
   gap: 1rem; margin-top: 1.8rem;
 }
+.feat-grid-2 { grid-template-columns: 1fr 1fr; }
 @media(max-width:640px) { .feat-grid { grid-template-columns: 1fr 1fr; } }
-@media(max-width:380px) { .feat-grid { grid-template-columns: 1fr; } }
+@media(max-width:520px) { .feat-grid { grid-template-columns: 1fr; } }
 
 .feat-card {
   background: var(--s1);
@@ -1262,7 +1264,7 @@ footer a:hover { color: var(--accent); }
     <p>Für viele Unternehmen ist die Rückverfolgbarkeit heute nicht mehr nur eine Komfortfrage, sondern ein integraler Teil der <strong>Qualitätssicherung und Compliance</strong>. Eine eindeutige Kennzeichnung hilft bei internen Prozessen, späteren Rückfragen, Dokumentation und Serienverwaltung.</p>
     <p>Je früher die Kennzeichnungslogik sauber aufgebaut ist, desto einfacher wird die spätere Produktion – und desto geringer ist der Aufwand bei Rückfragen oder Rückrufen.</p>
 
-    <div class="feat-grid" style="grid-template-columns: 1fr 1fr 1fr;">
+    <div class="feat-grid">
       <div class="feat-card">
         <div class="feat-icon">🏷️</div>
         <div class="feat-title">Seriennummer</div>
@@ -1305,7 +1307,7 @@ footer a:hover { color: var(--accent); }
     <p>In vielen Branchen ist die Bauteilkennzeichnung nicht frei wählbar, sondern an feste <strong>Normen und Standards</strong> gebunden. Wer als Zulieferer für <strong>Medizintechnik, Automobil, Maschinenbau, Luftfahrt oder Verteidigung</strong> fertigt, muss seine Teile oft eindeutig, dauerhaft und nach anerkannten Vorgaben markieren – genau dafür ist die Laserbeschriftung das ideale Verfahren.</p>
     <p>Wolf Lasermark setzt diese Anforderungen mit <strong>dauerhaften, fälschungssicheren Markierungen</strong> um – auf Basis Ihrer Seriennummern, Chargen, QR-/DataMatrix-Codes und CE-Kennzeichnung. So sind Ihre Bauteile audit- und rückverfolgbar gekennzeichnet.</p>
 
-    <div class="feat-grid" style="grid-template-columns: 1fr 1fr;">
+    <div class="feat-grid feat-grid-2">
       <div class="feat-card">
         <div class="feat-icon">🏥</div>
         <div class="feat-title">UDI – Medizintechnik</div>
