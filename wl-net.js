@@ -4,14 +4,22 @@
   var BUCKET='auftrage-edc6d.firebasestorage.app';
 
   // fields: {name, email, ..., _subject}. Throws on failure (callers offer mailto).
-  // Single switch point for the transport: still Formspree until our own relay is installed.
+  // Creates one document in Firestore "web-anfragen" (rules: create only); the relay on our
+  // machine mails it to info@ and deletes it (WL_projekt scripts/firebase-sync/web-anfragen-relay.js).
+  // form must be one of the names allowed in firestore.rules.
   async function sendAnfrage(form, fields){
-    var fd=new FormData();
-    Object.keys(fields).forEach(function(k){ fd.append(k, fields[k]==null?'':String(fields[k])); });
-    fd.append('_replyto', fields.email||'');
-    var r=await fetch('https://formspree.io/f/xpqjjobb',{method:'POST',headers:{'Accept':'application/json'},body:fd});
-    var data=null; try{ data=await r.json(); }catch(e){}
-    if(!r.ok || (data && data.ok===false)) throw new Error('Send failed ('+r.status+')');
+    var payload={};
+    Object.keys(fields).forEach(function(k){ if(k[0]!=='_') payload[k]=fields[k]==null?'':String(fields[k]); });
+    var r=await fetch('https://firestore.googleapis.com/v1/projects/auftrage-edc6d/databases/(default)/documents/web-anfragen?key=AIzaSyBLSp0en7wDD_71PF1n3qYXPF0YNTEWmIc',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({fields:{
+        form:{stringValue:form},
+        subject:{stringValue:String(fields._subject||'Neue Anfrage').slice(0,250)},
+        email:{stringValue:String(fields.email||'').trim().slice(0,200)},
+        payload:{stringValue:JSON.stringify(payload)}
+      }})
+    });
+    if(!r.ok) throw new Error('Send failed ('+r.status+')');
   }
 
   // Resolves to the public download URL. onProgress(0..1) is optional.
