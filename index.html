@@ -3795,6 +3795,7 @@ body.mode-firmen .privat-only { display: none !important; }
           </div>
           <button type="submit" class="cf-submit" id="cf-submit">✉️ Nachricht senden</button>
           <div class="cf-status" id="cf-status" role="status" aria-live="polite"></div>
+          <p style="font-size:.78rem;opacity:.75;margin:.7rem 0 0">Hinweise zur Verarbeitung Ihrer Daten finden Sie in unserer <a href="datenschutz.html" target="_blank" style="color:inherit;text-decoration:underline">Datenschutzerklärung</a>.</p>
           <p class="cf-hint">Mit dem Absenden stimmen Sie der Verarbeitung Ihrer Angaben zur Bearbeitung der Anfrage zu (siehe <a href="datenschutz.html">Datenschutz</a>).</p>
         </form>
 
@@ -3938,6 +3939,7 @@ body.mode-firmen .privat-only { display: none !important; }
   </div>
 </div>
 
+<script src="wl-net.js?v=1"></script>
 <script type="module">
 // ============================================================
 // FIREBASE STORAGE — Zeichnungs-Upload für den Angebot-Kalkulator
@@ -3945,8 +3947,6 @@ body.mode-firmen .privat-only { display: none !important; }
 // auf Größe/Typ begrenzt). Der API-Key ist ein öffentlicher Projekt-
 // Identifier (kein Secret) — Schutz erfolgt über die Storage-Rules.
 // ============================================================
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getStorage, ref, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBLSp0en7wDD_71PF1n3qYXPF0YNTEWmIc",
@@ -3957,8 +3957,6 @@ const firebaseConfig = {
   appId: "1:675308449934:web:b4c1fc2e190647ace419df"
 };
 
-const fbApp = initializeApp(firebaseConfig, "wl-website");
-const storage = getStorage(fbApp);
 
 // Live-Zähler "bearbeitete Anfragen" (öffentlich lesbar: stats/anfragen).
 // Reiner REST-Read (kein zusätzliches SDK). Fällt still auf 16 zurück.
@@ -3991,17 +3989,8 @@ window.wlUploadZeichnung = function(file, onProgress){
     }
     const safe = file.name.replace(/[^\w.\-]+/g, "_").slice(-80);
     const path = "angebot-uploads/" + Date.now() + "-" + Math.random().toString(36).slice(2,8) + "-" + safe;
-    const task = uploadBytesResumable(ref(storage, path), file, {
-      contentType: file.type || "application/octet-stream"
-    });
-    task.on("state_changed",
-      (snap) => { if (onProgress) onProgress(snap.totalBytes ? snap.bytesTransferred / snap.totalBytes : 0); },
-      (err) => reject(err),
-      async () => {
-        try { resolve({ url: await getDownloadURL(task.snapshot.ref), name: file.name }); }
-        catch (e) { reject(e); }
-      }
-    );
+    window.WLNet.upload(file, path, file.type || "application/octet-stream", onProgress)
+      .then((url) => resolve({ url, name: file.name }), reject);
   });
 };
 </script>
@@ -4826,21 +4815,7 @@ window.wlUploadZeichnung = function(file, onProgress){
     };
 
     try {
-      const formData = new FormData();
-      Object.entries(payload).forEach(([k,v]) => formData.append(k, v == null ? '' : String(v)));
-      formData.append('_replyto', state.contact.email || '');
-      formData.append('_to', 'info@wolf-lasermark.de');
-
-      const res = await fetch('https://formspree.io/f/xpqjjobb', {
-        method: 'POST',
-        headers: { 'Accept':'application/json' },
-        body: formData
-      });
-      let data = null;
-      try { data = await res.json(); } catch(e) {}
-      if (!res.ok || (data && data.ok === false)){
-        throw new Error((data && (data.error || (data.errors && data.errors.map(x => x.message).join(', ')))) || 'Send failed');
-      }
+      await window.WLNet.sendAnfrage('chat', payload);
 
       // success
       disablePreviousInteractives();
@@ -5456,19 +5431,13 @@ revealEls.forEach(el=>revealObs.observe(el));
     if(!(vName && vMail && vMsg)){ setStatus('Bitte füllen Sie die markierten Felder aus.', 'err'); return; }
 
     btn.disabled = true; setStatus('Wird gesendet …', '');
-    var fd = new FormData();
-    fd.append('name', name.value.trim());
-    fd.append('email', email.value.trim());
-    fd.append('nachricht', msg.value.trim());
-    fd.append('_subject', 'Neue Anfrage über Kontaktformular – ' + name.value.trim());
     try {
-      var res = await fetch('https://formspree.io/f/xpqjjobb', {
-        method:'POST', body:fd, headers:{ 'Accept':'application/json' }
+      await window.WLNet.sendAnfrage('kontakt', {
+        name: name.value.trim(), email: email.value.trim(), nachricht: msg.value.trim(),
+        _subject: 'Neue Anfrage über Kontaktformular – ' + name.value.trim()
       });
-      if(res.ok){
         form.reset();
         setStatus('✓ Vielen Dank! Ihre Nachricht ist angekommen – wir melden uns in der Regel innerhalb von 8 Stunden.', 'ok');
-      } else { throw new Error('formspree'); }
     } catch(err){
       setStatus('Senden derzeit nicht möglich. Wir öffnen Ihr E-Mail-Programm …', 'err');
       var body = encodeURIComponent('Name: ' + name.value.trim() + '\nE-Mail: ' + email.value.trim() + '\n\n' + msg.value.trim());

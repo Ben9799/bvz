@@ -12,10 +12,6 @@
    Rechtliches (IT-Recht-AGB 2.4, §312j BGB): erst der eigene Knopf "Zahlungspflichtig
    bestellen" schliesst die Bestellung ab — die PayPal-/Kartenknoepfe sind nur der Zahlungsschritt.
    Ohne Haken bei AGB/Widerruf bleibt der Knopf gesperrt. */
-import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getStorage, ref, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
-import { getFirestore, doc, setDoc, getDoc, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 /* LIVE-Client-ID (geprueft 2026-08-30 gegen developer.paypal.com/dashboard/applications/live,
    App "WL Gravur Shop Live"). Die alte Sandbox-ID AVoTaZt4… NIE wieder einsetzen. */
@@ -31,21 +27,29 @@ const firebaseConfig = {
   messagingSenderId:"675308449934",
   appId:"1:675308449934:web:b4c1fc2e190647ace419df"
 };
-const app = getApps().find(a=>a.name==="wl-privat") || initializeApp(firebaseConfig, "wl-privat");
-const storage = getStorage(app), db = getFirestore(app), auth = getAuth(app);
-const authReady = new Promise(resolve=>{
-  let done=false;
-  onAuthStateChanged(auth, u=>{ if(u && !done){ done=true; resolve(true); } });
-  signInAnonymously(auth).catch(e=>{ console.error("Anon-Auth",e); if(!done){ done=true; resolve(false); } });
-});
-function upload(blob, path, contentType){
+/* SDK + anonyme Anmeldung erst, wenn der Kunde die Kasse oeffnet (§ 25 TDDDG):
+   beim blossen Ansehen des Shops wird nichts im Browser gespeichert. */
+const SDK="https://www.gstatic.com/firebasejs/10.12.2/firebase-";
+let fbP=null;
+function fb(){
+  return fbP || (fbP=(async()=>{
+    const [a,st,fs,au]=await Promise.all(["app","storage","firestore","auth"].map(m=>import(SDK+m+".js")));
+    const app=a.getApps().find(x=>x.name==="wl-privat") || a.initializeApp(firebaseConfig,"wl-privat");
+    const auth=au.getAuth(app);
+    await auth.authStateReady();
+    if(!auth.currentUser){ try{ await au.signInAnonymously(auth); }catch(e){ console.error("Anon-Auth",e); } }
+    return Object.assign({}, st, fs, { storage:st.getStorage(app), db:fs.getFirestore(app) });
+  })().catch(e=>{ fbP=null; throw e; }));
+}
+async function upload(blob, path, contentType){
+  const { ref, storage, uploadBytesResumable, getDownloadURL }=await fb();
   return new Promise((resolve,reject)=>{
     const task=uploadBytesResumable(ref(storage,path), blob, {contentType});
     task.on("state_changed", null, reject, async()=>{ try{ resolve(await getDownloadURL(task.snapshot.ref)); }catch(e){ reject(e); } });
   });
 }
 async function saveOrder(id, data){
-  await authReady;
+  const { setDoc, doc, db, serverTimestamp }=await fb();
   return setDoc(doc(db,"privat-bestellungen",id), Object.assign({}, data, { status:"neu", createdAt: serverTimestamp() }));
 }
 /* Seit 2026-11-24 gibt es keine Formspree-Mail mehr: die Bestell-Mail an uns verschickt
@@ -71,7 +75,7 @@ async function validateCoupon(code){
   code=String(code||"").trim().toUpperCase();
   if(!code) return { ok:false, reason:"Bitte einen Code eingeben." };
   try{
-    await authReady;
+    const { getDoc, doc, db }=await fb();
     const snap=await getDoc(doc(db,"coupons",code));
     if(!snap.exists()) return { ok:false, reason:"Code nicht gefunden." };
     const c=snap.data();
@@ -82,9 +86,9 @@ async function validateCoupon(code){
 }
 async function redeemCoupon(code, refId){
   code=String(code||"").trim().toUpperCase(); if(!code) return { ok:false };
-  const cRef=doc(db,"coupons",code);
   try{
-    await authReady;
+    const { doc, db, runTransaction }=await fb();
+    const cRef=doc(db,"coupons",code);
     return await runTransaction(db, async tx=>{
       const snap=await tx.get(cRef); if(!snap.exists()) return { ok:false };
       const c=snap.data();
@@ -370,6 +374,7 @@ function loadPaypal(){
 }
 function open(order){
   if(!order || !(order.unit>0)){ console.warn('WLCheckout: kein Preis'); return false; }
+  fb().catch(e=>console.error('Firebase',e));
   O=order; coupon=null; $('coCoupon').disabled=false; $('coCoupon').value=''; $('coCpBtn').textContent='Einlösen'; $('coCpMsg').textContent='';
   $('coQty').value=1; $('coQtyMsg').textContent=''; $('coAgb').checked=false; $('coOrderBtn').disabled=true;
   $('coImg').src=order.img||''; $('coImg').style.visibility=order.img?'visible':'hidden';

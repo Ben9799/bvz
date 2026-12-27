@@ -1229,6 +1229,7 @@ input.valid { border-color: rgba(34,197,94,0.4); }
     <button class="btn-submit" id="submitBtn" onclick="submitForm()">
       <span id="btnText">📩 Gravur-Anfrage kostenlos & unverbindlich absenden</span>
     </button>
+    <p style="font-size:.78rem;opacity:.75;margin:.7rem 0 0">Hinweise zur Verarbeitung Ihrer Daten finden Sie in unserer <a href="datenschutz.html" target="_blank" style="color:inherit;text-decoration:underline">Datenschutzerklärung</a>.</p>
   </div>
   <p style="text-align:center;font-size:0.75rem;color:var(--muted);margin-top:0.6rem;">✓ Keine Kaufpflicht &nbsp;·&nbsp; ✓ Keine Vorauszahlung &nbsp;·&nbsp; ✓ Antwort ≤ 3h werktags</p>
 </div>
@@ -1485,6 +1486,7 @@ input.valid { border-color: rgba(34,197,94,0.4); }
 
 </div><!-- end page -->
 
+<script src="wl-net.js?v=1"></script>
 <script>
 // ===== STATE =====
 let currentStep = 1;
@@ -2373,24 +2375,7 @@ async function submitForm() {
   };
 
   try {
-    const formData = new FormData();
-    Object.entries(payload).forEach(([key, value]) => {
-      formData.append(key, value == null ? '' : String(value));
-    });
-    formData.append('_replyto', document.getElementById('email').value || '');
-    formData.append('_to', 'info@wolf-lasermark.de');
-
-    const res = await fetch('https://formspree.io/f/xpqjjobb', {
-      method: 'POST',
-      headers: { 'Accept': 'application/json' },
-      body: formData
-    });
-
-    let data = null;
-    try { data = await res.json(); } catch(e) {}
-    if (!res.ok || (data && data.ok === false)) {
-      throw new Error((data && (data.error || data.errors?.map(x => x.message).join(', '))) || 'Send failed');
-    }
+    await window.WLNet.sendAnfrage('bestellung', payload);
 
     document.getElementById('successName').textContent = document.getElementById('name').value;
     document.getElementById('mainLayout').style.display = 'none';
@@ -2494,6 +2479,9 @@ window.togglePill = function(el) {
 </script>
 
 
+<nav class="legal-links" aria-label="Rechtliches" style="flex-basis:100%;text-align:center;padding:22px 16px 26px;font-size:13px;opacity:.8">
+  <a href="index.html" style="color:inherit;margin:0 8px">Startseite</a><a href="impressum.html" style="color:inherit;margin:0 8px">Impressum</a><a href="datenschutz.html" style="color:inherit;margin:0 8px">Datenschutz</a><a href="AGB.html" style="color:inherit;margin:0 8px">AGB</a>
+</nav>
 <script type="module" src="analytics.js"></script>
 </body>
 </html>

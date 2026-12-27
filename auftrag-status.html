@@ -332,10 +332,6 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14
 
 <!-- Firebase -->
 <script type="module">
-import{initializeApp,getApps}from'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
-import{getFirestore,doc,getDoc,collection,getDocs,updateDoc}from'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
-import{getStorage,ref,getDownloadURL}from'https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js';
-import{getAuth,signInAnonymously,onAuthStateChanged}from'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
 
 const firebaseConfig={
   apiKey:"AIzaSyBLSp0en7wDD_71PF1n3qYXPF0YNTEWmIc",
@@ -346,23 +342,29 @@ const firebaseConfig={
   appId:"1:675308449934:web:b4c1fc2e190647ace419df"
 };
 
-try{
-  const app=getApps().length?getApps()[0]:initializeApp(firebaseConfig);
-  window.db=getFirestore(app);
-  window._fsStorage=getStorage(app);
-  window._fsDoc=doc;
-  window._fsGetDoc=getDoc;
-  window._fsUpdateDoc=updateDoc;
-  window._fsCollection=collection;
-  window._fsGetDocs=getDocs;
-  window._fsRef=ref;
-  window._fsGetDownloadURL=getDownloadURL;
-  // Anonymous auth so Firestore Rules accept Muster-Antworten
-  const auth=getAuth(app);
-  signInAnonymously(auth).catch(e=>console.warn('Anon auth:',e));
-}catch(e){
-  console.error('Firebase init failed:',e);
-}
+// SDK erst laden, wenn der Kunde einen Auftrag abfragt (§ 25 TDDDG); anonyme
+// Anmeldung erst, wenn er das Muster freigibt/beanstandet (Firestore Rules).
+const V='https://www.gstatic.com/firebasejs/10.7.1/firebase-';
+let _p=null;
+window._fsReady=()=>_p||(_p=(async()=>{
+  const [a,f,st]=await Promise.all([import(V+'app.js'),import(V+'firestore.js'),import(V+'storage.js')]);
+  const app=a.getApps().length?a.getApps()[0]:a.initializeApp(firebaseConfig);
+  window._fsApp=app;
+  window._fsStorage=st.getStorage(app);
+  window._fsDoc=f.doc;
+  window._fsGetDoc=f.getDoc;
+  window._fsUpdateDoc=async(...x)=>{
+    const u=await import(V+'auth.js'); const auth=u.getAuth(app);
+    await auth.authStateReady();
+    if(!auth.currentUser) await u.signInAnonymously(auth);
+    return f.updateDoc(...x);
+  };
+  window._fsCollection=f.collection;
+  window._fsGetDocs=f.getDocs;
+  window._fsRef=st.ref;
+  window._fsGetDownloadURL=st.getDownloadURL;
+  window.db=f.getFirestore(app);
+})().catch(e=>{ _p=null; console.error('Firebase init failed:',e); }));
 
 // Auto-load from URL param
 const params=new URLSearchParams(window.location.search);
@@ -533,6 +535,7 @@ async function lookupStatus(){
   let order=null;
 
   // Load from Firestore — no login required (public read via Firestore Rules)
+  if(window._fsReady) await window._fsReady();
   if(window.db && window._fsGetDoc){
     try{
       const snap=await window._fsGetDoc(window._fsDoc(window.db,'orders',id));
@@ -676,6 +679,9 @@ async function lookupStatus(){
 }
 </script>
 
+<nav class="legal-links" aria-label="Rechtliches" style="flex-basis:100%;text-align:center;padding:22px 16px 26px;font-size:13px;opacity:.8">
+  <a href="index.html" style="color:inherit;margin:0 8px">Startseite</a><a href="impressum.html" style="color:inherit;margin:0 8px">Impressum</a><a href="datenschutz.html" style="color:inherit;margin:0 8px">Datenschutz</a><a href="AGB.html" style="color:inherit;margin:0 8px">AGB</a>
+</nav>
 <script type="module" src="analytics.js"></script>
 </body>
 </html>
