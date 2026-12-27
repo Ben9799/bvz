@@ -287,6 +287,9 @@ header{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rg
 .brand span{color:var(--accent)}
 .back-link{font-size:0.88rem;color:var(--muted2);font-weight:600;padding:0.5rem 1rem;border:1px solid var(--border);border-radius:999px;transition:.2s}
 .back-link:hover{color:var(--accent);border-color:var(--accent)}
+@media(max-width:480px){.header-inner{padding:.8rem 1rem;gap:.6rem}.brand{font-size:1rem;gap:.5rem;white-space:nowrap}.brand img{width:30px;height:30px}.back-link{font-size:.8rem;padding:.45rem .75rem;white-space:nowrap}}
+@media(max-width:400px){.brand{font-size:.92rem}.back-link .long{display:none}}
+@media(max-width:370px){.back-link .txt{display:none}}
 
 /* HERO */
 .hero{padding:3.4rem 0 1.6rem;text-align:center}
@@ -361,7 +364,7 @@ input[type=file]{display:none}
       <picture><source srcset="images/wolf-lasermark-icon.webp" type="image/webp"><img src="images/wolf-lasermark-icon.png" alt="Wolf Lasermark"></picture>
       <div>Wolf <span>Lasermark</span></div>
     </a>
-    <a href="index.html" class="back-link">← Zur Startseite</a>
+    <a href="index.html" class="back-link" aria-label="Zur Startseite">←<span class="txt"> <span class="long">Zur </span>Startseite</span></a>
   </div>
 </header>
 
