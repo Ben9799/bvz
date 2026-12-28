@@ -419,6 +419,14 @@ section { position: relative; z-index: 1; }
 @media(max-width:640px) { .feat-grid { grid-template-columns: 1fr 1fr; } }
 @media(max-width:520px) { .feat-grid { grid-template-columns: 1fr; } }
 
+.photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-top: 2rem; }
+@media(max-width:640px) { .photo-grid { grid-template-columns: 1fr; } }
+.photo-fig { margin: 0; min-width: 0; background: var(--s1); border: 1px solid var(--border2); border-radius: var(--radius); overflow: hidden; }
+.photo-fig img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; background: var(--s2); }
+.photo-fig img.contain { object-fit: contain; padding: 1rem; }
+.photo-fig figcaption { padding: 0.9rem 1.1rem 1.1rem; font-size: 0.86rem; line-height: 1.55; color: var(--muted2); }
+.photo-fig figcaption strong { color: var(--text); }
+
 .feat-card {
   background: var(--s1);
   border: 1px solid var(--border2);
