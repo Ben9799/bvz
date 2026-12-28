@@ -96,8 +96,8 @@ function openBanner(fromLink) {
   const root = banner.attachShadow({ mode: "open" });
   root.innerHTML = `<style>
     :host{all:initial}
-    .b{position:fixed;left:16px;right:16px;bottom:16px;z-index:2147483000;box-sizing:border-box;max-width:760px;margin:0 auto;
-      max-height:calc(100vh - 32px);overflow:auto;padding:18px 20px;background:#fff;color:#1c1c1c;border:1px solid #cfc8c1;border-radius:10px;
+    .b{position:fixed;left:16px;right:16px;bottom:16px;z-index:2147483000;box-sizing:border-box;max-width:520px;margin:0 auto;
+      max-height:calc(100vh - 32px);overflow:auto;padding:14px 16px;background:#fff;color:#1c1c1c;border:1px solid #cfc8c1;border-radius:10px;
       box-shadow:0 12px 40px rgba(0,0,0,.28);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left}
     h2{margin:0 0 6px;font-size:16px;line-height:1.3;font-weight:650}
     h2:focus{outline:none}
@@ -111,12 +111,10 @@ function openBanner(fromLink) {
     @media(max-width:520px){.b{left:8px;right:8px;bottom:8px;padding:14px;font-size:13px}}
   </style>
   <section class="b" role="region" aria-labelledby="t">
-    <h2 id="t" tabindex="-1">Dürfen wir Ihren Besuch statistisch erfassen?</h2>
-    <p>Um unsere Website zu verbessern, möchten wir zählen, welche Seiten aufgerufen werden. Nur wenn Sie zustimmen, speichern wir
-      eine zufällige Kennung in Ihrem Browser (für die Dauer der Sitzung) und übermitteln Seite, Zeitpunkt, verweisende Website,
-      Gerätetyp und Sprache an unseren Dienstleister Google Firebase, der die Daten in den USA speichert.</p>
-    <p>Die Einwilligung ist freiwillig und jederzeit über „Statistik-Einstellungen“ am Seitenende widerrufbar.
-      <a href="${base}datenschutz.html#statistik">Details und Datenschutz</a> · <a href="${base}impressum.html">Impressum</a></p>
+    <h2 id="t" tabindex="-1">Besucherstatistik erlauben?</h2>
+    <p>Wir möchten zählen, welche Seiten besucht werden. Dafür speichern wir eine zufällige Kennung in Ihrem Browser
+      und nutzen Google Firebase (USA). Freiwillig und jederzeit am Seitenende widerrufbar.
+      <a href="${base}datenschutz.html#statistik">Details</a> · <a href="${base}impressum.html">Impressum</a></p>
     ${status}
     <div class="r"><button type="button" data-ok="0">Ablehnen</button><button type="button" data-ok="1">Akzeptieren</button></div>
   </section>`;
