@@ -4788,7 +4788,7 @@ window.wlUploadZeichnung = function(file, onProgress){
 
   function step10_contact(){
     enterStep(9);
-    addBotMessage('Letzter Schritt 👇 Wohin dürfen wir das <strong>verbindliche Angebot</strong> senden? Antwort werktags <strong>innerhalb von 3 Stunden</strong>.', 400).then(() => {
+    addBotMessage('Letzter Schritt 👇 Wohin dürfen wir das <strong>verbindliche Angebot</strong> senden? Antwort werktags <strong>innerhalb von 8 Stunden</strong>.', 400).then(() => {
       const formHtml = `
         <div>
           <label>Name <span class="req">*</span></label>
@@ -4927,7 +4927,7 @@ ${payload.notiz}`
       <div class="chat-success-title">Anfrage gesendet 🎉</div>
       <div class="chat-success-sub">
         Danke, <strong style="color:#fff">${escapeHtml(state.contact.name)}</strong>!<br>
-        Wir melden uns <strong style="color:#fff">innerhalb von 3 Stunden</strong> (werktags) mit einem unverbindlichen Angebot.<br><br>
+        Wir melden uns <strong style="color:#fff">innerhalb von 8 Stunden</strong> (werktags) mit einem unverbindlichen Angebot.<br><br>
         <span style="font-size:0.78rem;color:#5a6877;">Wolf Lasermark · Bruckmühl bei Rosenheim</span>
       </div>
     `;
