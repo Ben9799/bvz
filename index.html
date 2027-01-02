@@ -3092,6 +3092,66 @@ body.mode-firmen .privat-only { display: none !important; }
 @media (max-width:560px){ .contact-form .cf-row { grid-template-columns:1fr; } }
 
 </style>
+<style>
+/* ===== Tidy-up 2027-01: one content width, readable sizes, calmer spacing ===== */
+html { scroll-padding-top: 110px; }
+.leistungen-inner, .quickstart-inner, .beispiele-inner, .reviews-inner, .mb-inner, .process-inner, .header-inner,
+.tech-inner.wrap, .contact-inner.wrap, .about-inner.wrap { max-width: 1120px; margin-left: auto; margin-right: auto; }
+.tech-inner.wrap, .contact-inner.wrap, .about-inner.wrap { padding-left: 0; padding-right: 0; }
+nav a, .nav-more-btn { font-size: .95rem !important; }
+.nav-more-btn { color: var(--muted2); font-weight: 500; padding: .4rem .85rem; opacity: 1; }
+.nav-cta { font-size: .95rem !important; }
+.mode-bar, .mode-badge, .mode-bar button { font-size: .875rem; }
+.section-sub, .hero-sub, .leist-desc, .review-text { color: #a3a3b3; }
+.review-text { color: #3c4043; }
+.section-sub { font-size: 1.0625rem; }
+.section-tag, .hero-badge, .trust-chip, .trust-chip.featured, .tc-label, .tc-stat-label, .footer-heading, .contact-email-label { font-size: .875rem; letter-spacing: .05em; }
+.qs-title, .f-step h3, .why-title { font-size: 1.125rem; }
+.qs-desc, .f-step p, .why-desc, .leist-desc, .leist-list li, .tech-feat, .faq-a, .contact-box p { font-size: 1rem !important; line-height: 1.65; color: #a3a3b3; }
+.tech-feat { color: var(--text); }
+.qs-btn, .leist-cta a, .faq-q, .ratgeber-card .rg-title, .contact-email-addr { font-size: 1rem !important; }
+.leist-title { font-size: 1.3rem; }
+.quickstart-note, .footer-col a, .footer-note, .footer-bottom p, .review-author, .g-summary .meta .cnt, .reviews-badge a, .cf-hint, .contact-form label { font-size: .875rem !important; color: #a3a3b3; }
+.review-author, .g-summary .meta .cnt, .reviews-badge a { color: #5f6368; }
+.hero-trial { font-size: 1rem; }
+.leistungen, .beispiele, .reviews, .mb-sec, .process, .tech, .about, .faq, .contact { padding-top: 7.5rem; padding-bottom: 7.5rem; }
+.leistungen-header, .beispiele-header, .reviews-header, .mb-header, .process-header, .faq-header { margin-bottom: 3.5rem; }
+.leistungen-header .section-sub, .mb-header .section-sub { margin-left: auto; margin-right: auto; }
+.g-summary { margin-top: 1.5rem; }
+.hero { padding-top: 5.5rem; padding-bottom: 5.5rem; }
+.hero-trust { gap: .75rem; }
+.quickstart-card { padding: 2rem !important; }
+.quickstart-inner { gap: 1.5rem !important; }
+.why-list { gap: 1.75rem; }
+#main .mb-mat, #main .mb-mark .mb-t { font-size: 1rem; }
+#main .mb-panel .mb-note, #main .mb-mark .mb-d { font-size: 1rem; color: #a3a3b3; }
+#main .mb-btn { font-size: 1rem; }
+#main .mb-mark .mb-badge { font-size: .8125rem; text-transform: none; }
+/* Chips fit on one row; the remaining WhatsApp button spans the card */
+.hero-trust { max-width: none; gap: .5rem; }
+.trust-chip, .trust-chip.featured { letter-spacing: -.02em; font-size: .8125rem; padding-left: .75rem; padding-right: .75rem; }
+.contact-btns { grid-template-columns: 1fr !important; }
+.contact-btns > * { grid-column: 1 / -1; width: 100%; }
+/* Calmer launcher: no endless pulsing next to the WhatsApp button */
+.offer-launcher::before, .offer-launcher::after { display: none; }
+.tl-draft { position: fixed; left: 12px; bottom: 12px; z-index: 950; background: #f5c542; color: #111; font: 700 14px sans-serif; padding: .3rem .7rem; border-radius: 6px; pointer-events: none; }
+@media (min-width: 1000px) {
+  .quickstart-inner { grid-template-columns: 1fr 1fr !important; }
+}
+@media (max-width: 780px) {
+  .reviews-grid.few { grid-template-columns: 1fr; }
+  .leistungen, .beispiele, .reviews, .mb-sec, .process, .tech, .about, .faq, .contact { padding-top: 4.5rem; padding-bottom: 4.5rem; padding-left: 1.5rem; padding-right: 1.5rem; }
+  .hero { padding-top: 3.5rem; padding-bottom: 3.5rem; }
+  .contact-box { padding-left: 1.25rem; padding-right: 1.25rem; }
+  body.tl-top .offer-launcher { opacity: 0; visibility: hidden; }
+  .mode-bar, .mode-badge, .mode-bar button, .mode-bar a, .mode-bar span { font-size: .8125rem; white-space: nowrap; }
+  .mode-bar { gap: .5rem; }
+  .float-wa { display: flex; width: 50px; height: 50px; right: 10px; bottom: 16px; }
+  .offer-launcher { right: 10px; bottom: 76px; }
+  .tl-draft { display: none; }
+}
+@media (max-width: 980px) { nav { background: #0a0a0c; } }
+</style>
 </head>
 <body class="mode-firmen">
 
@@ -3152,24 +3212,25 @@ body.mode-firmen .privat-only { display: none !important; }
       <nav id="nav">
         <a href="#leistungen">Leistungen</a>
         <a href="#services">Beispiele</a>
-        <a href="laser-marking-guide.html">Kennzeichnung</a>
-        <a href="laser-testservice.html">Testservice</a>
-        <a href="nachbestellung.html" class="firmen-only">Nachbestellung</a>
         <a href="privat.html">Geschenke</a>
         <a href="#contact">Kontakt</a>
         <div class="nav-more">
           <button type="button" class="nav-more-btn" aria-expanded="false" aria-haspopup="true">Mehr ▾</button>
           <div class="nav-more-menu">
+            <a href="auftrag-status.html">Auftrag verfolgen</a>
+            <a href="nachbestellung.html">Nachbestellung</a>
+            <a href="laser-testservice.html">Testservice</a>
+            <a href="laser-marking-guide.html">Leitfaden Kennzeichnung</a>
             <a href="#bewertungen">Stimmen</a>
             <a href="#process">Ablauf</a>
             <a href="#tech">Technologie</a>
             <a href="#about">Über uns</a>
             <a href="#faq">FAQ</a>
-            <a href="typenschild.html" class="firmen-only">🏷️ Typenschild</a>
+            <a href="typenschild.html" class="firmen-only">Typenschild gestalten</a>
           </div>
         </div>
         <a href="#contact" class="nav-cta privat-only">✨ Anfragen</a>
-        <a href="bestellung.html" class="nav-cta firmen-only">🧮 Angebot kalkulieren</a>
+        <a href="bestellung.html" class="nav-cta firmen-only">Angebot kalkulieren</a>
       </nav>
     </div>
   </header>
@@ -3179,7 +3240,7 @@ body.mode-firmen .privat-only { display: none !important; }
     <div class="hero-lines"></div>
     <picture><source srcset="images/wolf-lasermark.webp" type="image/webp"><img class="hero-watermark" src="images/wolf-lasermark.png" alt="" aria-hidden="true"></picture>
     <div class="hero-inner">
-      <div class="hero-badge">⚡ Wolf Lasermark · Bruckmühl bei Rosenheim</div>
+      <div class="hero-badge">Wolf Lasermark · Bruckmühl bei Rosenheim</div>
 
       <!-- Privat -->
       <h1 class="privat-only">Lasergravuren die<br><span>unvergesslich</span> bleiben</h1>
@@ -3193,19 +3254,17 @@ body.mode-firmen .privat-only { display: none !important; }
       <h1 class="firmen-only">Dauerhafte Metall-Kennzeichnung<br>für <span>Ihr Unternehmen</span></h1>
       <p class="hero-sub firmen-only">Seriennummern, QR-Codes &amp; CE-Kennzeichnung – normgerecht graviert. <strong>Angebot in Sekunden, Muster in 48&nbsp;h.</strong></p>
       <div class="hero-ctas firmen-only">
-        <a href="bestellung.html" class="btn-primary">🧮 Jetzt Angebot kalkulieren</a>
-        <a href="#contact" class="btn-ghost">💬 Direkt anfragen →</a>
+        <a href="bestellung.html" class="btn-primary">Jetzt Angebot kalkulieren</a>
+        <a href="#contact" class="btn-ghost">Direkt anfragen →</a>
       </div>
       <button type="button" class="hero-video-btn" id="heroVideoOpen" aria-label="Video ansehen (25 Sekunden)">
         <img src="videos/b2b-reel-poster.jpg" alt="" width="46" height="46" loading="lazy"><span><span class="hvb-play">▶</span> So sieht's aus · 25 Sek.</span>
       </button>
-      <p class="hero-trial firmen-only">🎁 Neukunde? Testen Sie uns risikofrei mit einer <a href="kostenlose-probegravur.html">kostenlosen Probegravur&nbsp;→</a></p>
+      <p class="hero-trial firmen-only">Neukunde? Testen Sie uns risikofrei mit einer <a href="kostenlose-probegravur.html">kostenlosen Probegravur&nbsp;→</a></p>
 
       <div class="hero-trust">
-        <span class="trust-chip featured"><span class="ic">🤝</span> Bereits <strong class="js-anf-count">109</strong>&nbsp;Anfragen bearbeitet</span>
-        <span class="trust-chip"><span class="ic">✓</span> ±0,01 mm Präzision</span>
+        <span class="trust-chip featured"><span class="ic">🤝</span> <strong class="js-anf-count">109</strong>&nbsp;Nachrichten beantwortet</span>
         <span class="trust-chip"><span class="ic">✓</span> Antwort in ≤ 8h</span>
-        <span class="trust-chip firmen-only"><span class="ic">✓</span> Express-Aufträge möglich</span>
         <span class="trust-chip"><span class="ic">✓</span> Keine Mindestmenge</span>
       </div>
     </div>
@@ -3259,7 +3318,7 @@ body.mode-firmen .privat-only { display: none !important; }
   <section class="leistungen reveal" id="leistungen">
     <div class="leistungen-inner">
       <div class="leistungen-header">
-        <div class="section-tag">⚡ Leistungen</div>
+        <div class="section-tag">Leistungen</div>
         <h2 class="section-title" id="leist-title">Unsere <span>Leistungen</span></h2>
         <p class="section-sub" id="leist-sub">Individuelle Lösungen für jeden Bedarf – vom Einzelstück bis zur Großserie.</p>
       </div>
@@ -3294,7 +3353,7 @@ body.mode-firmen .privat-only { display: none !important; }
             <li>Bauteile für Automotive und Luft- & Raumfahrt</li>
           </ul>
           <div class="leist-cta">
-            <a href="bestellung.html">🧮 Jetzt Angebot kalkulieren →</a>
+            <a href="bestellung.html">Jetzt Angebot kalkulieren →</a>
           </div>
         </div>
         <div class="leist-card firmen-only">
@@ -3307,7 +3366,7 @@ body.mode-firmen .privat-only { display: none !important; }
             <li>Musterfoto, ehrliche Einschätzung und Serien-Angebot</li>
           </ul>
           <div class="leist-cta">
-            <a href="laser-testservice.html">🔬 Jetzt Test anfragen →</a>
+            <a href="laser-testservice.html">Jetzt Test anfragen →</a>
           </div>
         </div>
       </div>
@@ -3318,7 +3377,7 @@ body.mode-firmen .privat-only { display: none !important; }
   <section class="beispiele reveal" id="services">
     <div class="beispiele-inner">
       <div class="beispiele-header">
-        <div class="section-tag">🖼 Beispiele</div>
+        <div class="section-tag">Beispiele</div>
         <h2 class="section-title">Arbeiten mit <span>klarer Präsentation</span></h2>
       </div>
 
@@ -3339,7 +3398,7 @@ body.mode-firmen .privat-only { display: none !important; }
           <span class="gallery-chip">100W JPT Faserlaser</span>
           <span class="gallery-chip">±0,01 mm Präzision</span>
         </div>
-        <a href="#contact" class="btn-ghost">💬 Projekt anfragen</a>
+        <a href="#contact" class="btn-ghost">Projekt anfragen</a>
       </div>
     </div>
 
@@ -3357,7 +3416,7 @@ body.mode-firmen .privat-only { display: none !important; }
   <section class="reviews reveal" id="bewertungen">
     <div class="reviews-inner">
       <div class="reviews-header">
-        <div class="section-tag">💬 Stimmen</div>
+        <div class="section-tag">Stimmen</div>
         <h2 class="section-title">Was Kunden <span>über uns sagen</span></h2>
         <p class="section-sub">Echte Bewertungen aus unserem <span class="g-logo"><span class="b">G</span><span class="r">o</span><span class="y">o</span><span class="b">g</span><span class="g">l</span><span class="r">e</span></span>-Unternehmensprofil, wörtlich wiedergegeben und ohne Namen. Jede Bewertung stammt von einem verifizierten Konto und ist dort jederzeit nachprüfbar.</p>
         <div class="g-summary">
@@ -3422,9 +3481,9 @@ body.mode-firmen .privat-only { display: none !important; }
   <section class="mb-sec reveal" id="markierungsberater">
     <div class="mb-inner">
       <div class="mb-header">
-        <div class="section-tag">🎯 Markierungsberater</div>
+        <div class="section-tag">Markierungsberater</div>
         <h2 class="section-title">Welche Markierung für <span>welches Material</span>?</h2>
-        <p class="section-sub">Wählen Sie Ihr Werkstoff – wir zeigen die passenden Verfahren auf unserem 100&nbsp;W JPT-MOPA-Faserlaser.</p>
+        <p class="section-sub">Wählen Sie Ihren Werkstoff – wir zeigen die passenden Verfahren auf unserem 100&nbsp;W JPT-MOPA-Faserlaser.</p>
       </div>
       <div class="mb-grid">
         <div class="mb-mats" id="mbMats"></div>
@@ -3504,7 +3563,7 @@ body.mode-firmen .privat-only { display: none !important; }
   <section class="leistungen reveal" id="ratgeber">
     <div class="leistungen-inner">
       <div class="leistungen-header">
-        <div class="section-tag">📚 Ratgeber &amp; Wissen</div>
+        <div class="section-tag">Ratgeber &amp; Wissen</div>
         <h2 class="section-title">Fachwissen zur <span>Laserkennzeichnung</span></h2>
       </div>
       <div class="ratgeber-grid">
@@ -3548,7 +3607,7 @@ body.mode-firmen .privat-only { display: none !important; }
   <section class="process reveal" id="process">
     <div class="process-inner">
       <div class="process-header">
-        <div class="section-tag">📋 Ablauf</div>
+        <div class="section-tag">Ablauf</div>
         <h2 class="section-title">So einfach <span>funktioniert's</span></h2>
         <p class="section-sub">Unkompliziert, transparent – von der Anfrage bis zur fertigen Gravur.</p>
       </div>
@@ -3599,7 +3658,7 @@ body.mode-firmen .privat-only { display: none !important; }
         </div>
       </div>
       <div class="process-cta firmen-only" style="margin-top:2rem;">
-        <a href="bestellung.html" class="btn-primary" style="display:inline-flex;">🧮 Jetzt Angebot kalkulieren</a>
+        <a href="bestellung.html" class="btn-primary" style="display:inline-flex;">Jetzt Angebot kalkulieren</a>
       </div>
     </div>
   </section>
@@ -3608,7 +3667,7 @@ body.mode-firmen .privat-only { display: none !important; }
   <section class="tech reveal" id="tech">
     <div class="tech-inner wrap">
       <div class="tech-left">
-        <div class="section-tag">🔬 Technologie</div>
+        <div class="section-tag">Technologie</div>
         <h2 class="section-title">100W JPT <span>Faserlaser</span></h2>
         <p class="section-sub">Modernste Lasertechnologie garantiert gleichbleibend hohe Qualität – vom Einzelstück bis zur Serie. Wir arbeiten unter anderem mit Edelstahl, Aluminium, Titan, Messing, Kunststoff, Holz, Leder und auch vernickeltem Edelstahl.</p>
         <div class="tech-feats">
@@ -3654,7 +3713,7 @@ body.mode-firmen .privat-only { display: none !important; }
         <div class="about-role">Wolf Lasermark</div>
       </div>
       <div class="about-text">
-        <div class="section-tag">👋 Über uns</div>
+        <div class="section-tag">Über uns</div>
         <h2 class="section-title">Hinter jeder Gravur<br>steckt <span>ein Mensch</span></h2>
         <p class="section-sub">Wolf Lasermark sind wir zwei – meine Frau und ich. Die Website, das Design, die Ideen, die Gravuren: alles gemeinsam. Was wir machen, machen wir mit Überzeugung – egal ob ein Liebesring oder tausend Seriennummern.</p>
       </div>
@@ -3712,7 +3771,7 @@ body.mode-firmen .privat-only { display: none !important; }
   <section class="faq reveal" id="faq">
     <div class="faq-inner">
       <div class="faq-header">
-        <div class="section-tag">❓ FAQ</div>
+        <div class="section-tag">FAQ</div>
         <h2 class="section-title">Häufig gestellte <span>Fragen</span></h2>
         <p class="section-sub">Alles Wichtige auf einen Blick.</p>
       </div>
@@ -3753,7 +3812,7 @@ body.mode-firmen .privat-only { display: none !important; }
   <section class="contact reveal" id="contact">
     <div class="contact-inner wrap">
       <div class="contact-left">
-        <div class="section-tag">📩 Kontakt</div>
+        <div class="section-tag">Kontakt</div>
         <h2 class="section-title">Schreiben Sie <span>uns</span></h2>
         <p class="section-sub">Wir melden uns schnell – persönlich, direkt und unkompliziert.</p>
         <div class="why-list">
@@ -3794,9 +3853,8 @@ body.mode-firmen .privat-only { display: none !important; }
             <label for="cf-msg">Ihre Nachricht *</label>
             <textarea id="cf-msg" name="nachricht" rows="4" required placeholder="Was möchten Sie gravieren lassen? Material, Stückzahl, Wunschtermin …"></textarea>
           </div>
-          <button type="submit" class="cf-submit" id="cf-submit">✉️ Nachricht senden</button>
+          <button type="submit" class="cf-submit" id="cf-submit">Nachricht senden</button>
           <div class="cf-status" id="cf-status" role="status" aria-live="polite"></div>
-          <p style="font-size:.78rem;opacity:.75;margin:.7rem 0 0">Hinweise zur Verarbeitung Ihrer Daten finden Sie in unserer <a href="datenschutz.html" target="_blank" style="color:inherit;text-decoration:underline">Datenschutzerklärung</a>.</p>
           <p class="cf-hint">Mit dem Absenden stimmen Sie der Verarbeitung Ihrer Angaben zur Bearbeitung der Anfrage zu (siehe <a href="datenschutz.html">Datenschutz</a>).</p>
         </form>
 
@@ -3813,8 +3871,6 @@ body.mode-firmen .privat-only { display: none !important; }
           </div>
         </div>
         <div class="contact-btns">
-          <a href="mailto:info@wolf-lasermark.de" class="contact-btn email">✉️ E-Mail schreiben</a>
-          <a href="tel:+4915730897682" class="contact-btn tel">📞 Anrufen</a>
           <a href="https://wa.me/4915730897682" class="contact-btn wa" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg> WhatsApp</a>
           <a href="https://www.instagram.com/wolf_lasermark" class="contact-btn insta" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg> Instagram</a>
         </div>
@@ -3825,7 +3881,6 @@ body.mode-firmen .privat-only { display: none !important; }
             <span style="font-size:0.8rem;color:var(--accent);font-weight:700;">→</span>
           </a>
         </div>
-        <p class="contact-note">Antwortzeit in der Regel ≤ 8 Stunden werktags · Express-Anfragen nach Absprache möglich</p>
       </div>
     </div>
   </section>
@@ -3889,7 +3944,7 @@ body.mode-firmen .privat-only { display: none !important; }
   </div>
 
   <div class="footer-bottom">
-    <p>© 2026 Wolf Lasermark · Alle Rechte vorbehalten</p>
+    <p>© 2027 Wolf Lasermark · Alle Rechte vorbehalten</p>
   </div>
 </footer>
 
@@ -3918,7 +3973,7 @@ body.mode-firmen .privat-only { display: none !important; }
     <div class="chat-avatar">⚡</div>
     <div class="chat-head-info">
       <div class="chat-head-title">Wolf Lasermark</div>
-      <div class="chat-head-sub">Angebot-Assistent · Antwort ≤ 3 h werktags</div>
+      <div class="chat-head-sub">Angebot-Assistent · Antwort ≤ 8 h werktags</div>
     </div>
     <button class="chat-close" onclick="closeOfferChat()" aria-label="Schließen">✕</button>
   </div>
@@ -3936,7 +3991,7 @@ body.mode-firmen .privat-only { display: none !important; }
   <div class="chat-messages" id="chatMessages"></div>
 
   <div class="chat-footer-note">
-    ✓ Unverbindlich &nbsp;·&nbsp; ✓ Keine Kaufpflicht &nbsp;·&nbsp; ✓ Antwort ≤ 3 h werktags &nbsp;·&nbsp; Richtwert · finales Angebot per E-Mail
+    ✓ Unverbindlich &nbsp;·&nbsp; ✓ Keine Kaufpflicht &nbsp;·&nbsp; ✓ Antwort ≤ 8 h werktags &nbsp;·&nbsp; Richtwert · finales Angebot per E-Mail
   </div>
 </div>
 
@@ -4753,7 +4808,7 @@ window.wlUploadZeichnung = function(file, onProgress){
             <input type="tel" id="cf-telefon" placeholder="+49 …" autocomplete="tel">
           </div>
         </div>
-        <div class="chat-trust">🤝 Bereits <strong id="ct-anf-count" class="js-anf-count">${window.__wlAnfragen || 109}</strong> Anfragen bearbeitet.</div>
+        <div class="chat-trust">🤝 Bereits <strong id="ct-anf-count" class="js-anf-count">${window.__wlAnfragen || 109}</strong> Nachrichten beantwortet.</div>
         <button type="button" class="chat-btn-primary" data-submit id="cf-send-btn">
           <span>📩 Unverbindliche Anfrage senden</span>
         </button>
@@ -5445,6 +5500,19 @@ revealEls.forEach(el=>revealObs.observe(el));
       window.location.href = 'mailto:info@wolf-lasermark.de?subject=' + encodeURIComponent('Anfrage') + '&body=' + body;
     } finally { btn.disabled = false; }
   });
+})();
+</script>
+
+<script>
+(function(){
+  // Overlays live outside #main: inside it the sticky header covers their close buttons.
+  ['hvLightbox','bspLightbox'].forEach(function(id){ document.body.appendChild(document.getElementById(id)); });
+  // FAQ usable with the keyboard
+  document.querySelectorAll('.faq-q').forEach(function(q){
+    q.tabIndex = 0; q.setAttribute('role','button');
+    q.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); q.click(); } });
+  });
+  new IntersectionObserver(function(e){ document.body.classList.toggle('tl-top', e[0].isIntersecting); }).observe(document.querySelector('.hero'));
 })();
 </script>
 
